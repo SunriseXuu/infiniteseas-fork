@@ -14,6 +14,7 @@ import BagMenu from "@/components/menus/BagMenu";
 import CraftMenu from "@/components/menus/CraftMenu";
 import GameCanvas from "@/components/game/GameCanvas";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
+import Game from "@/components/game/Game";
 
 import { suiPlayerInfo } from "@/actions/player.action";
 import { useGlobalContext } from "@/context/GlobalContext";
@@ -224,7 +225,7 @@ export default function GameWindow({
 
       {shipsMenuFlag && <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />}
 
-      <GameCanvas
+      {/* <GameCanvas
         islandsInfo={islandsInfo}
         islandClickedFlag={islandMenuFlag}
         currentPlayerIsland={
@@ -233,7 +234,16 @@ export default function GameWindow({
             : { x: 0, y: 0 }
         }
         getIslandClicked={handleIslandClicked}
-      />
+      /> */}
+      <Game 
+      islandsInfo={islandsInfo}
+      islandClickedFlag={islandMenuFlag}
+      currentPlayerIsland={
+        currentPlayerInfo && currentPlayerInfo.claimed_island
+          ? currentPlayerInfo.claimed_island.fields
+          : { x: 0, y: 0 }
+      }
+      getIslandClicked={handleIslandClicked}/>
     </>
   );
 }

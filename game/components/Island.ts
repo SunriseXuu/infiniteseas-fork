@@ -1,0 +1,53 @@
+import Phaser from "phaser"
+
+declare global {
+  namespace Phaser.GameObjects {
+    interface GameObjectFactory {
+      island(
+        x: number,
+        y: number,
+        texture: string,
+        frame?: string | number
+      ): Island
+    }
+  }
+}
+
+export default class Island extends Phaser.Physics.Arcade.Sprite {
+  owner: string
+  constructor(
+    scene: Phaser.Scene,
+    x: number,
+    y: number,
+    texture: string,
+    frame?: string | number,
+    owner = "0x00"
+  ) {
+    super(scene, x, y, texture, frame)
+    this.owner = owner
+  }
+
+}
+
+Phaser.GameObjects.GameObjectFactory.register(
+  "island",
+  function (
+    this: Phaser.GameObjects.GameObjectFactory,
+    x: number,
+    y: number,
+    texture: string,
+    frame?: string | number
+  ) {
+    const sprite = new Island(this.scene, x, y, texture, frame)
+
+    this.displayList.add(sprite)
+    this.updateList.add(sprite)
+
+    this.scene.physics.world.enableBody(
+      sprite,
+      Phaser.Physics.Arcade.STATIC_BODY //Making the island static in world
+    )
+
+    return sprite
+  }
+)
