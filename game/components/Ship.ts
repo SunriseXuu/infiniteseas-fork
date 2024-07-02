@@ -7,7 +7,8 @@ declare global {
         x: number,
         y: number,
         texture: string,
-        frame?: string | number
+        frame?: string | number,
+        owner?: string
       ): Ship;
     }
   }
@@ -16,6 +17,10 @@ declare global {
 export default class Ship extends Phaser.Physics.Arcade.Sprite {
   stepsTaken = 0;
   owner: string;
+  shipColor = "red-ship";
+
+  shipAcceleration = 120;
+  shipVelocity = 80;
   constructor(
     scene: Phaser.Scene,
     x: number,
@@ -27,26 +32,49 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
     super(scene, x, y, texture, frame);
     this.owner = owner;
   }
-  update(cursors: Phaser.Types.Input.Keyboard.CursorKeys) {
-    const speed = 500;
+  update(cursors: Phaser.Types.Input.Keyboard.CursorKeys, wasd: any) {
+    //Ship movement
+    if (wasd.right.isDown || cursors.right.isDown) {
+      this.setAccelerationX(this.shipAcceleration);
+      this.setMaxVelocity(this.shipVelocity);
+      this.play(this.shipColor + "-AnimRight", true);
+    } else if (wasd.left.isDown || cursors.left.isDown) {
+      this.setAccelerationX(-this.shipAcceleration);
+      this.setMaxVelocity(this.shipVelocity);
+      this.play(this.shipColor + "-AnimLeft", true);
+    }
 
-    const leftDown = cursors.left?.isDown;
-    const rightDown = cursors.right?.isDown;
-    const upDown = cursors.up?.isDown;
-    const downDown = cursors.down?.isDown;
+    if (wasd.up.isDown || cursors.up.isDown) {
+      this.setAccelerationY(-this.shipAcceleration);
+      this.setMaxVelocity(this.shipVelocity);
+    } else if (wasd.down.isDown || cursors.down.isDown) {
+      this.setAccelerationY(this.shipAcceleration);
+      this.setMaxVelocity(this.shipVelocity);
+    }
 
-    if (leftDown) {
-      this.x -= 2.5;
-      this.stepsTaken++;
-    } else if (rightDown) {
-      this.x += 2.5;
-      this.stepsTaken++;
-    } else if (upDown) {
-      this.y -= 2.5;
-      this.stepsTaken++;
-    } else if (downDown) {
-      this.y += 2.5;
-      this.stepsTaken++;
+    if (
+      !(
+        wasd.right.isDown ||
+        cursors.right.isDown ||
+        wasd.left.isDown ||
+        cursors.left.isDown
+      )
+    ) {
+      //not moving on X axis
+
+      this.setAccelerationX(0);
+    }
+
+    if (
+      !(
+        wasd.up.isDown ||
+        cursors.up.isDown ||
+        wasd.down.isDown ||
+        cursors.down.isDown
+      )
+    ) {
+      //not moving on X axis
+      this.setAccelerationY(0);
     }
   }
 }
@@ -58,9 +86,10 @@ Phaser.GameObjects.GameObjectFactory.register(
     x: number,
     y: number,
     texture: string,
-    frame?: string | number
+    frame?: string | number,
+    owner?: string
   ) {
-    const sprite = new Ship(this.scene, x, y, texture, frame);
+    const sprite = new Ship(this.scene, x, y, texture, frame, owner).setDepth(2);
 
     this.displayList.add(sprite);
     this.updateList.add(sprite);
@@ -72,6 +101,8 @@ Phaser.GameObjects.GameObjectFactory.register(
 
     sprite.body?.setSize(sprite.width * 0.5, sprite.height * 0.8);
 
+    //Ship colliding with the world
+    sprite.setCollideWorldBounds(true);
     return sprite;
   }
 );

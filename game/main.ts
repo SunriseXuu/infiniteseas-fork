@@ -5,6 +5,11 @@ import { Preloader } from "./scenes/Preloader";
 const config: Phaser.Types.Core.GameConfig = {
   type: AUTO,
   backgroundColor: "#028af8",
+  dom: {
+    createContainer: true
+  },
+  pixelArt: true,
+  roundPixels: true,
   scale: {
     mode: Phaser.Scale.FIT,
     autoCenter: Phaser.Scale.CENTER_BOTH,
@@ -15,11 +20,17 @@ const config: Phaser.Types.Core.GameConfig = {
   physics: {
     default: "arcade",
     arcade: {
-      gravity: { y: 0, x: 0 },
       debug: true,
     },
   },
   scene: [Preloader, MainGame],
+  fps: {
+    forceSetTimeOut: false,
+    panicMax: 0,
+    smoothStep: true,
+    target: 60,
+  },
+  antialias: false,
 };
 
 const StartGame = (parent: string) => {

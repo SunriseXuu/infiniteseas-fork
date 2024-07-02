@@ -23,8 +23,8 @@ export default function Game({
   const onSceneActive = (scene: Phaser.Scene) => {
     //Load isLands on Ocean Load
     if (scene.scene.key === "MainGame") {
-      islandsInfo.map(({ coordinates }) => {
-        (scene as MainGame).addIsLandSprite(coordinates.x, coordinates.y, () =>
+      islandsInfo.slice(4,8).map(({ coordinates }) => {
+        (scene as MainGame).createIsland(coordinates.x, coordinates.y, () =>
           getIslandClicked(coordinates.x, coordinates.y)
         );
       });
