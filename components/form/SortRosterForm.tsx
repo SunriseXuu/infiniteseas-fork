@@ -1,0 +1,66 @@
+// Each roster has a specific order of ships, represented by an integer array called positions.
+// This form can help players sort their ships in a given roster.
+
+"use client";
+
+import { Transaction } from "@mysten/sui/transactions";
+import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { bcs } from "@mysten/bcs";
+import toast from "react-hot-toast";
+
+import TxToast from "@/components/shared/TxToast";
+import { waitForReceipt } from "@/actions/system.action";
+import { MAIN_PACKAGE_ID } from "@/constant";
+import { useGlobalContext } from "@/context/GlobalContext";
+
+export default function SortRosterForm({
+  rosterId,
+  rosterShipIds,
+  positions,
+}: {
+  rosterId: string;
+  rosterShipIds: string[];
+  positions: number[];
+}) {
+  const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
+
+  const { currentPlayerId, refetchPlayer } = useGlobalContext();
+
+  // The execution logic of the contract function is to sequentially execute the
+  // "ship position adjustment commands" composed of the parameters shipIds and positions.
+  // To ensure the correctness of the adjustments, the simplest approach is to pass
+  // all the ships' positions in the roster in order into the shipIds and positions arrays.
+  async function sortAction() {
+    if (!currentPlayerId) return toast.error("Please login first!");
+
+    toast.loading("Sorting the roster, it may take a while...");
+
+    try {
+      const tx = new Transaction();
+
+      const targetPositions = bcs.vector(bcs.u64()).serialize(positions).toBytes();
+      const shipIds = bcs.vector(bcs.string()).serialize(rosterShipIds).toBytes();
+
+      tx.moveCall({
+        target: `${MAIN_PACKAGE_ID}::roster_aggregate::adjust_ships_position`,
+        arguments: [tx.object(rosterId), tx.object(currentPlayerId), tx.pure(targetPositions), tx.pure(shipIds)],
+      });
+
+      const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
+      toast.loading("The transaction is sent to the blockchain, checking the result...");
+
+      const { status, error } = await waitForReceipt({ digest });
+
+      if (status === "success") {
+        await refetchPlayer();
+
+        toast.custom(<TxToast title="Roster sorted successfully!" digest={digest} />);
+      } else toast.error(`Failed to sort the roster: ${error}`);
+    } catch (error: any) {
+      toast.error(`Failed to sort the roster: ${error.message}!`);
+    }
+  }
+
+  // TODO: integrate with other UI
+  return <div onClick={sortAction}>Sort</div>;
+}
