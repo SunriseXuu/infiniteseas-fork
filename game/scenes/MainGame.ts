@@ -6,9 +6,9 @@ import Ship from "../components/Ship";
 import Island from "../components/Island";
 import { EventBus } from "../EventBus";
 import { createShipAnims } from "../animations/ship-animation";
-import { createWave } from "../components/Wave";
-import { createCloud, moveCloud } from "../components/Cloud";
-import { IBirds, createBirds, moveBirdFlock } from "../components/Birds";
+import Waves from "../components/Wave";
+import Clouds from "../components/Cloud";
+import Birds from "../components/Birds";
 import { createAudio } from "../components/Audio";
 import { createFullScreenMode } from "../components/FullScreen";
 import { createCamera } from "../components/Camera";
@@ -16,30 +16,18 @@ import { createInputs } from "../components/Inputs";
 
 
 export class MainGame extends Phaser.Scene {
+  size = 5000
   map!: Phaser.GameObjects.TileSprite;
   cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
+  
   ship!: Ship;
   island!: Island;
+  birds!: Birds;
+  clouds!: Clouds;
+  waves!: Waves;
+
   maxZoom: number;
   minZoom: number;
-  cloud1Array: Phaser.GameObjects.Image[] = [];
-  cloud2Array: Phaser.GameObjects.Image[] = [];
-  cloud3Array: Phaser.GameObjects.Image[] = [];
-  birdArray1: IBirds = {
-    formationX: [0, 15, 40, -50],
-    formationY: [0, 35, 80, -12],
-    sprites: [],
-  };
-  birdArray2: IBirds = {
-    formationX: [0, 25, 15, -45],
-    formationY: [0, 35, 85, -60],
-    sprites: [],
-  };
-  birdArray3: IBirds = {
-    formationX: [0, 85, 60, -70],
-    formationY: [0, 65, 15, 10],
-    sprites: [],
-  };
   cameraDolly!: Phaser.Geom.Point;
   wasd!: object;
   currentTrack!:
@@ -133,17 +121,17 @@ export class MainGame extends Phaser.Scene {
   }
 
   createSceneElements() {
-    this.physics.world.setBounds(0, 0, 20000, 20000);
+    this.physics.world.setBounds(0, 0, this.size, this.size);
 
     // Creating a tile sprite for the background that covers the entire world
     this.map = this.add
-      .tileSprite(0, 0, 20000, 20000, "ocean")
+      .tileSprite(0, 0, this.size, this.size, "ocean")
       .setOrigin(0)
       .setDepth(-3);
 
-    createWave(this);
-    createCloud(this);
-    createBirds(this);
+    this.waves = new Waves(this)
+    this.clouds = new Clouds(this);
+    this.birds = new Birds(this)
     createFullScreenMode(this);
     createAudio(this)
 
@@ -176,22 +164,19 @@ export class MainGame extends Phaser.Scene {
 
   update(_t: number, _dt: number) {
     if (this.ship) {
-      this.ship.setScale(1);
       this.ship.update(this.cursors, this.wasd);
     }
 
-    //CLOUDS
-    this.cloud1Array.forEach(moveCloud);
-    this.cloud2Array.forEach(moveCloud);
-    this.cloud3Array.forEach(moveCloud);
+    //CLOUDS FLY
+    this.clouds.update()
 
-    //BIRDS
-    moveBirdFlock(this.birdArray1);
-    moveBirdFlock(this.birdArray2);
-    moveBirdFlock(this.birdArray3);
+    //BIRDS FlY
+    this.birds.update()
 
     //move camera dolly in round pixels
     this.cameraDolly.x = Math.floor(this.ship.x);
     this.cameraDolly.y = Math.floor(this.ship.y);
   }
 }
+
+

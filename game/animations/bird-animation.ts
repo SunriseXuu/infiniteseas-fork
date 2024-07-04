@@ -2,7 +2,7 @@ import Phaser from "phaser";
 
 const createBirdAnims = (anims: Phaser.Animations.AnimationManager) => {
   anims.create({
-    key: "birdLoop1",
+    key: "bird-loop-1",
     frames: anims.generateFrameNumbers("bird", { start: 0, end: 3 }),
     // time
     delay: 0,
@@ -13,7 +13,7 @@ const createBirdAnims = (anims: Phaser.Animations.AnimationManager) => {
     yoyo: true,
   });
   anims.create({
-    key: "birdLoop2",
+    key: "bird-loop-2",
     frames: anims.generateFrameNumbers("bird", { start: 0, end: 3 }),
     // time
     delay: 75,
@@ -24,7 +24,7 @@ const createBirdAnims = (anims: Phaser.Animations.AnimationManager) => {
     yoyo: true,
   });
   anims.create({
-    key: "birdLoop3",
+    key: "bird-loop-3",
     frames: anims.generateFrameNumbers("bird", { start: 0, end: 3 }),
     // time
     delay: 240,

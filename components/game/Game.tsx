@@ -24,9 +24,9 @@ export default function Game({
   const onSceneActive = (scene: Phaser.Scene) => {
   if (scene.scene.key === "MainGame") {
       // islandsInfo
-      const islands = generateislandPoints(20000, 100)
-      console.log({islands});
-      islands.map(({ coordinates }) => {
+      // const islands = generateislandPoints(20000, 10)
+      // console.log({islands});
+      [islandsInfo[11], islandsInfo[14]].map(({ coordinates }) => {
         (scene as MainGame).createIsland(coordinates.x, coordinates.y, () =>
           getIslandClicked(coordinates.x, coordinates.y)
         );
