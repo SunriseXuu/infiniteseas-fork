@@ -5,7 +5,6 @@ import "../components/Island";
 import Ship from "../components/Ship";
 import Island from "../components/Island";
 import { EventBus } from "../EventBus";
-import { createBirdAnims } from "../animations/bird-animation";
 import { createShipAnims } from "../animations/ship-animation";
 import { createWave } from "../components/Wave";
 import { createCloud, moveCloud } from "../components/Cloud";
@@ -50,7 +49,7 @@ export class MainGame extends Phaser.Scene {
 
   constructor() {
     super("MainGame");
-    this.maxZoom = 0.5; // maximum zoom level
+    this.maxZoom = 0.2; // maximum zoom level
     this.minZoom = 2; // minimum zoom level
   }
 
@@ -134,11 +133,11 @@ export class MainGame extends Phaser.Scene {
   }
 
   createSceneElements() {
-    this.physics.world.setBounds(0, 0, 5000, 5000);
+    this.physics.world.setBounds(0, 0, 20000, 20000);
 
     // Creating a tile sprite for the background that covers the entire world
     this.map = this.add
-      .tileSprite(0, 0, 5000, 5000, "ocean")
+      .tileSprite(0, 0, 20000, 20000, "ocean")
       .setOrigin(0)
       .setDepth(-3);
 
@@ -159,8 +158,8 @@ export class MainGame extends Phaser.Scene {
   createIsland(x: number, y: number, onClick: () => void) {
     this.island = this.add
       .island(x, y, "island")
-      .setSize(100, 100)
-      .setDisplaySize(100, 100)
+      .setSize(300, 300)
+      .setDisplaySize(300, 300)
       .setName("island")
       .setInteractive({ useHandCursor: true })
       .on("pointerdown", onClick);

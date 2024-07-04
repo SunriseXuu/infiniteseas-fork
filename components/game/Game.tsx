@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { IRefPhaserGame, PhaserGame } from "@/game/PhaserGame";
 import { MainGame } from "@/game/scenes/MainGame";
 import { EventBus } from "@/game/EventBus";
+import { generateislandPoints } from "@/game/utils/math";
 
 export default function Game({
   islandsInfo,
@@ -21,9 +22,11 @@ export default function Game({
   const phaserRef = useRef<IRefPhaserGame | null>(null);
 
   const onSceneActive = (scene: Phaser.Scene) => {
-    //Load isLands on Ocean Load
-    if (scene.scene.key === "MainGame") {
-      islandsInfo.slice(4,8).map(({ coordinates }) => {
+  if (scene.scene.key === "MainGame") {
+      // islandsInfo
+      const islands = generateislandPoints(20000, 100)
+      console.log({islands});
+      islands.map(({ coordinates }) => {
         (scene as MainGame).createIsland(coordinates.x, coordinates.y, () =>
           getIslandClicked(coordinates.x, coordinates.y)
         );
