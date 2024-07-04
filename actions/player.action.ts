@@ -77,8 +77,3 @@ export async function suiPlayerRosters({ playerId }: { playerId: string }) {
 
   return suiRosters;
 }
-
-export async function getPlayerRosters({ playerId }: { playerId: string }) {
-  const { data } = await axios.get(`${INDEXER_BASE_URL}/Rosters?rosterId.playerId=${playerId}`);
-  return data;
-}
