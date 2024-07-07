@@ -43,7 +43,6 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
       this.setMaxVelocity(this.shipVelocity);
       this.play(this.shipColor + "-AnimLeft", true);
     }
-
     if (wasd.up.isDown || cursors.up.isDown) {
       this.setAccelerationY(-this.shipAcceleration);
       this.setMaxVelocity(this.shipVelocity);
@@ -89,7 +88,7 @@ Phaser.GameObjects.GameObjectFactory.register(
     frame?: string | number,
     owner?: string
   ) {
-    const sprite = new Ship(this.scene, x, y, texture, frame, owner).setDepth(2);
+    const sprite = new Ship(this.scene, x, y, texture, frame, owner).setDepth(510);
 
     this.displayList.add(sprite);
     this.updateList.add(sprite);
