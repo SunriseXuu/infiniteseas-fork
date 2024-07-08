@@ -126,7 +126,6 @@ export default class Sail {
 
   update() {
     if ((this.world.keys as any).sailConfirm.isDown && this.sailDestination) {
-      this.world.ship.setDestination(this.sailDestination);
       this.canSail = false;
       this.overlay.setVisible(false);
       this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
@@ -134,6 +133,9 @@ export default class Sail {
       });
       this.sprites = [];
       this.curve.destroy();
+
+      EventBus.emit(GameEventType.ConfirmedSailing, this.sailDestination)
+      this.world.ship.setDestination(this.sailDestination);
       this.sailDestination = null;
     }
     if ((this.world.keys as any).sailDiscard.isDown && this.sailDestination) {
