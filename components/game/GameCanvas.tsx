@@ -1,3 +1,5 @@
+// This component with Three.js can be deprecated since we have `Game.tsx` with Phaser.
+
 "use client";
 
 import { useEffect, useRef, useState } from "react";

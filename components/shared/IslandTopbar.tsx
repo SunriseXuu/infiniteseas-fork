@@ -33,29 +33,29 @@ export default function IslandTopbar({
   }, [playerRosters]);
 
   const resources = [
-    { id: 1, title: "Ore", count: oreLeft, iconUrl: "/image/topbar/ore.png" },  
-    { id: 0, title: "Wood", count: woodLeft, iconUrl: "/image/topbar/wood.png" },
-    { id: 2, title: "Seeds", count: seedsLeft, iconUrl: "/image/topbar/seeds.png" },
-    { id: 3, title: "Boats", count: shipsCount, iconUrl: "/image/topbar/boat.png" },
+    { id: 1, title: "Ore", count: oreLeft, iconUrl: "/frontend/resource/ore.png" },
+    { id: 0, title: "Wood", count: woodLeft, iconUrl: "/frontend/resource/wood.png" },
+    { id: 2, title: "Seeds", count: seedsLeft, iconUrl: "/frontend/resource/seeds.png" },
+    { id: 3, title: "Boats", count: shipsCount, iconUrl: "/frontend/resource/boat.png" },
   ];
 
   return (
     <div className="fixed top-2 left-1/2 -translate-x-1/2 w-3/5 h-[150px] flex flex-col bg-frame-topbar bg-center bg-no-repeat bg-cotain bg-[length:100%_100%] px-16 py-8 gap-6 z-40">
       <div className="flex justify-between items-center w-full h-1/2">
         <div className="flex items-center gap-2">
-          <Image src="/image/topbar/avatar.png" alt="avatar-pic" width={48} height={48} priority />
+          <Image src="/frontend/icon/avatar.png" alt="avatar-pic" width={48} height={48} priority />
           <div className="text-xl text-white">
             {islandOwnerName ? `${islandOwnerName}'s island` : "Island can be claimed"}
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <Image src="/image/topbar/points.png" alt="points" width={50} height={50} priority />
+          <Image src="/frontend/icon/points.png" alt="points" width={50} height={50} priority />
           <p className="text-white">Points: {islandOwnerExp}</p>
         </div>
 
         <div className="flex items-center gap-2">
-          <Image src="/image/topbar/points.png" alt="points" width={50} height={50} priority />
+          <Image src="/frontend/icon/points.png" alt="points" width={50} height={50} priority />
           <p className="text-white">Level: {islandOwnerLevel}</p>
         </div>
       </div>

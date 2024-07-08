@@ -34,7 +34,7 @@ export default function NavItems({
       <div className="fixed top-6 left-6 flex flex-col gap-3 z-40">
         <Image
           className="cursor-pointer"
-          src="/image/home/settings.png"
+          src="/frontend/home/settings.png"
           alt="setting-button"
           width={50}
           height={50}
@@ -44,7 +44,7 @@ export default function NavItems({
         <ConnectWalletForm />
         <Image
           className="cursor-pointer"
-          src="/image/home/points.png"
+          src="/frontend/home/points.png"
           alt="points"
           width={50}
           height={50}
@@ -56,7 +56,7 @@ export default function NavItems({
       {/* Energy bar */}
       <div className="fixed top-4 right-4 cursor-pointer z-40">
         <Image
-          src="/image/home/energy-bar.png"
+          src="/frontend/home/energy-bar.png"
           alt="energy-bar"
           width={240}
           height={120}
@@ -73,7 +73,7 @@ export default function NavItems({
       <div className="flex items-center fixed bottom-2 right-6 gap-1 z-40">
         <Image
           className="cursor-pointer"
-          src="/image/home/island-card.png"
+          src="/frontend/home/island-card.png"
           alt="island-card"
           width={110}
           height={160}
@@ -82,7 +82,7 @@ export default function NavItems({
         />
         <Image
           className="cursor-pointer"
-          src="/image/home/ships-card.png"
+          src="/frontend/home/ships-card.png"
           alt="ship-card"
           width={110}
           height={160}
