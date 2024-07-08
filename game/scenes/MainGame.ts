@@ -13,8 +13,9 @@ import { createAudio } from "../components/Audio";
 import { createFullScreenMode } from "../components/FullScreen";
 import { createCamera } from "../components/Camera";
 import { createInputs } from "../components/Inputs";
-import OverlayPass from "../components/Overlay";
+import Sail from "../components/Sail";
 import { PathFinding } from "../components/Path";
+import { GameEventType } from "../constant";
 
 export class MainGame extends Phaser.Scene {
   size = 5000;
@@ -35,12 +36,12 @@ export class MainGame extends Phaser.Scene {
     | Phaser.Sound.NoAudioSound
     | Phaser.Sound.HTML5AudioSound
     | Phaser.Sound.WebAudioSound;
-  overlay!: OverlayPass;
+  sail!: Sail;
   // pathfinding!: PathFinding;
 
   constructor() {
     super("MainGame");
-    this.maxZoom = 0.2; // maximum zoom level
+    this.maxZoom = 0.5; // maximum zoom level
     this.minZoom = 2; // minimum zoom level
   }
 
@@ -107,7 +108,7 @@ export class MainGame extends Phaser.Scene {
 
   create() {
     this.createSceneElements();
-    EventBus.emit("current-scene-ready", this);
+    EventBus.emit(GameEventType.SceneReady, this);
   }
 
   createSceneElements() {
@@ -124,7 +125,7 @@ export class MainGame extends Phaser.Scene {
     this.waves = new Waves(this);
     this.clouds = new Clouds(this);
     this.birds = new Birds(this);
-    this.overlay = new OverlayPass(this);
+    this.sail = new Sail(this);
     // this.pathfinding = new PathFinding(this.size);
 
     //Creating the Ship
@@ -175,10 +176,8 @@ export class MainGame extends Phaser.Scene {
   }
 
   update(_t: number, _dt: number) {
-    if (this.ship) {
-      this.ship.update(this.cursors, this.keys);
-    }
-
+    
+    this.ship.update();
     //CLOUDS FLY
     this.clouds.update();
 
@@ -186,9 +185,9 @@ export class MainGame extends Phaser.Scene {
     this.birds.update();
 
     //Sail using overlay
-    this.overlay.update();
+    this.sail.update();
 
-    //Lazy Rendering of debug overlay
+    //Lazy Rendering of debug sail
     // this.pathfinding.lazyRendering(this);
 
     //move camera dolly in round pixels

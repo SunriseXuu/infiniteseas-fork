@@ -8,12 +8,12 @@ export const createBezierCurve = (
   let controlPoint =
     startPoint.y > endPoint.y
       ? new Phaser.Math.Vector2(
-          (startPoint.x + endPoint.x) * 0.45,
-          (startPoint.y + endPoint.y) * 0.55
+          (startPoint.x + endPoint.x) * 0.475,
+          (startPoint.y + endPoint.y) * 0.525
         )
       : new Phaser.Math.Vector2(
-          (startPoint.x + endPoint.x) * 0.55,
-          (startPoint.y + endPoint.y) * 0.45
+          (startPoint.x + endPoint.x) * 0.525,
+          (startPoint.y + endPoint.y) * 0.475
         );
 
   const curve = new Phaser.Curves.CubicBezier(
@@ -43,6 +43,8 @@ export const createBezierCurve = (
   graphics.lineStyle(1, 0xffffff, 1);
 
   graphics.fillStyle(0xffffff, 1);
+
+  graphics.setDepth(510)
 
   for (let i = 0; i < points.length; i++) {
     graphics.fillCircle(points[i].x, points[i].y, 2);

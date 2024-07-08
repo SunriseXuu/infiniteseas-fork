@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useLayoutEffect, useRef } from "react";
 import StartGame from "./main";
 import { EventBus } from "./EventBus";
+import { GameEventType } from "./constant";
 
 export interface IRefPhaserGame {
   game: Phaser.Game | null;
@@ -37,7 +38,7 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(
     }, [ref]);
 
     useEffect(() => {
-      EventBus.on("current-scene-ready", (scene_instance: Phaser.Scene) => {
+      EventBus.on(GameEventType.SceneReady, (scene_instance: Phaser.Scene) => {
         if (onSceneActive && typeof onSceneActive === "function") {
           onSceneActive(scene_instance);
         }
@@ -49,7 +50,7 @@ export const PhaserGame = forwardRef<IRefPhaserGame, IProps>(
         }
       });
       return () => {
-        EventBus.removeListener("current-scene-ready");
+        EventBus.removeListener(GameEventType.SceneReady);
       };
     }, [onSceneActive, ref]);
 
