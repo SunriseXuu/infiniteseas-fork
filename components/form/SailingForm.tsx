@@ -12,6 +12,8 @@ import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID } from "@/constant";
+import { EventBus } from "@/game/EventBus";
+import { GameEventType } from "@/game/constant";
 
 export default function SailingForm({
   rosterId,
@@ -28,9 +30,11 @@ export default function SailingForm({
   duration: number;
   handleCloseModal: () => void;
 }) {
-  const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
+  const { mutateAsync: signAndExecuteTransactionAsync } =
+    useSignAndExecuteTransaction();
 
-  const { currentPlayerId, energyObjectIds, refetchPlayer, refetchEnergy } = useGlobalContext();
+  const { currentPlayerId, energyObjectIds, refetchPlayer, refetchEnergy } =
+    useGlobalContext();
 
   async function sailAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -40,7 +44,8 @@ export default function SailingForm({
     try {
       const tx = new Transaction();
 
-      if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
+      if (energyObjectIds.length > 1)
+        tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_service::set_sail`,
@@ -55,8 +60,12 @@ export default function SailingForm({
         ],
       });
 
-      const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      const { digest } = await signAndExecuteTransactionAsync({
+        transaction: tx,
+      });
+      toast.loading(
+        "The transaction is sent to the blockchain, checking the result..."
+      );
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -64,10 +73,15 @@ export default function SailingForm({
         await refetchPlayer();
         await refetchEnergy();
 
-        toast.custom(<TxToast title="Sailing started successfully!" digest={digest} />);
-      } else toast.error(`Failed to start sailing: ${error}`);
+        toast.custom(
+          <TxToast title="Sailing started successfully!" digest={digest} />
+        );
+        //Start Game Sailing animation
+        EventBus.emit(GameEventType.ConfirmedSailing);
+      } else throw new Error(error || "Failed to start sailing");
     } catch (error: any) {
       toast.error(`Failed to start sailing: ${error.message}!`);
+      EventBus.emit(GameEventType.CancelSailing);
     }
   }
 
@@ -92,7 +106,10 @@ export default function SailingForm({
 
           <div
             className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
-            onClick={() => handleCloseModal()}
+            onClick={() => {
+              EventBus.emit(GameEventType.CallToDiscardSailing);
+              handleCloseModal();
+            }}
           >
             N
           </div>
