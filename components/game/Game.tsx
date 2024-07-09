@@ -34,14 +34,5 @@ export default function Game({
     }
   };
 
-  useEffect(() => {
-    EventBus.on("island-click-event", (x: number, y: number) => {
-      getIslandClicked(x, y);
-    });
-    return () => {
-      EventBus.removeListener("island-click-event");
-    };
-  }, [getIslandClicked]);
-
   return <PhaserGame ref={phaserRef} onSceneActive={onSceneActive} />;
 }

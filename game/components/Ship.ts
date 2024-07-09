@@ -18,7 +18,7 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
   stepsTaken = 0;
   owner: string;
   shipColor = "red-ship";
-
+  sailDestination: Phaser.Math.Vector2 | null = null
   shipAcceleration = 120;
   shipVelocity = 80;
   constructor(
@@ -32,49 +32,53 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
     super(scene, x, y, texture, frame);
     this.owner = owner;
   }
-  update(cursors: Phaser.Types.Input.Keyboard.CursorKeys, wasd: any) {
-    //Ship movement
-    if (wasd.right.isDown || cursors.right.isDown) {
-      this.setAccelerationX(this.shipAcceleration);
-      this.setMaxVelocity(this.shipVelocity);
+
+  setDestination(destination: Phaser.Math.Vector2){
+    this.sailDestination = destination
+  }
+
+  moveShip() {
+    if(!this.sailDestination) return
+    // Calculate the direction vector from the ship to the destination
+    let direction = new Phaser.Math.Vector2(
+      this.sailDestination.x - this.x,
+      this.sailDestination.y - this.y
+    );
+
+    // Normalize the direction vector to get the direction only (length 1)
+    direction.normalize();
+
+    // Apply acceleration in the direction of the destination
+    this.setAcceleration(
+      direction.x * this.shipAcceleration,
+      direction.y * this.shipAcceleration
+    );
+    this.setMaxVelocity(this.shipVelocity);
+
+    //play animation
+    if(direction.x > 0){
       this.play(this.shipColor + "-AnimRight", true);
-    } else if (wasd.left.isDown || cursors.left.isDown) {
-      this.setAccelerationX(-this.shipAcceleration);
-      this.setMaxVelocity(this.shipVelocity);
+    } else{
       this.play(this.shipColor + "-AnimLeft", true);
     }
 
-    if (wasd.up.isDown || cursors.up.isDown) {
-      this.setAccelerationY(-this.shipAcceleration);
-      this.setMaxVelocity(this.shipVelocity);
-    } else if (wasd.down.isDown || cursors.down.isDown) {
-      this.setAccelerationY(this.shipAcceleration);
-      this.setMaxVelocity(this.shipVelocity);
+    // Stop the ship when it reaches the destination
+    const distance = Phaser.Math.Distance.Between(
+      this.x,
+      this.y,
+      this.sailDestination.x,
+      this.sailDestination.y
+    );
+    if (distance < 200) {
+      this.setAcceleration(0);
+      this.setVelocity(0);
+      this.sailDestination = null
     }
-
-    if (
-      !(
-        wasd.right.isDown ||
-        cursors.right.isDown ||
-        wasd.left.isDown ||
-        cursors.left.isDown
-      )
-    ) {
-      //not moving on X axis
-
-      this.setAccelerationX(0);
-    }
-
-    if (
-      !(
-        wasd.up.isDown ||
-        cursors.up.isDown ||
-        wasd.down.isDown ||
-        cursors.down.isDown
-      )
-    ) {
-      //not moving on X axis
-      this.setAccelerationY(0);
+  }
+  update() {
+    //Ship movement
+    if(this.sailDestination){
+      this.moveShip()
     }
   }
 }
@@ -89,7 +93,9 @@ Phaser.GameObjects.GameObjectFactory.register(
     frame?: string | number,
     owner?: string
   ) {
-    const sprite = new Ship(this.scene, x, y, texture, frame, owner).setDepth(2);
+    const sprite = new Ship(this.scene, x, y, texture, frame, owner).setDepth(
+      510
+    );
 
     this.displayList.add(sprite);
     this.updateList.add(sprite);

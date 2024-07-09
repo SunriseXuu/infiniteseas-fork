@@ -13,13 +13,15 @@ import { createAudio } from "../components/Audio";
 import { createFullScreenMode } from "../components/FullScreen";
 import { createCamera } from "../components/Camera";
 import { createInputs } from "../components/Inputs";
-
+import Sail from "../components/Sail";
+import { PathFinding } from "../components/Path";
+import { GameEventType } from "../constant";
 
 export class MainGame extends Phaser.Scene {
-  size = 5000
+  size = 5000;
   map!: Phaser.GameObjects.TileSprite;
   cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
-  
+
   ship!: Ship;
   island!: Island;
   birds!: Birds;
@@ -29,15 +31,17 @@ export class MainGame extends Phaser.Scene {
   maxZoom: number;
   minZoom: number;
   cameraDolly!: Phaser.Geom.Point;
-  wasd!: object;
+  keys!: object;
   currentTrack!:
     | Phaser.Sound.NoAudioSound
     | Phaser.Sound.HTML5AudioSound
     | Phaser.Sound.WebAudioSound;
+  sail!: Sail;
+  // pathfinding!: PathFinding;
 
   constructor() {
     super("MainGame");
-    this.maxZoom = 0.2; // maximum zoom level
+    this.maxZoom = 0.5; // maximum zoom level
     this.minZoom = 2; // minimum zoom level
   }
 
@@ -104,20 +108,7 @@ export class MainGame extends Phaser.Scene {
 
   create() {
     this.createSceneElements();
-
-    //Creating the Ship
-    createShipAnims(this.anims);
-    this.ship = this.add
-      .ship(400, 300, "red-ship", 8)
-      .setSize(52, 20)
-      .setOffset(7, 38)
-      .setDrag(100)
-      .setName("ship");
-
-    createCamera(this)
-    createInputs(this)
-   
-    EventBus.emit("current-scene-ready", this);
+    EventBus.emit(GameEventType.SceneReady, this);
   }
 
   createSceneElements() {
@@ -127,13 +118,32 @@ export class MainGame extends Phaser.Scene {
     this.map = this.add
       .tileSprite(0, 0, this.size, this.size, "ocean")
       .setOrigin(0)
-      .setDepth(-3);
+      .setDepth(-3)
+      .setName("map")
+      .setInteractive();
 
-    this.waves = new Waves(this)
+    this.waves = new Waves(this);
     this.clouds = new Clouds(this);
-    this.birds = new Birds(this)
+    this.birds = new Birds(this);
+    this.sail = new Sail(this);
+    // this.pathfinding = new PathFinding(this.size);
+
+    //Creating the Ship
+    createShipAnims(this.anims);
+    this.ship = this.add
+      .ship(400, 300, "red-ship", 8)
+      .setOrigin(0, 0)
+      .setSize(52, 20)
+      .setOffset(7, 38)
+      .setDrag(100)
+      .setName("ship")
+      .setInteractive({ useHandCursor: true });
+    // this.pathfinding.addRect(400, 300, 52, 20);
+
+    createCamera(this);
+    createInputs(this);
     createFullScreenMode(this);
-    createAudio(this)
+    createAudio(this);
 
     // Force game resize event to fix clicking on Safari mobile devices
     this.scale.resize(this.scale.gameSize.width, this.scale.gameSize.height);
@@ -150,7 +160,11 @@ export class MainGame extends Phaser.Scene {
       .setDisplaySize(300, 300)
       .setName("island")
       .setInteractive({ useHandCursor: true })
-      .on("pointerdown", onClick);
+      .on("pointerdown", (pointer: any) => {
+        if (pointer.leftButtonDown()) onClick();
+      });
+
+    // this.pathfinding.addRect(x, y, 300, 300);
 
     //Collisions between the ship and the island
     this.physics.add.collider(
@@ -161,22 +175,23 @@ export class MainGame extends Phaser.Scene {
     );
   }
 
-
   update(_t: number, _dt: number) {
-    if (this.ship) {
-      this.ship.update(this.cursors, this.wasd);
-    }
-
+    
+    this.ship.update();
     //CLOUDS FLY
-    this.clouds.update()
+    this.clouds.update();
 
     //BIRDS FlY
-    this.birds.update()
+    this.birds.update();
+
+    //Sail using overlay
+    this.sail.update();
+
+    //Lazy Rendering of debug sail
+    // this.pathfinding.lazyRendering(this);
 
     //move camera dolly in round pixels
     this.cameraDolly.x = Math.floor(this.ship.x);
     this.cameraDolly.y = Math.floor(this.ship.y);
   }
 }
-
-

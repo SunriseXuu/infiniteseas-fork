@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
+import { EventBus } from "@/game/EventBus";
+import { GameEventType } from "@/game/constant";
+
 import TransferShipForm from "@/components/form/TransferShipForm";
 import { suiShipInfo } from "@/actions/ship.action";
 import { useGlobalContext } from "@/context/GlobalContext";
@@ -26,6 +29,17 @@ export default function ShipsMenu({
   const [shipInventoryFlag, setShipInventoryFlag] = useState<boolean>(false);
 
   const { playerRosters } = useGlobalContext();
+  
+  useEffect(() => {
+    EventBus.on(GameEventType.ConfirmedSailing, (data: any) => {
+      //Todo: perform sailiing transaction call
+      console.log(data);
+    });
+
+    return () => {
+      EventBus.removeListener(GameEventType.ConfirmedSailing);
+    };
+  }, []);
 
   useEffect(() => {
     async function initRosters() {
@@ -204,7 +218,10 @@ export default function ShipsMenu({
               <button
                 className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%] py-2"
                 type="button"
-                onClick={() => startSailing(playerRosters[currentTag].id_)}
+                onClick={() => {
+                  startSailing(playerRosters[currentTag].id_);
+                  EventBus.emit(GameEventType.StartSailing);
+                }}
               >
                 SAIL
               </button>
@@ -212,7 +229,7 @@ export default function ShipsMenu({
           )}
         </div>
       )}
-
+      
       {/* Ships inventory menu */}
       {shipInventoryFlag && (
         <div className="flex justify-between items-center h-full w-[115%]">
@@ -269,6 +286,6 @@ export default function ShipsMenu({
           </div>
         </div>
       )}
-    </div>
+    </>
   );
 }
