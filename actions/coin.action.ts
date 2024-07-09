@@ -12,7 +12,7 @@ export async function suixEnergyCoins({ owner }: { owner: string }) {
   return energyCoins.data;
 }
 
-export async function calculateSailingCost({
+export async function calculateSailDurationAndCost({
   originX,
   originY,
   destinationX,

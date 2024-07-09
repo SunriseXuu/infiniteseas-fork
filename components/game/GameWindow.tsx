@@ -13,7 +13,6 @@ import ShipsMenu from "@/components/menus/ShipsMenu";
 import BagMenu from "@/components/menus/BagMenu";
 import CraftMenu from "@/components/menus/CraftMenu";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
-import SailingForm from "@/components/form/SailingForm";
 import Game from "@/components/game/Game";
 // import GameCanvas from "@/components/game/GameCanvas";
 
@@ -54,13 +53,6 @@ export default function GameWindow({
   const [actionQueueFlag, setActionQueueFlag] = useState<boolean>(true);
   const [rankListFlag, setRankListFlag] = useState<boolean>(true);
   const [islandFreeFlag, setIslandFreeFlag] = useState<boolean>(false);
-  const [sailMenuFlag, setSailMenuFlag] = useState<boolean>(false);
-
-  const [rosterIdForSail, setRosterIdForSail] = useState<string>("");
-  const [sailDestinationX, setSailDestinationX] = useState<number>(0);
-  const [sailDestinationY, setSailDestinationY] = useState<number>(0);
-  const [sailEnergyCost, setSailEnergyCost] = useState<number>(0);
-  const [sailDuration, setSailDuration] = useState<number>(0);
 
   // Other things that needs to be synchronized
   const [productType, setProductType] = useState<string>("ore");
@@ -95,8 +87,6 @@ export default function GameWindow({
     setIslandCoordinateX(islands[0].coordinates.x);
     setIslandCoordinateY(islands[0].coordinates.y);
 
-    const player = await suiPlayerInfo({ playerId: islands[0].occupiedBy });
-
     // Get island resources
     if (islands[0].resources.length > 0)
       islands[0].resources.forEach((inv) => {
@@ -105,6 +95,8 @@ export default function GameWindow({
         else if (inv.fields.item_id === 2) setSeedsLeft(inv.fields.quantity);
       });
     else if (islands[0].occupiedBy) {
+      const player = await suiPlayerInfo({ playerId: islands[0].occupiedBy });
+
       player.inventory.forEach((inv: any) => {
         if (inv.fields.item_id === 2000000003) setOreLeft(inv.fields.quantity);
         else if (inv.fields.item_id === 2000000001) setWoodLeft(inv.fields.quantity);
@@ -237,24 +229,7 @@ export default function GameWindow({
 
       {/* {rankListFlag && <RankList />} */}
 
-      {shipsMenuFlag && (
-        <ShipsMenu
-          closeShipsMenu={() => setShipsMenuFlag(false)}
-          startSailing={(rosterId) => setRosterIdForSail(rosterId)}
-        />
-      )}
-
-      {/* Sailing menu */}
-      {sailMenuFlag && (
-        <SailingForm
-          rosterId={rosterIdForSail}
-          destinationX={sailDestinationX}
-          destinationY={sailDestinationY}
-          energyCost={sailEnergyCost}
-          duration={sailDuration}
-          handleCloseModal={() => setSailMenuFlag(false)}
-        />
-      )}
+      {shipsMenuFlag && <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />}
 
       {/* <GameCanvas
         islandsInfo={islandsInfo}

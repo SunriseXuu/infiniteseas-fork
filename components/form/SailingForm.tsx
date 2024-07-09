@@ -1,3 +1,5 @@
+// This form is used to confirm player's sailing decision
+
 "use client";
 
 import { Transaction } from "@mysten/sui/transactions";
