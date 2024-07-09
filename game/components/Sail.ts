@@ -54,7 +54,10 @@ export default class Sail {
   }
 
   addListeners() {
-    // Capture right click
+    // Disable the right-click context menu
+    this.world.input.mouse!.disableContextMenu();
+
+    // Capture Events
     this.world.input.on("pointerdown", (pointer: any, gameObjects: any) => {
       if (pointer.rightButtonDown() && this.canSail) {
         this.sailDestination = new Phaser.Math.Vector2(
@@ -95,10 +98,9 @@ export default class Sail {
           ),
           this.sailDestination
         );
+      EventBus.emit(GameEventType.CallToConfirmSailing, this.sailDestination)
       }
     });
-    // Disable the right-click context menu
-    this.world.input.mouse!.disableContextMenu();
 
     //Events
     EventBus.on(GameEventType.StartSailing, () => {
@@ -117,15 +119,9 @@ export default class Sail {
       this.curve.destroy();
       this.sailDestination = null;
     });
-  }
 
-  destroy() {
-    EventBus.removeListener(GameEventType.StartSailing);
-    EventBus.removeListener(GameEventType.CancelSailing);
-  }
-
-  update() {
-    if ((this.world.keys as any).sailConfirm.isDown && this.sailDestination) {
+    EventBus.on(GameEventType.ConfirmedSailing, () => {
+      if(!this.sailDestination) return
       this.canSail = false;
       this.overlay.setVisible(false);
       this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
@@ -133,12 +129,11 @@ export default class Sail {
       });
       this.sprites = [];
       this.curve.destroy();
-
-      EventBus.emit(GameEventType.ConfirmedSailing, this.sailDestination)
       this.world.ship.setDestination(this.sailDestination);
       this.sailDestination = null;
-    }
-    if ((this.world.keys as any).sailDiscard.isDown && this.sailDestination) {
+    })
+    
+    EventBus.on(GameEventType.CallToDiscardSailing, () => {
       this.overlay.clearMask();
       this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
         obj.setDepth(2).postFX.clear();
@@ -146,6 +141,14 @@ export default class Sail {
       this.sprites = [];
       this.curve.destroy();
       this.sailDestination = null;
-    }
+    })
+  }
+
+  destroy() {
+    EventBus.removeListener(GameEventType.StartSailing);
+    EventBus.removeListener(GameEventType.CancelSailing);
+    EventBus.removeListener(GameEventType.CallToConfirmSailing);
+    EventBus.removeListener(GameEventType.CallToDiscardSailing);
+    EventBus.removeListener(GameEventType.ConfirmedSailing);
   }
 }

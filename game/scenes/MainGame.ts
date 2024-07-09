@@ -184,9 +184,6 @@ export class MainGame extends Phaser.Scene {
     //BIRDS FlY
     this.birds.update();
 
-    //Sail using overlay
-    this.sail.update();
-
     //Lazy Rendering of debug sail
     // this.pathfinding.lazyRendering(this);
 
