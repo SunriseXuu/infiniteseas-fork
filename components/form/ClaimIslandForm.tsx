@@ -81,7 +81,7 @@ export default function ClaimIslandForm({
 
         <Image
           className="absolute top-5 right-6 cursor-pointer"
-          src="/image/modal/x-mark.png"
+          src="/frontend/icon/x-mark.png"
           alt="x-icon"
           width={30}
           height={30}

@@ -56,7 +56,7 @@ export default function ConnectWalletForm() {
 
       <Image
         className="cursor-pointer"
-        src="/image/home/wallet.png"
+        src="/frontend/home/wallet.png"
         alt="wallet-button"
         width={50}
         height={50}

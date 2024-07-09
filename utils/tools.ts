@@ -29,3 +29,19 @@ export function calculateTimeRemainingInSec(start: string, duration: string): nu
   // Return the remaining time in seconds, or 0 if the result is negative
   return remainingTimeInSec > 0 ? remainingTimeInSec : 0;
 }
+
+export function truncateString(input: string): string {
+  // Check if the input string is longer than 8 characters
+  if (input.length <= 8) {
+    return input;
+  }
+
+  // Get the first 4 characters
+  const start = input.substring(0, 4);
+
+  // Get the last 4 characters
+  const end = input.substring(input.length - 4);
+
+  // Combine the parts with '...' in the middle
+  return `${start}...${end}`;
+}

@@ -56,7 +56,7 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
       <div className="w-96 flex flex-col items-center text-2xl text-white py-8 gap-6">
         <div className="flex flex-col items-center gap-1">
           <h1>Create Your Player Name</h1>
-          <Image src="/image/new-player/player-bar.png" alt="player-bar" width={300} height={10} priority />
+          <Image src="/frontend/item/player-bar.png" alt="player-bar" width={300} height={10} priority />
         </div>
 
         <div className="flex items-center gap-1">
@@ -71,9 +71,9 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
         </div>
 
         <div className="flex items-center cursor-pointer gap-3" onClick={createAction}>
-          <Image src="/image/new-player/left-confirm.png" alt="left-confirm" width={20} height={10} priority />
+          <Image src="/frontend/item/left-confirm.png" alt="left-confirm" width={20} height={10} priority />
           <span>Confirm</span>
-          <Image src="/image/new-player/right-confirm.png" alt="right-confirm" width={20} height={10} priority />
+          <Image src="/frontend/item/right-confirm.png" alt="right-confirm" width={20} height={10} priority />
         </div>
       </div>
     </AppModal>

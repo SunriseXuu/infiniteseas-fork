@@ -1,10 +1,11 @@
 // Each player has 5 rosters, numbered 0-4.
-// The roster numbered 0 is the "unassigned roster", where newly built ships are initially added. 
+// The roster numbered 0 is the "unassigned roster", where newly built ships are initially added.
 // Rosters numbered 1-4 can each accommodate 4 ships.
 // This form can help players transfer their ships from one roster to another.
 
 "use client";
 
+import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
 import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import { bcs } from "@mysten/bcs";
@@ -20,11 +21,15 @@ export default function TransferShipForm({
   shipId,
   toRosterId,
   toPosition,
+  actionFlag,
+  fromRosterShipsCount,
 }: {
   fromRosterId: string;
   shipId: string;
   toRosterId: string;
   toPosition: number;
+  actionFlag: boolean; // true for adding, false for reomveing
+  fromRosterShipsCount: number;
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
@@ -32,6 +37,8 @@ export default function TransferShipForm({
 
   async function transferAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
+
+    if (actionFlag && fromRosterShipsCount >= 4) return toast.error("A roster can only contain 4 ships!");
 
     toast.loading("Ship transferring, it may take a while...");
 
@@ -66,6 +73,26 @@ export default function TransferShipForm({
     }
   }
 
-  // TODO: integrate with other UI
-  return <div onClick={transferAction}>Transfer</div>;
+  return (
+    <>
+      {actionFlag ? (
+        <div
+          className="w-16 h-16 flex justify-center items-center cursor-pointer bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
+          onClick={transferAction}
+        >
+          <span className="text-5xl text-white -mt-2">+</span>
+        </div>
+      ) : (
+        <Image
+          className="absolute top-2 right-1 cursor-pointer"
+          src="/frontend/icon/x-mark.png"
+          alt="x-icon"
+          width={32}
+          height={32}
+          priority
+          onClick={transferAction}
+        />
+      )}
+    </>
+  );
 }

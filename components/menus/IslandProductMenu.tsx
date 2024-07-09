@@ -19,15 +19,15 @@ export default function IslandProductMenu({
   const [modalFlag, setModalFlag] = useState<boolean>(false);
 
   const productImgs = {
-    ore: "/image/product-menu/Mine_Unlocked.png",
-    wood: "/image/product-menu/Tree_Unlocked.png",
-    seed: "/image/product-menu/Cotton_Unlocked.png",
+    ore: "/frontend/resource/copper.png",
+    wood: "/frontend/resource/tree.png",
+    seed: "/frontend/resource/cotton.png",
   } as any;
 
   const unlockedProductImgs = {
-    ore: "/image/product-menu/Mine_Not_unlocked.png",
-    wood: "/image/product-menu/Tree_Not_unlocked.png",
-    seed: "/image/product-menu/Cotton_Not_unlocked.png",
+    ore: "/frontend/product/copper-locked.png",
+    wood: "/frontend/product/tree-locked.png",
+    seed: "/frontend/product/cotton-locked.png",
   } as any;
 
   return (
@@ -41,7 +41,7 @@ export default function IslandProductMenu({
             <p className="text-lg">Mine Copper Ore</p>
             <div className="flex items-center gap-2">
               <p>10 XP /</p>
-              <Image src="/image/product-menu/clock.png" alt="clock-icon" width={20} height={20} priority />
+              <Image src="/frontend/icon/clock.png" alt="clock-icon" width={20} height={20} priority />
               <p>3 Seconds</p>
             </div>
           </>
@@ -51,7 +51,7 @@ export default function IslandProductMenu({
             <p className="text-lg">Cut Normal Wood</p>
             <div className="flex items-center gap-2">
               <p>10 XP /</p>
-              <Image src="/image/product-menu/clock.png" alt="clock-icon" width={20} height={20} priority />
+              <Image src="/frontend/icon/clock.png" alt="clock-icon" width={20} height={20} priority />
               <p>3 Seconds</p>
             </div>
           </>
@@ -61,7 +61,7 @@ export default function IslandProductMenu({
             <p className="text-lg">Plant Cotton Seeds</p>
             <div className="flex items-center gap-2">
               <p>10 XP /</p>
-              <Image src="/image/product-menu/clock.png" alt="clock-icon" width={20} height={20} priority />
+              <Image src="/frontend/icon/clock.png" alt="clock-icon" width={20} height={20} priority />
               <p>3 Seconds</p>
             </div>
           </>
@@ -73,14 +73,8 @@ export default function IslandProductMenu({
           <p>0 / 500</p>
 
           <div className="flex justify-between items-center gap-2">
-            <Image src="/image/product-menu/trophy.png" alt="trophy-icon" width={20} height={20} priority />
-            <Image
-              src="/image/product-menu/Progressbar_Background.png"
-              alt="progress-bg"
-              width={150}
-              height={10}
-              priority
-            />
+            <Image src="/frontend/icon/trophy.png" alt="trophy-icon" width={20} height={20} priority />
+            <Image src="/frontend/product/progress-bg.png" alt="progress-bg" width={150} height={10} priority />
           </div>
         </div>
       </div>
@@ -91,7 +85,7 @@ export default function IslandProductMenu({
           className="flex flex-col justify-center items-center bg-center bg-no-repeat bg-frame-lg bg-[length:100%_100%] text-white cursor-pointer gap-6"
         >
           <div className="flex items-center gap-2">
-            <Image src="/image/product-menu/Lock.png" alt="lock-icon" width={30} height={30} priority />
+            <Image src="/frontend/icon/lock.png" alt="lock-icon" width={30} height={30} priority />
             <p className="text-2xl">Locked</p>
           </div>
 

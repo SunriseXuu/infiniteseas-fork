@@ -43,6 +43,8 @@ export default class Clouds {
     );
   }
   moveCloud(cloud: Phaser.GameObjects.Image) {
+    // console.log(this.world, cloud);
+    
     if (cloud.y > this.world.size || cloud.x > this.world.size) {
       // resetCloud
       cloud.y = -1234;

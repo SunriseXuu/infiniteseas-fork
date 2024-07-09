@@ -4,25 +4,27 @@ import { Transaction } from "@mysten/sui/transactions";
 import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
-// import AppModal from "@/components/ui/AppModal";
+import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
-import { MAIN_PACKAGE_ID } from "@/constant";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { MAIN_PACKAGE_ID } from "@/constant";
 
 export default function SailingForm({
   rosterId,
-  coordinateX,
-  coordinateY,
+  destinationX,
+  destinationY,
   energyCost,
-}: // handleCloseModal,
-{
+  duration,
+  handleCloseModal,
+}: {
   rosterId: string;
-  coordinateX: number;
-  coordinateY: number;
+  destinationX: number;
+  destinationY: number;
   energyCost: number;
-  // handleCloseModal: () => void;
+  duration: number;
+  handleCloseModal: () => void;
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
@@ -43,8 +45,8 @@ export default function SailingForm({
         arguments: [
           tx.object(rosterId),
           tx.object(currentPlayerId),
-          tx.pure.u32(coordinateX),
-          tx.pure.u32(coordinateY),
+          tx.pure.u32(destinationX),
+          tx.pure.u32(destinationY),
           tx.object("0x6"),
           tx.object(energyObjectIds[0]),
           tx.pure.u64(energyCost),
@@ -67,6 +69,33 @@ export default function SailingForm({
     }
   }
 
-  // TODO: integrate with other UI
-  return <div onClick={sailAction}>SAIL</div>;
+  return (
+    <AppModal frame="bg-frame-prod">
+      <div className="w-96 flex flex-col items-center text-2xl text-white">
+        <div className="flex flex-col items-center pt-8 pb-5 gap-2">
+          <p>
+            Destination (X: {destinationX}, Y: {destinationY})
+          </p>
+          <p>Costs {energyCost} energy token</p>
+          <p>{duration} seconds duration</p>
+        </div>
+
+        <div className="flex w-full items-center">
+          <div
+            className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
+            onClick={sailAction}
+          >
+            Y
+          </div>
+
+          <div
+            className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
+            onClick={() => handleCloseModal()}
+          >
+            N
+          </div>
+        </div>
+      </div>
+    </AppModal>
+  );
 }

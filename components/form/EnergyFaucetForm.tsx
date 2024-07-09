@@ -51,7 +51,7 @@ export default function EnergyFaucetForm() {
             className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-lg px-4 py-2 gap-2 z-10"
             type="button"
           >
-            <Image src="/image/energy/energy-icon.png" alt="energy-icon" width={20} height={40} priority />
+            <Image src="/frontend/icon/energy.png" alt="energy-icon" width={20} height={40} priority />
             <span>Claim Energy</span>
           </button>
 
