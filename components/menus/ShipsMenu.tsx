@@ -84,6 +84,8 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
   useEffect(() => {
     EventBus.on(GameEventType.CallToConfirmSailing, async (data: any) => {
+      console.log(data);
+
       const { durationLeft, energyCost } = await calculateSailDurationAndCost({
         originX: playerRosters[currentTag].updatedCoordinates.x,
         originY: playerRosters[currentTag].updatedCoordinates.y,
@@ -100,8 +102,6 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
       // Sailing transaction is from SailingForm
       setSailMenuFlag(true);
-
-      console.log(data);
     });
 
     return () => {

@@ -37,10 +37,10 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("The transaction is sent to the blockchain, checking the result...");
 
-      const { status, error } = await waitForReceipt({ digest });
+      const { created, status, error } = await waitForReceipt({ digest });
 
-      if (status === "success") {
-        await refetchPlayer();
+      if (status === "success" && created) {
+        await refetchPlayer(created[0].reference.objectId);
         await refetchEnergy();
 
         handleCloseModal();
