@@ -71,6 +71,7 @@ export default function ShipsMenu({
     toast("Right click to select your destination!");
     setIsSailing(true);
   }
+  
   function cancelSail() {
     EventBus.emit(GameEventType.CancelSailing);
     toast("Sailing canceled!");

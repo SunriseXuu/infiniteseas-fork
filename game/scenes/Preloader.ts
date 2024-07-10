@@ -8,22 +8,25 @@ export class Preloader extends Scene {
   ship!: Phaser.GameObjects.Sprite;
   background!: Phaser.GameObjects.TileSprite;
   camera!: Phaser.Cameras.Scene2D.Camera;
+  
 
   constructor() {
     super("Preloader");
   }
 
   init() {
+    const canvasWidth = this.sys.game.canvas.width
+    const canvasHeight = this.sys.game.canvas.height
     //  A simple progress bar. This is the outline of the bar.
     const progress = this.add
       .rectangle(512, 384, 468, 32)
-      .setPosition(window.innerWidth / 2, window.innerHeight / 2)
+      .setPosition(canvasWidth / 2, canvasHeight / 2)
       .setStrokeStyle(1, 0xffffff);
 
     //  This is the progress bar itself. It will increase in size from the left based on the % of progress.
     const bar = this.add
       .rectangle(512, 384, 4, 28, 0xffffff)
-      .setPosition(window.innerWidth / 2 - 230, window.innerHeight / 2);
+      .setPosition(canvasWidth / 2 - 230, canvasHeight / 2);
 
     //  Use the 'progress' event emitted by the LoaderPlugin to update the loading bar
     this.load.on("progress", (progress: number) => {
@@ -59,9 +62,11 @@ export class Preloader extends Scene {
   }
 
   create() {
+    const canvasWidth = this.sys.game.canvas.width
+    const canvasHeight = this.sys.game.canvas.height
     // Creating a tile sprite for the background that covers the entire world
     this.background = this.add
-      .tileSprite(0, 0, window.innerWidth, window.innerHeight, "ocean")
+      .tileSprite(0, 0, canvasWidth, canvasHeight, "ocean")
       .setOrigin(0)
       .setScrollFactor(0);
     this.background.setDepth(-3);
@@ -71,7 +76,8 @@ export class Preloader extends Scene {
       .image(0, 0, "logo")
       .setScale(0.8)
       .setScrollFactor(0)
-      .setOrigin(-0.5, -0.2)
+      .setPosition(canvasWidth/2, canvasHeight/5)
+      .setOrigin(0.5, 0.5)
       .setDepth(1);
 
     this.anims.create({
@@ -84,22 +90,23 @@ export class Preloader extends Scene {
     });
 
     this.ship = this.add
-      .sprite(window.innerWidth / 2, window.innerHeight / 3, "ship")
+      .sprite(canvasWidth / 2, canvasHeight / 2.5, "ship")
       .setDepth(2);
     this.anims.play("ship-right", this.ship);
 
     this.camera = this.cameras.main;
-    this.camera.setBounds(0, 0, Infinity, window.innerHeight);
+    this.camera.setBounds(0, 0, Infinity, canvasHeight);
 
     // making the camera follow the ship
     this.camera.startFollow(this.ship);
 
     const startText = this.add
-      .text(0, 0, "Press any key to start", {
+      .text(0, 0, "Waiting for a game to Load ... ", {
         fontSize: "40px",
         fontFamily: '"custom-font"',
       })
-      .setOrigin(-2, -8)
+      .setPosition(canvasWidth/2, canvasHeight/1.5)
+      .setOrigin(0.5, 0.5)
       .setScrollFactor(0);
 
     this.tweens.add({
@@ -110,19 +117,10 @@ export class Preloader extends Scene {
       repeat: -1,
       yoyo: true,
     });
-
-    this.add
-      .text(
-        0,
-        0,
-        "-Use arrow keys to move \n\n-Mouse click to shoot \n\n-Mouse scroll to zoom in and out\n\n-'M' to toggle music",
-        { fontSize: "18px", fontFamily: '"custom-font"' }
-      )
-      .setOrigin(-3, -3)
-      .setScrollFactor(0);
-    this.input.keyboard!.on("keydown", () => {
+    
+    setTimeout(() => {
       this.startGame();
-    });
+    }, 2000);
 
   }
 

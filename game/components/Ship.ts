@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import { MainGame } from "../scenes/MainGame";
 
 
 declare global {
@@ -79,6 +80,7 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
   update() {
     //Ship movement
     if(this.sailDestination){
+      this.scene.cameras.main.startFollow((this.scene as MainGame).cameraDolly);
       this.moveShip()
     }
   }

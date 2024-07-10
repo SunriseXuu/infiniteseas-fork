@@ -28,9 +28,6 @@ export class MainGame extends Phaser.Scene {
   birds!: Birds;
   clouds!: Clouds;
   waves!: Waves;
-
-  maxZoom: number;
-  minZoom: number;
   cameraDolly!: Phaser.Geom.Point;
   keys!: object;
   currentTrack!:
@@ -42,8 +39,6 @@ export class MainGame extends Phaser.Scene {
 
   constructor() {
     super("MainGame");
-    this.maxZoom = 0.5; // maximum zoom level
-    this.minZoom = 2; // minimum zoom level
   }
 
   preload() {
