@@ -119,7 +119,8 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   return (
     <>
       {!isSailing ? (
-        <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2/3 flex justify-center items-center z-40">
+        <div className="fixed flex justify-center items-center w-full h-full">
+        <div className="w-2/3 z-40">
           {/* Rosters menu / Ships inventory menu */}
           {!shipInventoryFlag ? (
             <div className="w-full relative flex flex-col bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] p-12 gap-4">
@@ -329,6 +330,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
               </div>
             </div>
           )}
+        </div>
         </div>
       ) : (
         <button
