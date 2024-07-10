@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 
-import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 import EnergyFaucetForm from "@/components/form/EnergyFaucetForm";
 
 import { useGlobalContext } from "@/context/GlobalContext";
@@ -41,7 +40,6 @@ export default function NavItems({
           priority
           onClick={handleSettingButton}
         />
-        <ConnectWalletForm />
         <Image
           className="cursor-pointer"
           src="/frontend/home/points.png"

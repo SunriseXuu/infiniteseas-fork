@@ -1,4 +1,6 @@
 import { Scene } from "phaser";
+import { EventBus } from "../EventBus";
+import { GameEventType } from "../constant";
 
 export class Preloader extends Scene {
   currentTrack!:
@@ -101,7 +103,7 @@ export class Preloader extends Scene {
     this.camera.startFollow(this.ship);
 
     const startText = this.add
-      .text(0, 0, "Waiting for a game to Load ... ", {
+      .text(0, 0, "Login to start playing... ", {
         fontSize: "40px",
         fontFamily: '"custom-font"',
       })
@@ -118,10 +120,7 @@ export class Preloader extends Scene {
       yoyo: true,
     });
     
-    setTimeout(() => {
-      this.startGame();
-    }, 2000);
-
+    EventBus.on(GameEventType.LoadMainGame, this.startGame);
   }
 
 

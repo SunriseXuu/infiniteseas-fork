@@ -1,15 +1,20 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+"use client";
+
+import {  useEffect, useRef } from "react";
 import { IRefPhaserGame, PhaserGame } from "@/game/PhaserGame";
 import { MainGame } from "@/game/scenes/MainGame";
 import { EventBus } from "@/game/EventBus";
 import { generateislandPoints } from "@/game/utils/math";
+import { GameEventType } from "@/game/constant";
 
 export default function Game({
+  isPlayerConnected,
   islandsInfo,
   islandClickedFlag,
   currentPlayerIsland,
   getIslandClicked,
 }: {
+  isPlayerConnected: boolean;
   islandsInfo: {
     occupiedBy: string;
     coordinates: { x: number; y: number };
@@ -22,7 +27,7 @@ export default function Game({
   const phaserRef = useRef<IRefPhaserGame | null>(null);
 
   const onSceneActive = (scene: Phaser.Scene) => {
-  if (scene.scene.key === "MainGame") {
+    if (scene.scene.key === "MainGame") {
       // islandsInfo
       // const islands = generateislandPoints(20000, 10)
       // console.log({islands});
@@ -33,6 +38,11 @@ export default function Game({
       });
     }
   };
+
+  //Load game when player is logged in
+  useEffect(() => {
+    EventBus.emit(GameEventType.LoadMainGame);
+  }, [isPlayerConnected]);
 
   return <PhaserGame ref={phaserRef} onSceneActive={onSceneActive} />;
 }

@@ -14,6 +14,7 @@ import ShipsMenu from "@/components/menus/ShipsMenu";
 import BagMenu from "@/components/menus/BagMenu";
 import CraftMenu from "@/components/menus/CraftMenu";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
+import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 // import Game from "@/components/game/Game";
 // import GameCanvas from "@/components/game/GameCanvas";
 
@@ -70,7 +71,7 @@ export default function GameWindow({
   const { currentPlayerId, currentPlayerInfo, skillProcesses } =
     useGlobalContext();
 
-  const { sailDestinationCoordinate, setSailDestinationCoordinate } = useGameContext();
+  const { setSailDestinationCoordinate } = useGameContext();
 
   // Rerender menus related to the current player's info
   useEffect(() => {
@@ -208,81 +209,93 @@ export default function GameWindow({
   //Register all the event here inorder to capture all game event otherwise it may miss the event
   useEffect(() => {
     EventBus.on(GameEventType.CallToConfirmSailing, (data: any) => {
-      setSailDestinationCoordinate({ x: Math.round(data.x), y: Math.round(data.y) });
+      setSailDestinationCoordinate({
+        x: Math.round(data.x),
+        y: Math.round(data.y),
+      });
     });
 
     return () => {
       EventBus.removeListener(GameEventType.CallToConfirmSailing);
     };
   });
+  console.log({currentPlayerId});
+  
 
   return (
     <>
-      <NavItems
-        getIslandClicked={handleIslandCardClicked}
-        getShipsClicked={handleShipsClicked}
-      />
-
-      {islandFreeFlag && (
-        <ClaimIslandForm
-          coordinateX={islandCoordinateX}
-          coordinateY={islandCoordinateY}
-          handleCloseModal={() => setIslandFreeFlag(false)}
-        />
-      )}
-
-      {/* Single topbar for checking other island */}
-      {(islandMenuFlag || islandTopbarFlag) && (
-        <IslandTopbar
-          islandOwnerName={islandOwnerName}
-          islandOwnerExp={islandOwnerExp}
-          islandOwnerLevel={islandOwnerLevel}
-          oreLeft={oreLeft}
-          woodLeft={woodLeft}
-          seedsLeft={seedsLeft}
-        />
-      )}
-
-      {/* Island Menu */}
-      {islandMenuFlag && (
+      {!currentPlayerId ? (
+        <div className="fixed top-6 left-6 flex flex-col gap-3 z-40">
+          <ConnectWalletForm />
+        </div>
+      ) : (
         <>
-          {islandProductMenuFlag && (
-            <IslandProductMenu
-              productType={productType}
+          <NavItems
+            getIslandClicked={handleIslandCardClicked}
+            getShipsClicked={handleShipsClicked}
+          />
+
+          {islandFreeFlag && (
+            <ClaimIslandForm
+              coordinateX={islandCoordinateX}
+              coordinateY={islandCoordinateY}
+              handleCloseModal={() => setIslandFreeFlag(false)}
+            />
+          )}
+
+          {/* Single topbar for checking other island */}
+          {(islandMenuFlag || islandTopbarFlag) && (
+            <IslandTopbar
+              islandOwnerName={islandOwnerName}
+              islandOwnerExp={islandOwnerExp}
+              islandOwnerLevel={islandOwnerLevel}
               oreLeft={oreLeft}
               woodLeft={woodLeft}
               seedsLeft={seedsLeft}
             />
           )}
 
-          {bagMenuFlag && (
-            <BagMenu
-              copperLeft={copperLeft}
-              logLeft={logLeft}
-              cottonLeft={cottonLeft}
-            />
+          {/* Island Menu */}
+          {islandMenuFlag && (
+            <>
+              {islandProductMenuFlag && (
+                <IslandProductMenu
+                  productType={productType}
+                  oreLeft={oreLeft}
+                  woodLeft={woodLeft}
+                  seedsLeft={seedsLeft}
+                />
+              )}
+
+              {bagMenuFlag && (
+                <BagMenu
+                  copperLeft={copperLeft}
+                  logLeft={logLeft}
+                  cottonLeft={cottonLeft}
+                />
+              )}
+
+              {craftMenuFlag && (
+                <CraftMenu
+                  copperLeft={copperLeft}
+                  logLeft={logLeft}
+                  cottonLeft={cottonLeft}
+                />
+              )}
+
+              <ActionButtons handleActionClick={handleActionClick} />
+            </>
           )}
 
-          {craftMenuFlag && (
-            <CraftMenu
-              copperLeft={copperLeft}
-              logLeft={logLeft}
-              cottonLeft={cottonLeft}
-            />
-          )}
+          {actionQueueFlag && <ActionQueue />}
 
-          <ActionButtons handleActionClick={handleActionClick} />
+          {/* {rankListFlag && <RankList />} */}
+
+          {shipsMenuFlag && (
+            <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />
+          )}
         </>
       )}
-
-      {actionQueueFlag && <ActionQueue />}
-
-      {/* {rankListFlag && <RankList />} */}
-
-      {shipsMenuFlag && (
-        <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />
-      )}
-
       {/* <GameCanvas
         islandsInfo={islandsInfo}
         islandClickedFlag={islandMenuFlag}
@@ -295,6 +308,7 @@ export default function GameWindow({
       /> */}
 
       <DynamicGameComponentWithNoSSR
+        isPlayerConnected={Boolean(currentPlayerId)}
         islandsInfo={islandsInfo}
         islandClickedFlag={islandMenuFlag}
         currentPlayerIsland={
