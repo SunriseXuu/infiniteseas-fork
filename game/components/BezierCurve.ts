@@ -1,4 +1,5 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
+
 
 export const createBezierCurve = (
   graphics: Phaser.GameObjects.Graphics,

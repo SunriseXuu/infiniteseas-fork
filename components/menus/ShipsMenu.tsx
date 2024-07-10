@@ -3,7 +3,12 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
-import { DragDropContext, Draggable, DropResult, Droppable } from "@hello-pangea/dnd";
+import {
+  DragDropContext,
+  Draggable,
+  DropResult,
+  Droppable,
+} from "@hello-pangea/dnd";
 
 import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
@@ -12,7 +17,6 @@ import TransferShipForm from "@/components/form/TransferShipForm";
 import SailingForm from "@/components/form/SailingForm";
 
 import { suiShipInfo } from "@/actions/ship.action";
-import { calculateSailDurationAndCost } from "@/actions/coin.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { truncateString } from "@/utils/tools";
@@ -33,7 +37,11 @@ const shipInventories = [
   { id: 3, iconUrl: "/frontend/resource/boat-lg.png", name: "SHIP THREE" },
 ];
 
-export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => void }) {
+export default function ShipsMenu({
+  closeShipsMenu,
+}: {
+  closeShipsMenu: () => void;
+}) {
   // Rosters to display
   const [allRoster, setAllRoster] = useState<any[]>([]);
   const [roster1, setRoster1] = useState<any[]>([]);
@@ -43,14 +51,6 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   const [unassignedRoster, setUnassignedRoster] = useState<any[]>([]);
   const [currentTag, setCurrentTag] = useState<number>(0); // 0, 1, 2, 3, 4, 5
 
-  // Data for sailing
-  const [sailDestinationX, setSailDestinationX] = useState<number>(0);
-  const [sailDestinationY, setSailDestinationY] = useState<number>(0);
-  const [sailEnergyCost, setSailEnergyCost] = useState<number>(0);
-  const [sailDuration, setSailDuration] = useState<number>(0);
-
-  // Modal/Popup flag
-  const [sailMenuFlag, setSailMenuFlag] = useState<boolean>(false);
   const [shipInventoryFlag, setShipInventoryFlag] = useState<boolean>(false);
   const [isSailing, setIsSailing] = useState<boolean>(false);
 
@@ -70,6 +70,11 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
     EventBus.emit(GameEventType.StartSailing);
     toast("Right click to select your destination!");
     setIsSailing(true);
+  }
+  function cancelSail() {
+    EventBus.emit(GameEventType.CancelSailing);
+    toast("Sailing canceled!");
+    setIsSailing(false);
     closeShipsMenu();
   }
 
@@ -81,33 +86,6 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
     //Todo: call the chain to rearrange the ship roaster and refetch the order
     console.log(newOrder);
   };
-
-  useEffect(() => {
-    EventBus.on(GameEventType.CallToConfirmSailing, async (data: any) => {
-      console.log(data);
-
-      const { durationLeft, energyCost } = await calculateSailDurationAndCost({
-        originX: playerRosters[currentTag].updatedCoordinates.x,
-        originY: playerRosters[currentTag].updatedCoordinates.y,
-        destinationX: data.x,
-        destinationY: data.y,
-        rosterSpeed: playerRosters[currentTag].speed,
-        shipsCount: playerRosters[currentTag].shipsSize,
-      });
-
-      setSailDestinationX(data.x);
-      setSailDestinationY(data.y);
-      setSailDuration(durationLeft);
-      setSailEnergyCost(energyCost);
-
-      // Sailing transaction is from SailingForm
-      setSailMenuFlag(true);
-    });
-
-    return () => {
-      EventBus.removeListener(GameEventType.CallToConfirmSailing);
-    };
-  }, []);
 
   // Use context to render different rosters in real-time
   useEffect(() => {
@@ -184,7 +162,11 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                     {(provided) => (
                       <div {...provided.droppableProps} ref={provided.innerRef}>
                         {decideRosterToRender().map((ship, index) => (
-                          <Draggable key={ship.id} draggableId={ship.id.toString()} index={index}>
+                          <Draggable
+                            key={ship.id}
+                            draggableId={ship.id.toString()}
+                            index={index}
+                          >
                             {(provided) => (
                               <div
                                 ref={provided.innerRef}
@@ -193,7 +175,9 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                                 className="w-full h-[140px] flex justify-between items-center bg-frame-ship bg-center bg-no-repeat bg-[length:100%_100%]"
                               >
                                 <div className="relative w-1/6 h-full ml-3">
-                                  <div className="absolute top-2 left-3 text-white text-2xl">{index + 1}</div>
+                                  <div className="absolute top-2 left-3 text-white text-2xl">
+                                    {index + 1}
+                                  </div>
 
                                   <Image
                                     className="w-1/2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
@@ -216,7 +200,9 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
                                 <div className="flex-1 flex justify-between items-center text-white px-6 py-1">
                                   <div className="flex flex-col justify-center items-start gap-1">
-                                    <p className="text-xl line-clamp-1">Name: {ship.name}</p>
+                                    <p className="text-xl line-clamp-1">
+                                      Name: {ship.name}
+                                    </p>
                                     <p>ID: {truncateString(ship.id)}</p>
                                     <p>HP: {ship.hp}</p>
                                   </div>
@@ -236,9 +222,20 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                                         iconUrl: "/frontend/icon/speed.png",
                                       },
                                     ].map((attr, index) => (
-                                      <div key={index} className="h-24 relative flex justify-center items-center">
-                                        <Image src={attr.iconUrl} alt="attr-icon" width={64} height={64} priority />
-                                        <p className="absolute bottom-0 -right-2 text-3xl text-white">{attr.count}</p>
+                                      <div
+                                        key={index}
+                                        className="h-24 relative flex justify-center items-center"
+                                      >
+                                        <Image
+                                          src={attr.iconUrl}
+                                          alt="attr-icon"
+                                          width={64}
+                                          height={64}
+                                          priority
+                                        />
+                                        <p className="absolute bottom-0 -right-2 text-3xl text-white">
+                                          {attr.count}
+                                        </p>
                                       </div>
                                     ))}
                                   </div>
@@ -259,8 +256,14 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                                 >
                                   {[1, 2, 3, 4].includes(currentTag) && (
                                     <TransferShipForm
-                                      fromRosterId={playerRosters[currentTag].id_}
-                                      shipId={decideRosterToRender().length > 0 ? decideRosterToRender()[0].id : []}
+                                      fromRosterId={
+                                        playerRosters[currentTag].id_
+                                      }
+                                      shipId={
+                                        decideRosterToRender().length > 0
+                                          ? decideRosterToRender()[0].id
+                                          : []
+                                      }
                                       toRosterId={playerRosters[0].id_}
                                       toPosition={0}
                                       actionFlag={false}
@@ -284,7 +287,9 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                 {[1, 2, 3, 4].includes(currentTag) && (
                   <TransferShipForm
                     fromRosterId={playerRosters[0].id_}
-                    shipId={unassignedRoster.length > 0 ? unassignedRoster[0].id : []}
+                    shipId={
+                      unassignedRoster.length > 0 ? unassignedRoster[0].id : []
+                    }
                     toRosterId={playerRosters[currentTag].id_}
                     toPosition={0}
                     actionFlag={true}
@@ -308,7 +313,10 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
           ) : (
             <div className="flex justify-between items-center h-full w-[115%]">
               {shipInventories.map((inventory) => (
-                <div key={inventory.id} className="flex flex-col items-center w-[26%] h-[80%] bg-[#343A40]">
+                <div
+                  key={inventory.id}
+                  className="flex flex-col items-center w-[26%] h-[80%] bg-[#343A40]"
+                >
                   <div className="flex justify-evenly items-center w-full h-[15%]">
                     <div className="w-[120px] h-[120px] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]">
                       <Image
@@ -363,10 +371,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
         </div>
       ) : (
         <button
-          onClick={() => {
-            EventBus.emit(GameEventType.CancelSailing);
-            setIsSailing(false);
-          }}
+          onClick={cancelSail}
           className="fixed top-2/3 left-2/3 py-2 px-5 text-xl font-medium bg-white tracking-wide"
         >
           Back
@@ -374,16 +379,12 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
       )}
 
       {/* Sailing menu */}
-      {sailMenuFlag && (
-        <SailingForm
-          rosterId={playerRosters[currentTag].id_}
-          destinationX={sailDestinationX}
-          destinationY={sailDestinationY}
-          energyCost={sailEnergyCost}
-          duration={sailDuration}
-          handleCloseModal={() => setSailMenuFlag(false)}
-        />
-      )}
+      {/* {sailMenuFlag && ( */}
+      <SailingForm
+        roster={playerRosters[currentTag]}
+        cancelSailing={cancelSail}
+      />
+      {/* )} */}
     </>
   );
 }
