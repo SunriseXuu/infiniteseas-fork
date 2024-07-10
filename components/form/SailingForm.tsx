@@ -2,43 +2,41 @@
 
 "use client";
 
+import { useEffect, useState } from "react";
 import { Transaction } from "@mysten/sui/transactions";
 import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
+
+import { EventBus } from "@/game/EventBus";
+import { GameEventType } from "@/game/constant";
 
 import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
-import { useGlobalContext } from "@/context/GlobalContext";
-import { MAIN_PACKAGE_ID } from "@/constant";
-import { EventBus } from "@/game/EventBus";
-import { GameEventType } from "@/game/constant";
-import { useGameContext } from "@/context/GameContext";
 import { calculateSailDurationAndCost } from "@/actions/coin.action";
-import { useEffect, useState } from "react";
+
+import { useGlobalContext } from "@/context/GlobalContext";
+import { useGameContext } from "@/context/GameContext";
+
+import { formatSui } from "@/utils/tools";
+import { MAIN_PACKAGE_ID } from "@/constant";
 
 interface ISailCost {
   durationLeft: number;
   energyCost: number;
 }
 
-export default function SailingForm({
-  roster,
-  cancelSailing,
-}: {
-  roster: any;
-  cancelSailing: () => void;
-}) {
-  const [sailingCost, setSailingCost] = useState< ISailCost | null>(null);
-  const { mutateAsync: signAndExecuteTransactionAsync } =
-    useSignAndExecuteTransaction();
+export default function SailingForm({ roster, endSail }: { roster: any; endSail: (closeShipsMenu: boolean) => void }) {
+  const [sailingCost, setSailingCost] = useState<ISailCost>({
+    durationLeft: 0,
+    energyCost: 0,
+  });
 
-  const { currentPlayerId, energyObjectIds, refetchPlayer, refetchEnergy } =
-    useGlobalContext();
+  const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { sailDestinationCoordinate, setSailDestinationCoordinate } =
-    useGameContext();
+  const { currentPlayerId, energyObjectIds, refetchPlayer, refetchEnergy } = useGlobalContext();
+  const { sailDestinationCoordinate, setSailDestinationCoordinate } = useGameContext();
 
   async function sailAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -49,8 +47,7 @@ export default function SailingForm({
       if (!sailDestinationCoordinate || !sailingCost) return;
       const tx = new Transaction();
 
-      if (energyObjectIds.length > 1)
-        tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
+      if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_service::set_sail`,
@@ -68,9 +65,7 @@ export default function SailingForm({
       const { digest } = await signAndExecuteTransactionAsync({
         transaction: tx,
       });
-      toast.loading(
-        "The transaction is sent to the blockchain, checking the result..."
-      );
+      toast.loading("The transaction is sent to the blockchain, checking the result...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -78,20 +73,20 @@ export default function SailingForm({
         await refetchPlayer();
         await refetchEnergy();
 
-        toast.custom(
-          <TxToast title="Sailing started successfully!" digest={digest} />
-        );
-        //Start Game Sailing animation
+        // Start Game Sailing animation
         EventBus.emit(GameEventType.ConfirmedSailing);
-      } else throw new Error(error || "Failed to start sailing");
+        toast.custom(<TxToast title="Sailing started successfully!" digest={digest} />);
+      } else toast.error(`Failed to start sailing: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to start sailing: ${error.message}!`);
-      cancelSailing();
     }
+
+    setSailDestinationCoordinate(null);
+    endSail(true);
   }
 
   useEffect(() => {
-    //Calculate sail Costing
+    // Calculate sail Costing
     (async () => {
       const response = await calculateSailDurationAndCost({
         originX: roster.updatedCoordinates.x,
@@ -99,12 +94,18 @@ export default function SailingForm({
         destinationX: sailDestinationCoordinate?.x || 0,
         destinationY: sailDestinationCoordinate?.y || 0,
         rosterSpeed: roster.speed,
-        shipsCount: roster.shipsSize,
+        shipsCount: roster.shipsCount,
       });
 
       setSailingCost(response);
     })();
-  }, [roster.shipsSize, roster.speed, roster.updatedCoordinates.x, roster.updatedCoordinates.y, sailDestinationCoordinate]);
+  }, [
+    roster.shipsCount,
+    roster.speed,
+    roster.updatedCoordinates.x,
+    roster.updatedCoordinates.y,
+    sailDestinationCoordinate,
+  ]);
 
   if (!sailDestinationCoordinate) return null;
 
@@ -113,10 +114,9 @@ export default function SailingForm({
       <div className="w-96 flex flex-col items-center text-2xl text-white">
         <div className="flex flex-col items-center pt-8 pb-5 gap-2">
           <p>
-            Destination (X: {sailDestinationCoordinate?.x}, Y:{" "}
-            {sailDestinationCoordinate?.y})
+            Destination (X: {sailDestinationCoordinate?.x}, Y: {sailDestinationCoordinate?.y})
           </p>
-          <p>Costs {sailingCost?.energyCost} energy token</p>
+          <p>Costs {formatSui(sailingCost.energyCost.toString())} energy token</p>
           <p>{sailingCost?.durationLeft} seconds duration</p>
         </div>
 

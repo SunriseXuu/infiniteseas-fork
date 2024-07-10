@@ -14,8 +14,6 @@ import ShipsMenu from "@/components/menus/ShipsMenu";
 import BagMenu from "@/components/menus/BagMenu";
 import CraftMenu from "@/components/menus/CraftMenu";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
-// import Game from "@/components/game/Game";
-// import GameCanvas from "@/components/game/GameCanvas";
 
 import { suiPlayerInfo } from "@/actions/player.action";
 import { useGlobalContext } from "@/context/GlobalContext";
@@ -23,10 +21,7 @@ import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
 import { useGameContext } from "@/context/GameContext";
 
-const DynamicGameComponentWithNoSSR = dynamic(
-  () => import("@/components/game/Game"),
-  { ssr: false }
-);
+const DynamicGameComponentWithNoSSR = dynamic(() => import("@/components/game/Game"), { ssr: false });
 
 export default function GameWindow({
   islandsInfo,
@@ -55,8 +50,7 @@ export default function GameWindow({
   // Menu flags
   const [islandMenuFlag, setIslandMenuFlag] = useState<boolean>(false);
   const [shipsMenuFlag, setShipsMenuFlag] = useState<boolean>(false);
-  const [islandProductMenuFlag, setIslandProductMenuFlag] =
-    useState<boolean>(false);
+  const [islandProductMenuFlag, setIslandProductMenuFlag] = useState<boolean>(false);
   const [bagMenuFlag, setBagMenuFlag] = useState<boolean>(false);
   const [craftMenuFlag, setCraftMenuFlag] = useState<boolean>(false);
   const [islandTopbarFlag, setIslandTopbarFlag] = useState<boolean>(false);
@@ -67,10 +61,9 @@ export default function GameWindow({
   // Other things that needs to be synchronized
   const [productType, setProductType] = useState<string>("ore");
 
-  const { currentPlayerId, currentPlayerInfo, skillProcesses } =
-    useGlobalContext();
-
-  const { sailDestinationCoordinate, setSailDestinationCoordinate } = useGameContext();
+  // Contexts
+  const { currentPlayerId, currentPlayerInfo, skillProcesses } = useGlobalContext();
+  const { setSailDestinationCoordinate } = useGameContext();
 
   // Rerender menus related to the current player's info
   useEffect(() => {
@@ -79,7 +72,7 @@ export default function GameWindow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skillProcesses]);
 
-  // Menu toggle
+  // Menus toggle
   useEffect(() => {
     if (!islandMenuFlag && !shipsMenuFlag) {
       setActionQueueFlag(true);
@@ -90,14 +83,24 @@ export default function GameWindow({
     }
   }, [islandMenuFlag, shipsMenuFlag]);
 
+  // Register and capture all game events here
+  // Otherwise it may miss the event
+  useEffect(() => {
+    EventBus.on(GameEventType.CallToConfirmSailing, (data: any) => {
+      setSailDestinationCoordinate({ x: Math.round(data.x), y: Math.round(data.y) });
+    });
+
+    return () => {
+      EventBus.removeListener(GameEventType.CallToConfirmSailing);
+    };
+  });
+
   // Click island on the game canvas only display the topbar
   async function handleIslandClicked(x: number, y: number) {
     setIslandTopbarFlag(true);
     setIslandMenuFlag(false);
 
-    const islands = islandsInfo.filter(
-      (info) => info.coordinates.x === x && info.coordinates.y === y
-    );
+    const islands = islandsInfo.filter((info) => info.coordinates.x === x && info.coordinates.y === y);
 
     setIslandCoordinateX(islands[0].coordinates.x);
     setIslandCoordinateY(islands[0].coordinates.y);
@@ -106,8 +109,7 @@ export default function GameWindow({
     if (islands[0].resources.length > 0)
       islands[0].resources.forEach((inv) => {
         if (inv.fields.item_id === 2000000003) setOreLeft(inv.fields.quantity);
-        else if (inv.fields.item_id === 2000000001)
-          setWoodLeft(inv.fields.quantity);
+        else if (inv.fields.item_id === 2000000001) setWoodLeft(inv.fields.quantity);
         else if (inv.fields.item_id === 2) setSeedsLeft(inv.fields.quantity);
       });
     else if (islands[0].occupiedBy) {
@@ -115,8 +117,7 @@ export default function GameWindow({
 
       player.inventory.forEach((inv: any) => {
         if (inv.fields.item_id === 2000000003) setOreLeft(inv.fields.quantity);
-        else if (inv.fields.item_id === 2000000001)
-          setWoodLeft(inv.fields.quantity);
+        else if (inv.fields.item_id === 2000000001) setWoodLeft(inv.fields.quantity);
         else if (inv.fields.item_id === 2) setSeedsLeft(inv.fields.quantity);
       });
 
@@ -140,8 +141,7 @@ export default function GameWindow({
   // Click island card can display not only topbar but also other menus of the current player
   function handleIslandCardClicked() {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (!currentPlayerInfo.claimed_island)
-      return toast.error("Please select an island and claim it first!");
+    if (!currentPlayerInfo.claimed_island) return toast.error("Please select an island and claim it first!");
 
     setIslandMenuFlag((prev) => !prev);
     setIslandTopbarFlag(false);
@@ -196,8 +196,7 @@ export default function GameWindow({
 
     currentPlayerInfo.inventory.forEach((inv: any) => {
       if (inv.fields.item_id === 2000000003) setOreLeft(inv.fields.quantity);
-      else if (inv.fields.item_id === 2000000001)
-        setWoodLeft(inv.fields.quantity);
+      else if (inv.fields.item_id === 2000000001) setWoodLeft(inv.fields.quantity);
       else if (inv.fields.item_id === 2) setSeedsLeft(inv.fields.quantity);
       else if (inv.fields.item_id === 301) setCopperLeft(inv.fields.quantity);
       else if (inv.fields.item_id === 200) setLogLeft(inv.fields.quantity);
@@ -205,23 +204,9 @@ export default function GameWindow({
     });
   }
 
-  //Register all the event here inorder to capture all game event otherwise it may miss the event
-  useEffect(() => {
-    EventBus.on(GameEventType.CallToConfirmSailing, (data: any) => {
-      setSailDestinationCoordinate({ x: Math.round(data.x), y: Math.round(data.y) });
-    });
-
-    return () => {
-      EventBus.removeListener(GameEventType.CallToConfirmSailing);
-    };
-  });
-
   return (
     <>
-      <NavItems
-        getIslandClicked={handleIslandCardClicked}
-        getShipsClicked={handleShipsClicked}
-      />
+      <NavItems getIslandClicked={handleIslandCardClicked} getShipsClicked={handleShipsClicked} />
 
       {islandFreeFlag && (
         <ClaimIslandForm
@@ -247,29 +232,12 @@ export default function GameWindow({
       {islandMenuFlag && (
         <>
           {islandProductMenuFlag && (
-            <IslandProductMenu
-              productType={productType}
-              oreLeft={oreLeft}
-              woodLeft={woodLeft}
-              seedsLeft={seedsLeft}
-            />
+            <IslandProductMenu productType={productType} oreLeft={oreLeft} woodLeft={woodLeft} seedsLeft={seedsLeft} />
           )}
 
-          {bagMenuFlag && (
-            <BagMenu
-              copperLeft={copperLeft}
-              logLeft={logLeft}
-              cottonLeft={cottonLeft}
-            />
-          )}
+          {bagMenuFlag && <BagMenu copperLeft={copperLeft} logLeft={logLeft} cottonLeft={cottonLeft} />}
 
-          {craftMenuFlag && (
-            <CraftMenu
-              copperLeft={copperLeft}
-              logLeft={logLeft}
-              cottonLeft={cottonLeft}
-            />
-          )}
+          {craftMenuFlag && <CraftMenu copperLeft={copperLeft} logLeft={logLeft} cottonLeft={cottonLeft} />}
 
           <ActionButtons handleActionClick={handleActionClick} />
         </>
@@ -279,20 +247,7 @@ export default function GameWindow({
 
       {/* {rankListFlag && <RankList />} */}
 
-      {shipsMenuFlag && (
-        <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />
-      )}
-
-      {/* <GameCanvas
-        islandsInfo={islandsInfo}
-        islandClickedFlag={islandMenuFlag}
-        currentPlayerIsland={
-          currentPlayerInfo && currentPlayerInfo.claimed_island
-            ? currentPlayerInfo.claimed_island.fields
-            : { x: 0, y: 0 }
-        }
-        getIslandClicked={handleIslandClicked}
-      /> */}
+      {shipsMenuFlag && <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />}
 
       <DynamicGameComponentWithNoSSR
         islandsInfo={islandsInfo}
