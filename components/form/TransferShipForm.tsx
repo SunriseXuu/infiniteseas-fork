@@ -76,11 +76,13 @@ export default function TransferShipForm({
   return (
     <>
       {actionFlag ? (
-        <div
-          className="w-16 h-16 flex justify-center items-center cursor-pointer bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
-          onClick={transferAction}
-        >
-          <span className="text-5xl text-white -mt-2">+</span>
+        <div className="w-full flex justify-center items-center">
+          <div
+            className="w-16 h-16 flex justify-center items-center cursor-pointer bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
+            onClick={transferAction}
+          >
+            <span className="text-5xl text-white -mt-2">+</span>
+          </div>
         </div>
       ) : (
         <Image

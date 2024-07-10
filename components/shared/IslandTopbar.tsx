@@ -27,7 +27,7 @@ export default function IslandTopbar({
   useEffect(() => {
     let count = 0;
 
-    playerRosters.forEach((roster) => (count += roster.shipsSize));
+    playerRosters.forEach((roster) => (count += roster.shipsCount));
 
     setShipsCount(count);
   }, [playerRosters]);

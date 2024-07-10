@@ -3,12 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
-import {
-  DragDropContext,
-  Draggable,
-  DropResult,
-  Droppable,
-} from "@hello-pangea/dnd";
+import { DragDropContext, Draggable, DropResult, Droppable } from "@hello-pangea/dnd";
 
 import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
@@ -37,11 +32,7 @@ const shipInventories = [
   { id: 3, iconUrl: "/frontend/resource/boat-lg.png", name: "SHIP THREE" },
 ];
 
-export default function ShipsMenu({
-  closeShipsMenu,
-}: {
-  closeShipsMenu: () => void;
-}) {
+export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => void }) {
   // Rosters to display
   const [allRoster, setAllRoster] = useState<any[]>([]);
   const [roster1, setRoster1] = useState<any[]>([]);
@@ -66,19 +57,6 @@ export default function ShipsMenu({
     return [];
   }
 
-  function startToSail() {
-    EventBus.emit(GameEventType.StartSailing);
-    toast("Right click to select your destination!");
-    setIsSailing(true);
-  }
-  
-  function cancelSail() {
-    EventBus.emit(GameEventType.CancelSailing);
-    toast("Sailing canceled!");
-    setIsSailing(false);
-    closeShipsMenu();
-  }
-
   const handleOnDragEnd = (result: DropResult) => {
     if (!result.destination) return;
     const newOrder = decideRosterToRender();
@@ -87,6 +65,18 @@ export default function ShipsMenu({
     //Todo: call the chain to rearrange the ship roaster and refetch the order
     console.log(newOrder);
   };
+
+  function startToSail() {
+    EventBus.emit(GameEventType.StartSailing);
+    setIsSailing(true);
+    toast("Right click to select your destination!");
+  }
+
+  function endSail(closeShipsMenuFlag: boolean) {
+    EventBus.emit(GameEventType.CancelSailing);
+    setIsSailing(false);
+    if (closeShipsMenuFlag) closeShipsMenu();
+  }
 
   // Use context to render different rosters in real-time
   useEffect(() => {
@@ -163,11 +153,7 @@ export default function ShipsMenu({
                     {(provided) => (
                       <div {...provided.droppableProps} ref={provided.innerRef}>
                         {decideRosterToRender().map((ship, index) => (
-                          <Draggable
-                            key={ship.id}
-                            draggableId={ship.id.toString()}
-                            index={index}
-                          >
+                          <Draggable key={ship.id} draggableId={ship.id.toString()} index={index}>
                             {(provided) => (
                               <div
                                 ref={provided.innerRef}
@@ -176,9 +162,7 @@ export default function ShipsMenu({
                                 className="w-full h-[140px] flex justify-between items-center bg-frame-ship bg-center bg-no-repeat bg-[length:100%_100%]"
                               >
                                 <div className="relative w-1/6 h-full ml-3">
-                                  <div className="absolute top-2 left-3 text-white text-2xl">
-                                    {index + 1}
-                                  </div>
+                                  <div className="absolute top-2 left-3 text-white text-2xl">{index + 1}</div>
 
                                   <Image
                                     className="w-1/2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
@@ -201,9 +185,7 @@ export default function ShipsMenu({
 
                                 <div className="flex-1 flex justify-between items-center text-white px-6 py-1">
                                   <div className="flex flex-col justify-center items-start gap-1">
-                                    <p className="text-xl line-clamp-1">
-                                      Name: {ship.name}
-                                    </p>
+                                    <p className="text-xl line-clamp-1">Name: {ship.name}</p>
                                     <p>ID: {truncateString(ship.id)}</p>
                                     <p>HP: {ship.hp}</p>
                                   </div>
@@ -223,20 +205,9 @@ export default function ShipsMenu({
                                         iconUrl: "/frontend/icon/speed.png",
                                       },
                                     ].map((attr, index) => (
-                                      <div
-                                        key={index}
-                                        className="h-24 relative flex justify-center items-center"
-                                      >
-                                        <Image
-                                          src={attr.iconUrl}
-                                          alt="attr-icon"
-                                          width={64}
-                                          height={64}
-                                          priority
-                                        />
-                                        <p className="absolute bottom-0 -right-2 text-3xl text-white">
-                                          {attr.count}
-                                        </p>
+                                      <div key={index} className="h-24 relative flex justify-center items-center">
+                                        <Image src={attr.iconUrl} alt="attr-icon" width={64} height={64} priority />
+                                        <p className="absolute bottom-0 -right-2 text-3xl text-white">{attr.count}</p>
                                       </div>
                                     ))}
                                   </div>
@@ -255,16 +226,10 @@ export default function ShipsMenu({
                                   className="w-1/6 h-full relative flex flex-col justify-center items-center text-white text-2xl cursor-pointer mr-2"
                                   onClick={() => setShipInventoryFlag(true)}
                                 >
-                                  {[1, 2, 3, 4].includes(currentTag) && (
+                                  {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
                                     <TransferShipForm
-                                      fromRosterId={
-                                        playerRosters[currentTag].id_
-                                      }
-                                      shipId={
-                                        decideRosterToRender().length > 0
-                                          ? decideRosterToRender()[0].id
-                                          : []
-                                      }
+                                      fromRosterId={playerRosters[currentTag].id_}
+                                      shipId={decideRosterToRender().length > 0 ? decideRosterToRender()[0].id : []}
                                       toRosterId={playerRosters[0].id_}
                                       toPosition={0}
                                       actionFlag={false}
@@ -285,12 +250,10 @@ export default function ShipsMenu({
                   </Droppable>
                 </DragDropContext>
 
-                {[1, 2, 3, 4].includes(currentTag) && (
+                {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
                   <TransferShipForm
                     fromRosterId={playerRosters[0].id_}
-                    shipId={
-                      unassignedRoster.length > 0 ? unassignedRoster[0].id : []
-                    }
+                    shipId={unassignedRoster.length > 0 ? unassignedRoster[0].id : []}
                     toRosterId={playerRosters[currentTag].id_}
                     toPosition={0}
                     actionFlag={true}
@@ -299,10 +262,10 @@ export default function ShipsMenu({
                 )}
               </div>
 
-              {[1, 2, 3, 4].includes(currentTag) && (
+              {decideRosterToRender().length > 0 && [1, 2, 3, 4].includes(currentTag) && (
                 <div className="text-end">
                   <button
-                    className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%] py-2"
+                    className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
                     type="button"
                     onClick={startToSail}
                   >
@@ -314,10 +277,7 @@ export default function ShipsMenu({
           ) : (
             <div className="flex justify-between items-center h-full w-[115%]">
               {shipInventories.map((inventory) => (
-                <div
-                  key={inventory.id}
-                  className="flex flex-col items-center w-[26%] h-[80%] bg-[#343A40]"
-                >
+                <div key={inventory.id} className="flex flex-col items-center w-[26%] h-[80%] bg-[#343A40]">
                   <div className="flex justify-evenly items-center w-full h-[15%]">
                     <div className="w-[120px] h-[120px] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]">
                       <Image
@@ -362,30 +322,28 @@ export default function ShipsMenu({
               ))}
 
               <div
-                className="w-[135px] h-[72px] absolute bottom-10 right-0 text-white flex justify-center items-center text-3xl cursor-pointer bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
+                className="w-[135px] h-[72px] absolute bottom-10 right-0 text-white flex justify-center items-center text-3xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%]"
                 onClick={() => setShipInventoryFlag(false)}
               >
-                back
+                Back
               </div>
             </div>
           )}
         </div>
       ) : (
         <button
-          onClick={cancelSail}
-          className="fixed top-2/3 left-2/3 py-2 px-5 text-xl font-medium bg-white tracking-wide"
+          onClick={() => {
+            endSail(false);
+            toast.error("Sailing canceled!");
+          }}
+          className="fixed top-3/4 left-1/2 -translate-x-1/2 text-white text-2xl font-medium bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] px-6 py-2"
         >
-          Back
+          Back to Rosters
         </button>
       )}
 
-      {/* Sailing menu */}
-      {/* {sailMenuFlag && ( */}
-      <SailingForm
-        roster={playerRosters[currentTag]}
-        cancelSailing={cancelSail}
-      />
-      {/* )} */}
+      {/* Sailing confirmation menu */}
+      {playerRosters.length > 0 && <SailingForm roster={playerRosters[currentTag]} endSail={endSail} />}
     </>
   );
 }

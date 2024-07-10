@@ -120,7 +120,7 @@ export class Preloader extends Scene {
       yoyo: true,
     });
     
-    EventBus.on(GameEventType.LoadMainGame, this.startGame);
+    EventBus.on(GameEventType.LoadMainGame, () => this.startGame());
   }
 
 
