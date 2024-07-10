@@ -46,6 +46,7 @@ export async function waitForReceipt({ digest }: { digest: string }) {
   const receipt = await client.waitForTransaction({ digest, options: { showEffects: true } });
 
   return {
+    created: receipt.effects?.created,
     status: receipt.effects?.status.status,
     error: receipt.effects?.status.error,
   };

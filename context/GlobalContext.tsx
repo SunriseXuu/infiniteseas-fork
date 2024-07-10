@@ -13,7 +13,7 @@ type GlobalContextType = {
   currentPlayerInfo?: any;
   skillProcesses: any[];
   playerRosters: any[];
-  refetchPlayer: () => Promise<void>;
+  refetchPlayer: (newPlayerId?: string) => Promise<void>;
   energyObjectIds: string[];
   energyBalance: number;
   refetchEnergy: () => Promise<void>;
@@ -39,10 +39,13 @@ export default function GlobalContextProvider({ children }: { children: React.Re
 
   const currentAccount = useCurrentAccount();
 
-  async function refetchPlayer() {
+  async function refetchPlayer(newPlayerId?: string) {
     if (!currentAccount) return;
 
-    const playerId = await getCurrentPlayerId({ owner: currentAccount.address });
+    let playerId = newPlayerId;
+    if (!playerId) playerId = await getCurrentPlayerId({ owner: currentAccount.address });
+    if (!playerId) return;
+
     const playerInfo = await suiPlayerInfo({ playerId });
     const processes = await suiPlayerSkillProcesses({ playerId });
     const rosters = await suiPlayerRosters({ playerId });
