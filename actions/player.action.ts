@@ -64,7 +64,7 @@ export async function suiPlayerRosters({ playerId }: { playerId: string }) {
         targetCoordinates: content.target_coordinates,
         shipIds: content.ship_ids,
         shipsId: content.ships.fields.id.id,
-        shipsSize: Number(content.ships.fields.size),
+        shipsCount: Number(content.ships.fields.size),
         energyVault: Number(content.energy_vault),
         environmentOwned: content.environment_owned,
         speed: Number(content.speed),

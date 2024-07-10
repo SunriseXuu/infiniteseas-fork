@@ -1,4 +1,5 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
+
 import { MainGame } from "../scenes/MainGame";
 
 export default class Clouds {

@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import dynamic from "next/dynamic";
 
 import NavItems from "@/components/shared/NavItems";
 import IslandTopbar from "@/components/shared/IslandTopbar";
@@ -13,11 +14,14 @@ import ShipsMenu from "@/components/menus/ShipsMenu";
 import BagMenu from "@/components/menus/BagMenu";
 import CraftMenu from "@/components/menus/CraftMenu";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
-import Game from "@/components/game/Game";
-// import GameCanvas from "@/components/game/GameCanvas";
 
 import { suiPlayerInfo } from "@/actions/player.action";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { EventBus } from "@/game/EventBus";
+import { GameEventType } from "@/game/constant";
+import { useGameContext } from "@/context/GameContext";
+
+const DynamicGameComponentWithNoSSR = dynamic(() => import("@/components/game/Game"), { ssr: false });
 
 export default function GameWindow({
   islandsInfo,
@@ -57,7 +61,9 @@ export default function GameWindow({
   // Other things that needs to be synchronized
   const [productType, setProductType] = useState<string>("ore");
 
+  // Contexts
   const { currentPlayerId, currentPlayerInfo, skillProcesses } = useGlobalContext();
+  const { setSailDestinationCoordinate } = useGameContext();
 
   // Rerender menus related to the current player's info
   useEffect(() => {
@@ -66,7 +72,7 @@ export default function GameWindow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skillProcesses]);
 
-  // Menu toggle
+  // Menus toggle
   useEffect(() => {
     if (!islandMenuFlag && !shipsMenuFlag) {
       setActionQueueFlag(true);
@@ -76,6 +82,18 @@ export default function GameWindow({
       setRankListFlag(false);
     }
   }, [islandMenuFlag, shipsMenuFlag]);
+
+  // Register and capture all game events here
+  // Otherwise it may miss the event
+  useEffect(() => {
+    EventBus.on(GameEventType.CallToConfirmSailing, (data: any) => {
+      setSailDestinationCoordinate({ x: Math.round(data.x), y: Math.round(data.y) });
+    });
+
+    return () => {
+      EventBus.removeListener(GameEventType.CallToConfirmSailing);
+    };
+  });
 
   // Click island on the game canvas only display the topbar
   async function handleIslandClicked(x: number, y: number) {
@@ -231,18 +249,7 @@ export default function GameWindow({
 
       {shipsMenuFlag && <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />}
 
-      {/* <GameCanvas
-        islandsInfo={islandsInfo}
-        islandClickedFlag={islandMenuFlag}
-        currentPlayerIsland={
-          currentPlayerInfo && currentPlayerInfo.claimed_island
-            ? currentPlayerInfo.claimed_island.fields
-            : { x: 0, y: 0 }
-        }
-        getIslandClicked={handleIslandClicked}
-      /> */}
-
-      <Game
+      <DynamicGameComponentWithNoSSR
         islandsInfo={islandsInfo}
         islandClickedFlag={islandMenuFlag}
         currentPlayerIsland={

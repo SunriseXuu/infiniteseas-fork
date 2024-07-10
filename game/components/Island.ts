@@ -1,4 +1,4 @@
-import Phaser from "phaser"
+import * as Phaser from "phaser";
 
 declare global {
   namespace Phaser.GameObjects {

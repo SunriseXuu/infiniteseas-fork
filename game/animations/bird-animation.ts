@@ -1,4 +1,4 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
 
 const createBirdAnims = (anims: Phaser.Animations.AnimationManager) => {
   anims.create({

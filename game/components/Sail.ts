@@ -1,4 +1,5 @@
-import Phaser from "phaser";
+import * as Phaser from "phaser";
+
 import { MainGame } from "../scenes/MainGame";
 import { createBezierCurve } from "./BezierCurve";
 import { EventBus } from "../EventBus";

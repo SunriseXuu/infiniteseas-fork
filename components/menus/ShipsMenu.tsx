@@ -12,7 +12,6 @@ import TransferShipForm from "@/components/form/TransferShipForm";
 import SailingForm from "@/components/form/SailingForm";
 
 import { suiShipInfo } from "@/actions/ship.action";
-import { calculateSailDurationAndCost } from "@/actions/coin.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { truncateString } from "@/utils/tools";
@@ -43,14 +42,6 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   const [unassignedRoster, setUnassignedRoster] = useState<any[]>([]);
   const [currentTag, setCurrentTag] = useState<number>(0); // 0, 1, 2, 3, 4, 5
 
-  // Data for sailing
-  const [sailDestinationX, setSailDestinationX] = useState<number>(0);
-  const [sailDestinationY, setSailDestinationY] = useState<number>(0);
-  const [sailEnergyCost, setSailEnergyCost] = useState<number>(0);
-  const [sailDuration, setSailDuration] = useState<number>(0);
-
-  // Modal/Popup flag
-  const [sailMenuFlag, setSailMenuFlag] = useState<boolean>(false);
   const [shipInventoryFlag, setShipInventoryFlag] = useState<boolean>(false);
   const [isSailing, setIsSailing] = useState<boolean>(false);
 
@@ -66,13 +57,6 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
     return [];
   }
 
-  function startToSail() {
-    EventBus.emit(GameEventType.StartSailing);
-    toast("Right click to select your destination!");
-    setIsSailing(true);
-    closeShipsMenu();
-  }
-
   const handleOnDragEnd = (result: DropResult) => {
     if (!result.destination) return;
     const newOrder = decideRosterToRender();
@@ -82,32 +66,17 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
     console.log(newOrder);
   };
 
-  useEffect(() => {
-    EventBus.on(GameEventType.CallToConfirmSailing, async (data: any) => {
-      console.log(data);
+  function startToSail() {
+    EventBus.emit(GameEventType.StartSailing);
+    setIsSailing(true);
+    toast("Right click to select your destination!");
+  }
 
-      const { durationLeft, energyCost } = await calculateSailDurationAndCost({
-        originX: playerRosters[currentTag].updatedCoordinates.x,
-        originY: playerRosters[currentTag].updatedCoordinates.y,
-        destinationX: data.x,
-        destinationY: data.y,
-        rosterSpeed: playerRosters[currentTag].speed,
-        shipsCount: playerRosters[currentTag].shipsSize,
-      });
-
-      setSailDestinationX(data.x);
-      setSailDestinationY(data.y);
-      setSailDuration(durationLeft);
-      setSailEnergyCost(energyCost);
-
-      // Sailing transaction is from SailingForm
-      setSailMenuFlag(true);
-    });
-
-    return () => {
-      EventBus.removeListener(GameEventType.CallToConfirmSailing);
-    };
-  }, []);
+  function endSail(closeShipsMenuFlag: boolean) {
+    EventBus.emit(GameEventType.CancelSailing);
+    setIsSailing(false);
+    if (closeShipsMenuFlag) closeShipsMenu();
+  }
 
   // Use context to render different rosters in real-time
   useEffect(() => {
@@ -257,7 +226,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                                   className="w-1/6 h-full relative flex flex-col justify-center items-center text-white text-2xl cursor-pointer mr-2"
                                   onClick={() => setShipInventoryFlag(true)}
                                 >
-                                  {[1, 2, 3, 4].includes(currentTag) && (
+                                  {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
                                     <TransferShipForm
                                       fromRosterId={playerRosters[currentTag].id_}
                                       shipId={decideRosterToRender().length > 0 ? decideRosterToRender()[0].id : []}
@@ -281,7 +250,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                   </Droppable>
                 </DragDropContext>
 
-                {[1, 2, 3, 4].includes(currentTag) && (
+                {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
                   <TransferShipForm
                     fromRosterId={playerRosters[0].id_}
                     shipId={unassignedRoster.length > 0 ? unassignedRoster[0].id : []}
@@ -293,10 +262,10 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                 )}
               </div>
 
-              {[1, 2, 3, 4].includes(currentTag) && (
+              {decideRosterToRender().length > 0 && [1, 2, 3, 4].includes(currentTag) && (
                 <div className="text-end">
                   <button
-                    className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%] py-2"
+                    className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
                     type="button"
                     onClick={startToSail}
                   >
@@ -353,10 +322,10 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
               ))}
 
               <div
-                className="w-[135px] h-[72px] absolute bottom-10 right-0 text-white flex justify-center items-center text-3xl cursor-pointer bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
+                className="w-[135px] h-[72px] absolute bottom-10 right-0 text-white flex justify-center items-center text-3xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%]"
                 onClick={() => setShipInventoryFlag(false)}
               >
-                back
+                Back
               </div>
             </div>
           )}
@@ -364,26 +333,17 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
       ) : (
         <button
           onClick={() => {
-            EventBus.emit(GameEventType.CancelSailing);
-            setIsSailing(false);
+            endSail(false);
+            toast.error("Sailing canceled!");
           }}
-          className="fixed top-2/3 left-2/3 py-2 px-5 text-xl font-medium bg-white tracking-wide"
+          className="fixed top-3/4 left-1/2 -translate-x-1/2 text-white text-2xl font-medium bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] px-6 py-2"
         >
-          Back
+          Back to Rosters
         </button>
       )}
 
-      {/* Sailing menu */}
-      {sailMenuFlag && (
-        <SailingForm
-          rosterId={playerRosters[currentTag].id_}
-          destinationX={sailDestinationX}
-          destinationY={sailDestinationY}
-          energyCost={sailEnergyCost}
-          duration={sailDuration}
-          handleCloseModal={() => setSailMenuFlag(false)}
-        />
-      )}
+      {/* Sailing confirmation menu */}
+      {playerRosters.length > 0 && <SailingForm roster={playerRosters[currentTag]} endSail={endSail} />}
     </>
   );
 }
