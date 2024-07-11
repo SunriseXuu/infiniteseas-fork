@@ -76,6 +76,11 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
         // Start Game Sailing animation
         EventBus.emit(GameEventType.ConfirmedSailing);
         toast.custom(<TxToast title="Sailing started successfully!" digest={digest} />);
+
+        // Temporary Battle Popup trigger
+        setTimeout(() => {
+          // Trigger battle confirmation popup
+        }, 5000);
       } else toast.error(`Failed to start sailing: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to start sailing: ${error.message}!`);

@@ -9,6 +9,7 @@ import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
 
 import TransferShipForm from "@/components/form/TransferShipForm";
+import SortRosterForm from "@/components/form/SortRosterForm";
 import SailingForm from "@/components/form/SailingForm";
 
 import { suiShipInfo } from "@/actions/ship.action";
@@ -42,6 +43,8 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   const [unassignedRoster, setUnassignedRoster] = useState<any[]>([]);
   const [currentTag, setCurrentTag] = useState<number>(0); // 0, 1, 2, 3, 4, 5
 
+  const [shipIdsOrder, setShipIdsOrder] = useState<string[]>([]);
+
   const [shipInventoryFlag, setShipInventoryFlag] = useState<boolean>(false);
   const [isSailing, setIsSailing] = useState<boolean>(false);
 
@@ -59,11 +62,13 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
   const handleOnDragEnd = (result: DropResult) => {
     if (!result.destination) return;
+
     const newOrder = decideRosterToRender();
     const [reorderedItem] = newOrder.splice(result.source.index, 1);
     newOrder.splice(result.destination.index, 0, reorderedItem);
-    //Todo: call the chain to rearrange the ship roaster and refetch the order
-    console.log(newOrder);
+
+    const shipIds = newOrder.map((ship) => ship.id);
+    setShipIdsOrder(shipIds);
   };
 
   function startToSail() {
@@ -262,8 +267,10 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                 )}
               </div>
 
-              {decideRosterToRender().length > 0 && [1, 2, 3, 4].includes(currentTag) && (
-                <div className="text-end">
+              {decideRosterToRender().length > 0 && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
+                <div className="flex justify-end items-center gap-2">
+                  <SortRosterForm rosterId={playerRosters[currentTag].id_} newRosterShipIds={shipIdsOrder} />
+
                   <button
                     className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
                     type="button"
