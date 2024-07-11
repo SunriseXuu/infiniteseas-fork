@@ -263,7 +263,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                 )}
               </div>
 
-              {decideRosterToRender().length > 0 && [1, 2, 3, 4].includes(currentTag) && (
+              {/* {decideRosterToRender().length > 0 && [1, 2, 3, 4].includes(currentTag) && ( */}
                 <div className="text-end">
                   <button
                     className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
@@ -273,7 +273,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                     SAIL
                   </button>
                 </div>
-              )}
+              {/* )} */}
             </div>
           ) : (
             <div className="flex justify-between items-center h-full w-[115%]">

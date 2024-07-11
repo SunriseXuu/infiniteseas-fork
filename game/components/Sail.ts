@@ -1,20 +1,19 @@
 import * as Phaser from "phaser";
 
 import { MainGame } from "../scenes/MainGame";
-import { createBezierCurve } from "./BezierCurve";
+import { Curves } from "./Curve";
 import { EventBus } from "../EventBus";
 import { GameEventType } from "../constant";
 
 export default class Sail {
-  world: MainGame;
   overlay!: Phaser.GameObjects.Graphics;
   sprites: Phaser.GameObjects.Sprite[] = [];
   canSail = false;
-  curve!: Phaser.GameObjects.Graphics;
   sailDestination!: Phaser.Math.Vector2 | null;
+  curve: Curves;
 
-  constructor(worldScene: MainGame) {
-    this.world = worldScene;
+  constructor(private world: MainGame) {
+    this.curve = new Curves(this.world)
     this.createOverlay();
     this.addListeners();
   }
@@ -68,8 +67,7 @@ export default class Sail {
         this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
           obj.setDepth(3).postFX.clear();
         });
-        this.curve?.destroy();
-        this.curve = this.world.add.graphics();
+        
 
         gameObjects.forEach((obj: Phaser.GameObjects.Sprite) => {
           if (obj.name === "map") {
@@ -91,15 +89,29 @@ export default class Sail {
             });
           }
         });
-        createBezierCurve(
-          this.curve,
+        const startX = this.world.ship.x + this.world.ship.width / 2
+        const startY =  this.world.ship.y + this.world.ship.height / 2
+        const endX =  this.sailDestination.x
+        const endY = this.sailDestination.y
+        const distance = Math.sqrt(Math.pow(Phaser.Math.Difference(startX, endX), 2) + Math.pow(Phaser.Math.Difference(startY, endY), 2))
+
+        this.curve.createBezierCurve(
           new Phaser.Math.Vector2(
-            this.world.ship.x + this.world.ship.width / 2,
-            this.world.ship.y + this.world.ship.height / 2
+            startX,
+            startY
           ),
-          this.sailDestination
+          this.sailDestination,
+          distance
         );
-      EventBus.emit(GameEventType.CallToConfirmSailing, this.sailDestination)
+        this.world.pathfinding.findDistance(
+          startX,
+          startY,
+         endX,
+          endY,
+          distance,
+          // this.curve
+        );
+        EventBus.emit(GameEventType.CallToConfirmSailing, this.sailDestination);
       }
     });
 
@@ -122,7 +134,7 @@ export default class Sail {
     });
 
     EventBus.on(GameEventType.ConfirmedSailing, () => {
-      if(!this.sailDestination) return
+      if (!this.sailDestination) return;
       this.canSail = false;
       this.overlay.setVisible(false);
       this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
@@ -132,8 +144,8 @@ export default class Sail {
       this.curve.destroy();
       this.world.ship.setDestination(this.sailDestination);
       this.sailDestination = null;
-    })
-    
+    });
+
     EventBus.on(GameEventType.CallToDiscardSailing, () => {
       this.overlay.clearMask();
       this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
@@ -142,7 +154,7 @@ export default class Sail {
       this.sprites = [];
       this.curve.destroy();
       this.sailDestination = null;
-    })
+    });
   }
 
   destroy() {

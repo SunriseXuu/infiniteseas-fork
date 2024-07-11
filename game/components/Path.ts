@@ -1,12 +1,20 @@
 import { MainGame } from "../scenes/MainGame";
+import Easystar from "easystarjs";
+import { Curves } from "./Curve";
 
 export class PathFinding {
   gridCount: number;
   occupancy: number[];
-  overlay!:  Phaser.GameObjects.Graphics;
+  overlay!: Phaser.GameObjects.Graphics;
+  easystar = new Easystar.js();
+  initialized = false;
+  path: {
+    x: number;
+    y: number;
+  }[] = [];
 
-  constructor(private size = 5000, private gridSize = 50) {
-    this.gridCount = Math.ceil(size / gridSize);
+  constructor(private world: MainGame, private gridSize = 50) {
+    this.gridCount = Math.ceil(this.world.size / gridSize);
     this.occupancy = new Array(this.gridCount * this.gridCount).fill(0);
   }
 
@@ -34,32 +42,68 @@ export class PathFinding {
     return occupied;
   }
 
-  lazyRendering(worldScene: MainGame) {
-    if (!this.overlay) {
-      this.overlay = worldScene.add
-        .graphics()
-        .setDepth(1000)
-        .fillStyle(0x000000, 0.6)
-        .fillRect(0, 0, this.size, this.size)
-        .setBlendMode(Phaser.BlendModes.MULTIPLY);
+  lazyInitialization(worldScene: MainGame, drawOnMap = false) {
+    if (!this.initialized) {
+      let grid = Array.from(Array(this.gridCount), () =>
+        new Array(this.gridCount).fill(0)
+      );
 
-      const maskShape = worldScene.make.graphics({ x: 0, y: 0 });
-      // Create a Graphics object for the circular cutout
-      this.getOccupiedTile().forEach((value) => {
-        maskShape
-          .setDepth(500)
-          .fillStyle(0xffffff, 0.6)
-          .beginPath()
-          .fillRect(value.x, value.y, 50, 50)
-          // .arc(this.world.ship.x, this.world.ship.y, radius, 0, Math.PI * 2, false)
-          .fillPath();
+      const occupiedTiles = this.getOccupiedTile();
+      occupiedTiles.forEach((value) => {
+        grid[value.y / this.gridSize][value.x / this.gridSize] = 1;
       });
 
-      // Apply the mask to the overlay (inverse the mask)
-      this.overlay.setMask(maskShape.createGeometryMask().setInvertAlpha());
+      this.easystar.setGrid(grid);
+      this.easystar.setAcceptableTiles([0]);
+      this.easystar.enableDiagonals();
+
+      this.easystar.enableCornerCutting();
+      if (drawOnMap) {
+        this.overlay = worldScene.add
+          .graphics()
+          .setDepth(1000)
+          .fillStyle(0x000000, 0.6)
+          .fillRect(0, 0, this.world.size, this.world.size)
+          .setBlendMode(Phaser.BlendModes.MULTIPLY);
+
+        const maskShape = worldScene.make.graphics({ x: 0, y: 0 });
+        occupiedTiles.forEach((value) => {
+          maskShape
+            .setDepth(500)
+            .fillStyle(0xffffff, 0.6)
+            .beginPath()
+            .fillRect(value.x, value.y, 50, 50)
+            .fillPath();
+        });
+
+        this.overlay.setMask(maskShape.createGeometryMask().setInvertAlpha());
+      }
     }
   }
 
-  //   findDistance(startX, startY, endX, endY){
-  //   }
+  findDistance(
+    startX: number,
+    startY: number,
+    endX: number,
+    endY: number,
+    distance: number,
+    curve?: Curves
+  ) {
+    this.path = [];
+    this.easystar.findPath(
+      Math.round(startX / this.gridSize),
+      Math.round(startY / this.gridSize),
+      Math.round(endX / this.gridSize),
+      Math.round(endY / this.gridSize),
+      (path) => {
+        const actualPath = path.map(({ x, y }) => [
+          x * this.gridSize,
+          y * this.gridSize,
+        ]);
+        this.path = path;
+        if (curve) curve.createSplineCurve(actualPath, distance);
+      }
+    );
+    return this.easystar.calculate();
+  }
 }

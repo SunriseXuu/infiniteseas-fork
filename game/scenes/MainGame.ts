@@ -35,7 +35,7 @@ export class MainGame extends Phaser.Scene {
     | Phaser.Sound.HTML5AudioSound
     | Phaser.Sound.WebAudioSound;
   sail!: Sail;
-  // pathfinding!: PathFinding;
+  pathfinding!: PathFinding;
 
   constructor() {
     super("MainGame");
@@ -122,7 +122,7 @@ export class MainGame extends Phaser.Scene {
     this.clouds = new Clouds(this);
     this.birds = new Birds(this);
     this.sail = new Sail(this);
-    // this.pathfinding = new PathFinding(this.size);
+    this.pathfinding = new PathFinding(this);
 
     //Creating the Ship
     createShipAnims(this.anims);
@@ -160,7 +160,7 @@ export class MainGame extends Phaser.Scene {
         if (pointer.leftButtonDown()) onClick();
       });
 
-    // this.pathfinding.addRect(x, y, 300, 300);
+    this.pathfinding.addRect(x, y, 300, 300);
 
     //Collisions between the ship and the island
     this.physics.add.collider(
@@ -180,8 +180,8 @@ export class MainGame extends Phaser.Scene {
     //BIRDS FlY
     this.birds.update();
 
-    //Lazy Rendering of debug sail
-    // this.pathfinding.lazyRendering(this);
+    //Lazy Rendering of Pathfinding due to late rendering of islands
+    this.pathfinding.lazyInitialization(this);
 
     //move camera dolly in round pixels
     this.cameraDolly.x = Math.floor(this.ship.x);
