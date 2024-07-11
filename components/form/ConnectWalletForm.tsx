@@ -22,7 +22,7 @@ export default function ConnectWalletForm() {
     // Cannot put this logic in to connectAction directly,
     // because though connectAsync is done, currentAccount is not ready
     async function refetchWhenAccountReady() {
-      if (newPlayerFlag || !currentAccount) return;
+      if (!currentAccount) return;
 
       await refetchPlayer();
       await refetchEnergy();
@@ -38,13 +38,13 @@ export default function ConnectWalletForm() {
   async function connectAction() {
     try {
       toast.loading("Connecting your wallet...");
-
+      
       const { accounts } = await connectAsync({ wallet: wallets[0] });
+      // What after connection succeeds is refetchWhenAccountReady
 
+      // Check if current player is a new player
       const playerId = await getCurrentPlayerId({ owner: accounts[0].address });
       if (!playerId) return setNewPlayerFlag(true);
-
-      // After this is the useEffect watcher
     } catch (error: any) {
       toast.error(`Failed to connect player: ${error.message}!`);
     }
