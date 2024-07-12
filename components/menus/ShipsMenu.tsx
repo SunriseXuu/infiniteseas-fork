@@ -153,7 +153,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
               </div>
 
               {/* Rosters */}
-              <div className="w-full min-h-96 max-h-[400px] flex flex-col overflow-y-auto gap-4">
+              <div className="w-full min-h-96 max-h-[400px] flex flex-col overflow-y-auto gap-4 scrollbar pr-2">
                 <DragDropContext onDragEnd={handleOnDragEnd}>
                   <Droppable droppableId="ships" direction="vertical">
                     {(provided) => (
