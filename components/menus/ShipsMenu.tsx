@@ -50,7 +50,9 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
   const { playerRosters } = useGlobalContext();
 
-  function decideRosterToRender() {
+  console.log(playerRosters);
+
+  function rosterToRender() {
     if (currentTag === 0) return allRoster;
     else if (currentTag === 1) return roster1;
     else if (currentTag === 2) return roster2;
@@ -63,7 +65,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   const handleOnDragEnd = (result: DropResult) => {
     if (!result.destination) return;
 
-    const newOrder = decideRosterToRender();
+    const newOrder = rosterToRender();
     const [reorderedItem] = newOrder.splice(result.source.index, 1);
     newOrder.splice(result.destination.index, 0, reorderedItem);
 
@@ -124,220 +126,219 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   return (
     <>
       {!isSailing ? (
-        <div className="fixed flex justify-center items-center w-full h-full">
-        <div className="w-2/3 z-40">
-          {/* Rosters menu / Ships inventory menu */}
-          {!shipInventoryFlag ? (
-            <div className="w-full relative flex flex-col bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] p-12 gap-4">
-              <Image
-                className="absolute top-4 right-4 cursor-pointer"
-                src="/frontend/icon/x-mark.png"
-                alt="x-icon"
-                width={36}
-                height={36}
-                priority
-                onClick={closeShipsMenu}
-              />
+        <div className="fixed flex justify-center items-center w-full h-full z-40">
+          <div className="w-2/3">
+            {/* Rosters menu / Ships inventory menu */}
+            {!shipInventoryFlag ? (
+              <div className="w-full relative flex flex-col bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] p-12 gap-4">
+                <Image
+                  className="absolute top-4 right-4 cursor-pointer"
+                  src="/frontend/icon/x-mark.png"
+                  alt="x-icon"
+                  width={36}
+                  height={36}
+                  priority
+                  onClick={closeShipsMenu}
+                />
 
-              {/* Tags */}
-              <div className="w-full flex justify-between items-center">
-                {shipTags.map((data) => (
-                  <div
-                    key={data.id}
-                    className="flex justify-center items-center text-white text-xl cursor-pointer bg-frame-roster bg-center bg-no-repeat bg-[length:100%_100%] px-8 py-2"
-                    onClick={() => setCurrentTag(data.id)}
-                  >
-                    {data.title}
-                  </div>
-                ))}
-              </div>
+                {/* Tags */}
+                <div className="w-full flex justify-between items-center">
+                  {shipTags.map((data) => (
+                    <div
+                      key={data.id}
+                      className="flex justify-center items-center text-white text-xl cursor-pointer bg-frame-roster bg-center bg-no-repeat bg-[length:100%_100%] px-8 py-2"
+                      onClick={() => setCurrentTag(data.id)}
+                    >
+                      {data.title}
+                    </div>
+                  ))}
+                </div>
 
-              {/* Rosters */}
-              <div className="w-full min-h-96 max-h-[400px] flex flex-col overflow-y-auto gap-4">
-                <DragDropContext onDragEnd={handleOnDragEnd}>
-                  <Droppable droppableId="ships" direction="vertical">
-                    {(provided) => (
-                      <div {...provided.droppableProps} ref={provided.innerRef}>
-                        {decideRosterToRender().map((ship, index) => (
-                          <Draggable key={ship.id} draggableId={ship.id.toString()} index={index}>
-                            {(provided) => (
-                              <div
-                                ref={provided.innerRef}
-                                {...provided.draggableProps}
-                                {...provided.dragHandleProps}
-                                className="w-full h-[140px] flex justify-between items-center bg-frame-ship bg-center bg-no-repeat bg-[length:100%_100%]"
-                              >
-                                <div className="relative w-1/6 h-full ml-3">
-                                  <div className="absolute top-2 left-3 text-white text-2xl">{index + 1}</div>
+                {/* Rosters */}
+                <div className="w-full min-h-96 max-h-[400px] flex flex-col overflow-y-auto gap-4">
+                  <DragDropContext onDragEnd={handleOnDragEnd}>
+                    <Droppable droppableId="ships" direction="vertical">
+                      {(provided) => (
+                        <div className="flex flex-col mr-2 gap-2" {...provided.droppableProps} ref={provided.innerRef}>
+                          {rosterToRender().map((ship, index) => (
+                            <Draggable key={ship.id} draggableId={ship.id.toString()} index={index}>
+                              {(provided) => (
+                                <div
+                                  ref={provided.innerRef}
+                                  {...provided.draggableProps}
+                                  {...provided.dragHandleProps}
+                                  className="w-full h-[140px] flex justify-between items-center bg-frame-ship bg-center bg-no-repeat bg-[length:100%_100%]"
+                                >
+                                  <div className="relative w-1/6 h-full ml-3">
+                                    <div className="absolute top-2 left-3 text-white text-2xl">{index + 1}</div>
+
+                                    <Image
+                                      className="w-1/2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+                                      src={ship.iconUrl}
+                                      alt="boat-big"
+                                      width={100}
+                                      height={100}
+                                      priority
+                                    />
+                                  </div>
 
                                   <Image
-                                    className="w-1/2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-                                    src={ship.iconUrl}
+                                    className="h-full"
+                                    src="/frontend/item/ship-line-col.png"
                                     alt="boat-big"
-                                    width={100}
+                                    width={5}
                                     height={100}
                                     priority
                                   />
-                                </div>
 
-                                <Image
-                                  className="h-full"
-                                  src="/frontend/item/ship-line-col.png"
-                                  alt="boat-big"
-                                  width={5}
-                                  height={100}
-                                  priority
-                                />
+                                  <div className="flex-1 flex justify-between items-center text-white px-6 py-1">
+                                    <div className="flex flex-col justify-center items-start gap-1">
+                                      <p className="text-xl line-clamp-1">Name: {ship.name}</p>
+                                      <p>ID: {truncateString(ship.id)}</p>
+                                      <p>HP: {ship.hp}</p>
+                                    </div>
 
-                                <div className="flex-1 flex justify-between items-center text-white px-6 py-1">
-                                  <div className="flex flex-col justify-center items-start gap-1">
-                                    <p className="text-xl line-clamp-1">Name: {ship.name}</p>
-                                    <p>ID: {truncateString(ship.id)}</p>
-                                    <p>HP: {ship.hp}</p>
+                                    <div className="min-w-96 flex justify-between items-center">
+                                      {[
+                                        {
+                                          count: ship.attack,
+                                          iconUrl: "/frontend/icon/attack.png",
+                                        },
+                                        {
+                                          count: ship.defense,
+                                          iconUrl: "/frontend/icon/defense.png",
+                                        },
+                                        {
+                                          count: ship.speed,
+                                          iconUrl: "/frontend/icon/speed.png",
+                                        },
+                                      ].map((attr, index) => (
+                                        <div key={index} className="h-24 relative flex justify-center items-center">
+                                          <Image src={attr.iconUrl} alt="attr-icon" width={64} height={64} priority />
+                                          <p className="absolute bottom-0 -right-2 text-3xl text-white">{attr.count}</p>
+                                        </div>
+                                      ))}
+                                    </div>
                                   </div>
 
-                                  <div className="min-w-96 flex justify-between items-center">
-                                    {[
-                                      {
-                                        count: ship.attack,
-                                        iconUrl: "/frontend/icon/attack.png",
-                                      },
-                                      {
-                                        count: ship.defense,
-                                        iconUrl: "/frontend/icon/defense.png",
-                                      },
-                                      {
-                                        count: ship.speed,
-                                        iconUrl: "/frontend/icon/speed.png",
-                                      },
-                                    ].map((attr, index) => (
-                                      <div key={index} className="h-24 relative flex justify-center items-center">
-                                        <Image src={attr.iconUrl} alt="attr-icon" width={64} height={64} priority />
-                                        <p className="absolute bottom-0 -right-2 text-3xl text-white">{attr.count}</p>
-                                      </div>
-                                    ))}
+                                  <Image
+                                    className="h-full"
+                                    src="/frontend/item/ship-line-col.png"
+                                    alt="boat-big"
+                                    width={5}
+                                    height={100}
+                                    priority
+                                  />
+
+                                  <div className="w-1/6 h-full relative flex justify-center items-center text-white text-2xl cursor-pointer mr-2">
+                                    {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
+                                      <TransferShipForm
+                                        fromRosterId={playerRosters[currentTag].id_}
+                                        shipId={rosterToRender().length > 0 ? rosterToRender()[0].id : []}
+                                        toRosterId={playerRosters[0].id_}
+                                        toPosition={0}
+                                        actionFlag={false}
+                                        fromRosterShipsCount={0}
+                                      />
+                                    )}
+
+                                    <div onClick={() => setShipInventoryFlag(true)}>
+                                      <p>Transfer</p>
+                                      <p>Inventory</p>
+                                    </div>
                                   </div>
                                 </div>
+                              )}
+                            </Draggable>
+                          ))}
+                          {provided.placeholder}
+                        </div>
+                      )}
+                    </Droppable>
+                  </DragDropContext>
 
-                                <Image
-                                  className="h-full"
-                                  src="/frontend/item/ship-line-col.png"
-                                  alt="boat-big"
-                                  width={5}
-                                  height={100}
-                                  priority
-                                />
+                  {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
+                    <TransferShipForm
+                      fromRosterId={playerRosters[0].id_}
+                      shipId={unassignedRoster.length > 0 ? unassignedRoster[0].id : []}
+                      toRosterId={playerRosters[currentTag].id_}
+                      toPosition={rosterToRender().length}
+                      actionFlag={true}
+                      fromRosterShipsCount={rosterToRender().length}
+                    />
+                  )}
+                </div>
 
-                                <div
-                                  className="w-1/6 h-full relative flex flex-col justify-center items-center text-white text-2xl cursor-pointer mr-2"
-                                  onClick={() => setShipInventoryFlag(true)}
-                                >
-                                  {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
-                                    <TransferShipForm
-                                      fromRosterId={playerRosters[currentTag].id_}
-                                      shipId={decideRosterToRender().length > 0 ? decideRosterToRender()[0].id : []}
-                                      toRosterId={playerRosters[0].id_}
-                                      toPosition={0}
-                                      actionFlag={false}
-                                      fromRosterShipsCount={0}
-                                    />
-                                  )}
+                {rosterToRender().length > 0 && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
+                  <div className="flex justify-end items-center gap-2">
+                    <SortRosterForm rosterId={playerRosters[currentTag].id_} newRosterShipIds={shipIdsOrder} />
 
-                                  <p>Transfer</p>
-                                  <p>Inventory</p>
-                                </div>
-                              </div>
-                            )}
-                          </Draggable>
-                        ))}
-                        {provided.placeholder}
-                      </div>
-                    )}
-                  </Droppable>
-                </DragDropContext>
-
-                {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
-                  <TransferShipForm
-                    fromRosterId={playerRosters[0].id_}
-                    shipId={unassignedRoster.length > 0 ? unassignedRoster[0].id : []}
-                    toRosterId={playerRosters[currentTag].id_}
-                    toPosition={0}
-                    actionFlag={true}
-                    fromRosterShipsCount={decideRosterToRender().length}
-                  />
+                    <button
+                      className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
+                      type="button"
+                      onClick={startToSail}
+                    >
+                      SAIL
+                    </button>
+                  </div>
                 )}
               </div>
+            ) : (
+              <div className="flex justify-between items-center h-full w-[115%]">
+                {shipInventories.map((inventory) => (
+                  <div key={inventory.id} className="flex flex-col items-center w-[26%] h-[80%] bg-[#343A40]">
+                    <div className="flex justify-evenly items-center w-full h-[15%]">
+                      <div className="w-[120px] h-[120px] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]">
+                        <Image
+                          className="w-full h-full scale-[60%]"
+                          src={inventory.iconUrl}
+                          alt="inventory-pic"
+                          width={120}
+                          height={120}
+                          priority
+                        />
+                      </div>
 
-              {decideRosterToRender().length > 0 && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
-                <div className="flex justify-end items-center gap-2">
-                  <SortRosterForm rosterId={playerRosters[currentTag].id_} newRosterShipIds={shipIdsOrder} />
+                      <div className="flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%] text-white text-center px-12 py-3">
+                        {inventory.name}
+                      </div>
 
-                  <button
-                    className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
-                    type="button"
-                    onClick={startToSail}
-                  >
-                    SAIL
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="flex justify-between items-center h-full w-[115%]">
-              {shipInventories.map((inventory) => (
-                <div key={inventory.id} className="flex flex-col items-center w-[26%] h-[80%] bg-[#343A40]">
-                  <div className="flex justify-evenly items-center w-full h-[15%]">
-                    <div className="w-[120px] h-[120px] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]">
-                      <Image
-                        className="w-full h-full scale-[60%]"
-                        src={inventory.iconUrl}
-                        alt="inventory-pic"
-                        width={120}
-                        height={120}
-                        priority
-                      />
-                    </div>
-
-                    <div className="flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%] text-white text-center px-12 py-3">
-                      {inventory.name}
-                    </div>
-
-                    {/* {[0, 1, 2, 3, 4, 5, 6, 7].map((num) => (
-                    <div
-                    key={num}
-                    className="w-[180px] h-[56px] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%] text-white text-center"
-                    >
-                    {inventory.name}
-                    </div>
-                  ))} */}
-                  </div>
-
-                  <div className="w-[85%] flex flex-col items-center bg-[#fffbe7] p-4 gap-4">
-                    <div className="text-xl text-white text-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%] px-16 py-3">
-                      SHIP INVENTORY
-                    </div>
-
-                    <div className="w-full grid grid-cols-3 gap-3">
-                      {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
+                      {/* {[0, 1, 2, 3, 4, 5, 6, 7].map((num) => (
                         <div
                           key={num}
-                          className="w-full aspect-[1] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
-                        />
-                      ))}
+                          className="w-[180px] h-[56px] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%] text-white text-center"
+                        >
+                          {inventory.name}
+                        </div>
+                      ))} */}
+                    </div>
+
+                    <div className="w-[85%] flex flex-col items-center bg-[#fffbe7] p-4 gap-4">
+                      <div className="text-xl text-white text-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%] px-16 py-3">
+                        SHIP INVENTORY
+                      </div>
+
+                      <div className="w-full grid grid-cols-3 gap-3">
+                        {[0, 1, 2, 3, 4, 5, 6, 7, 8].map((num) => (
+                          <div
+                            key={num}
+                            className="w-full aspect-[1] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
+                          />
+                        ))}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
+                ))}
 
-              <div
-                className="w-[135px] h-[72px] absolute bottom-10 right-0 text-white flex justify-center items-center text-3xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%]"
-                onClick={() => setShipInventoryFlag(false)}
-              >
-                Back
+                <div
+                  className="w-[135px] h-[72px] absolute bottom-10 right-0 text-white flex justify-center items-center text-3xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%]"
+                  onClick={() => setShipInventoryFlag(false)}
+                >
+                  Back
+                </div>
               </div>
-            </div>
-          )}
-        </div>
+            )}
+          </div>
         </div>
       ) : (
         <button
@@ -352,7 +353,9 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
       )}
 
       {/* Sailing confirmation menu */}
-      {playerRosters.length > 0 && <SailingForm roster={playerRosters[currentTag]} endSail={endSail} />}
+      {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
+        <SailingForm roster={playerRosters[currentTag]} endSail={endSail} />
+      )}
     </>
   );
 }

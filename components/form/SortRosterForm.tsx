@@ -69,7 +69,7 @@ export default function SortRosterForm({
       type="button"
       onClick={sortAction}
     >
-      SAVE
+      Save Order
     </button>
   );
 }
