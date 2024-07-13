@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { COIN_PACKAGE_ID, FAUCET } from "@/constant";
+import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
 
 export default function EnergyFaucetForm() {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
@@ -24,8 +24,8 @@ export default function EnergyFaucetForm() {
       const tx = new Transaction();
 
       tx.moveCall({
-        target: `${COIN_PACKAGE_ID}::energy_faucet::request_a_drop`,
-        arguments: [tx.object(FAUCET)],
+        target: `${FAUCET_PACKAGE_ID}::energy_faucet::request_a_drop`,
+        arguments: [tx.object(ENERGY_FAUCET), tx.object("0x6")],
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });

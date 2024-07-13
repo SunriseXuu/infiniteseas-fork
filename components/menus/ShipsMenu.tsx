@@ -3,12 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
-import {
-  DragDropContext,
-  Draggable,
-  DropResult,
-  Droppable,
-} from "@hello-pangea/dnd";
+import { DragDropContext, Draggable, DropResult, Droppable } from "@hello-pangea/dnd";
 
 import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
@@ -47,12 +42,16 @@ interface IShip {
 }
 
 interface IIsland {
-    occupiedBy: string,
-    coordinates: { x: number, y: number },
-    resources: any[]
+  occupiedBy: string;
+  coordinates: { x: number; y: number };
+  resources: any[];
 }
 
-interface IInventory {item_name: string, quantity: number, id: string}
+interface IInventory {
+  item_name: string;
+  quantity: number;
+  id: string;
+}
 
 export default function ShipsMenu({
   closeShipsMenu,
@@ -61,7 +60,6 @@ export default function ShipsMenu({
   closeShipsMenu: () => void;
   ownedIsland: IIsland[];
 }) {
-
   // Rosters to display
   const [allRoster, setAllRoster] = useState<IShip[]>([]);
   const [roster1, setRoster1] = useState<IShip[]>([]);
@@ -78,9 +76,7 @@ export default function ShipsMenu({
 
   const { playerRosters } = useGlobalContext();
 
-
-
-  function rosterToRender() {
+  const rosterToRender = useCallback(() => {
     if (currentTag === 0) return allRoster;
     else if (currentTag === 1) return roster1;
     else if (currentTag === 2) return roster2;
@@ -88,7 +84,7 @@ export default function ShipsMenu({
     else if (currentTag === 4) return roster4;
     else if (currentTag === 5) return unassignedRoster;
     return [];
-  }, [allRoster, currentTag, roster1, roster2, roster3, roster4, unassignedRoster])
+  }, [allRoster, currentTag, roster1, roster2, roster3, roster4, unassignedRoster]);
 
   const handleOnDragEnd = (result: DropResult) => {
     if (!result.destination) return;
@@ -119,19 +115,25 @@ export default function ShipsMenu({
   }
 
   const inventoryItems = useMemo(() => {
-    let resources: IInventory[] = []
-    if (rosterToRender().length > 0) 
-      resources = resources.concat(rosterToRender().map((ship) => 
-        Object.entries(formatResource(ship.inventory))
+    let resources: IInventory[] = [];
+    if (rosterToRender().length > 0)
+      resources = resources.concat(
+        rosterToRender()
+          .map((ship) =>
+            Object.entries(formatResource(ship.inventory))
+              .filter(([_, value]) => value)
+              .map(([item_name, quantity]) => ({ item_name, quantity, id: ship.id }))
+          )
+          .flat()
+      );
+    if (ownedIsland.length > 0)
+      resources = resources.concat(
+        Object.entries(formatResource(ownedIsland[0].resources))
           .filter(([_, value]) => value)
-          .map(([item_name, quantity]) => ({item_name, quantity, id: ship.id}))
-      ).flat());
-    if(ownedIsland.length > 0)
-      resources = resources.concat(Object.entries(formatResource(ownedIsland[0].resources))
-          .filter(([_, value]) => value)
-          .map(([item_name, quantity]) => ({item_name, quantity, id: ownedIsland[0].occupiedBy})))    
-        
-      return resources.map((value, index) => ({...value, index: index}))
+          .map(([item_name, quantity]) => ({ item_name, quantity, id: ownedIsland[0].occupiedBy }))
+      );
+
+    return resources.map((value, index) => ({ ...value, index: index }));
   }, [rosterToRender, ownedIsland]);
 
   // Use context to render different rosters in real-time
@@ -283,7 +285,7 @@ export default function ShipsMenu({
                                     {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
                                       <TransferShipForm
                                         fromRosterId={playerRosters[currentTag].id_}
-                                        shipId={rosterToRender().length > 0 ? rosterToRender()[0].id : []}
+                                        shipId={rosterToRender().length > 0 ? rosterToRender()[0].id : ""}
                                         toRosterId={playerRosters[0].id_}
                                         toPosition={0}
                                         actionFlag={false}
@@ -309,7 +311,7 @@ export default function ShipsMenu({
                   {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
                     <TransferShipForm
                       fromRosterId={playerRosters[0].id_}
-                      shipId={unassignedRoster.length > 0 ? unassignedRoster[0].id : []}
+                      shipId={unassignedRoster.length > 0 ? unassignedRoster[0].id : ""}
                       toRosterId={playerRosters[currentTag].id_}
                       toPosition={rosterToRender().length}
                       actionFlag={true}
@@ -332,13 +334,10 @@ export default function ShipsMenu({
                   </div>
                 )}
               </div>
-            ) : (                
+            ) : (
               <div>
                 <DragDropContext onDragEnd={handleTransferInventoryDragEnd}>
-                  <Droppable
-                    droppableId="inventory-items"
-                    direction="horizontal"
-                  >
+                  <Droppable droppableId="inventory-items" direction="horizontal">
                     {(provided) => (
                       <div
                         {...provided.droppableProps}
@@ -373,7 +372,9 @@ export default function ShipsMenu({
                               </div>
 
                               <div className="w-full grid grid-cols-3 gap-3">
-                                {inventoryItems.filter((item) => item.id === ship.id).map((item) => (
+                                {inventoryItems
+                                  .filter((item) => item.id === ship.id)
+                                  .map((item) => (
                                     <Draggable
                                       key={`${ship.name}-inventory-${item.index}`}
                                       draggableId={`${ship.name}-inventory-${item.index}`}
@@ -397,8 +398,7 @@ export default function ShipsMenu({
                                         </div>
                                       )}
                                     </Draggable>
-                                  )
-                                )}
+                                  ))}
                               </div>
                             </div>
                           </div>
@@ -423,8 +423,7 @@ export default function ShipsMenu({
                               </div>
 
                               <div className="flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%] text-white text-center px-12 py-3">
-                                SHIP - {ownedIsland[0].coordinates.x},{" "}
-                                {ownedIsland[0].coordinates.x}
+                                SHIP - {ownedIsland[0].coordinates.x}, {ownedIsland[0].coordinates.x}
                               </div>
                             </div>
 
@@ -434,31 +433,33 @@ export default function ShipsMenu({
                               </div>
 
                               <div className="w-full grid grid-cols-3 gap-3">
-                                {inventoryItems.filter((item) => item.id === ownedIsland[0].occupiedBy).map((item) => (
-                                  <Draggable
-                                    key={`island-${item.index}`}
-                                    draggableId={`island-${item.index}`}
-                                    index={item.index}
-                                  >
-                                    {(provided) => (
-                                      <div
-                                        ref={provided.innerRef}
-                                        {...provided.draggableProps}
-                                        {...provided.dragHandleProps}
-                                        className="w-full aspect-[1] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
-                                      >
-                                        <Image
-                                          className="w-full h-full scale-[60%]"
-                                          src={productImgs[item.item_name]}
-                                          alt="island-resources-pic"
-                                          width={40}
-                                          height={40}
-                                          priority
-                                        />
-                                      </div>
-                                    )}
-                                  </Draggable>
-                                ))}
+                                {inventoryItems
+                                  .filter((item) => item.id === ownedIsland[0].occupiedBy)
+                                  .map((item) => (
+                                    <Draggable
+                                      key={`island-${item.index}`}
+                                      draggableId={`island-${item.index}`}
+                                      index={item.index}
+                                    >
+                                      {(provided) => (
+                                        <div
+                                          ref={provided.innerRef}
+                                          {...provided.draggableProps}
+                                          {...provided.dragHandleProps}
+                                          className="w-full aspect-[1] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
+                                        >
+                                          <Image
+                                            className="w-full h-full scale-[60%]"
+                                            src={productImgs[item.item_name]}
+                                            alt="island-resources-pic"
+                                            width={40}
+                                            height={40}
+                                            priority
+                                          />
+                                        </div>
+                                      )}
+                                    </Draggable>
+                                  ))}
                               </div>
                             </div>
                           </div>
@@ -468,7 +469,7 @@ export default function ShipsMenu({
                     )}
                   </Droppable>
                 </DragDropContext>
-                
+
                 <div
                   className="w-[135px] h-[72px] absolute bottom-10 right-0 text-white flex justify-center items-center text-3xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%]"
                   onClick={() => setShipInventoryFlag(false)}

@@ -110,19 +110,18 @@ export default function GameWindow({
     setIslandCoordinateY(islands[0].coordinates.y);
 
     // Get island resources
-    if (islands[0].resources.length > 0){
-      const {ore, wood, seed} = formatResource(islands[0].resources)
-      setOreLeft(ore)
-      setWoodLeft(wood)
-      setSeedsLeft(seed)
-    }
-    else if (islands[0].occupiedBy) {
+    if (islands[0].resources.length > 0) {
+      const { ore, wood, seed } = formatResource(islands[0].resources);
+      setOreLeft(ore);
+      setWoodLeft(wood);
+      setSeedsLeft(seed);
+    } else if (islands[0].occupiedBy) {
       const player = await suiPlayerInfo({ playerId: islands[0].occupiedBy });
 
-      const {ore, wood, seed} = formatResource(player.inventory)
-      setOreLeft(ore)
-      setWoodLeft(wood)
-      setSeedsLeft(seed)
+      const { ore, wood, seed } = formatResource(player.inventory);
+      setOreLeft(ore);
+      setWoodLeft(wood);
+      setSeedsLeft(seed);
 
       setIslandOwnerName(player.name);
       setIslandOwnerExp(player.experience);
@@ -275,17 +274,22 @@ export default function GameWindow({
 
           {/* {rankListFlag && <RankList />} */}
 
-          {shipsMenuFlag && <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />}
+          {shipsMenuFlag && (
+            <ShipsMenu
+              closeShipsMenu={() => setShipsMenuFlag(false)}
+              ownedIsland={islandsInfo.filter(({ occupiedBy }) => occupiedBy === currentPlayerId)}
+            />
+          )}
 
-          {/* {CombatMenuFlag && ( */}
-          <CombatForm
-            // My hardcoding roster 3
-            initiatorRosterId={"0xa9f0641158cade3f0f5f38e8845bd467b35f86603d56be9afb95b678eedc93f7"}
-            // Currently this is PVE
-            responderRosterId={"0x2697083d4b3221a536610fc3054bd05ef2d614b5461b026d4ab2e8cd5e272409"}
-            handleCloseModal={() => setCombatMenuFlag(false)}
-          />
-          {/* )} */}
+          {CombatMenuFlag && (
+            <CombatForm
+              // My hardcoding roster 3
+              initiatorRosterId={"0xa9f0641158cade3f0f5f38e8845bd467b35f86603d56be9afb95b678eedc93f7"}
+              // Currently this is PVE
+              responderRosterId={"0x2697083d4b3221a536610fc3054bd05ef2d614b5461b026d4ab2e8cd5e272409"}
+              handleCloseModal={() => setCombatMenuFlag(false)}
+            />
+          )}
         </>
       )}
 

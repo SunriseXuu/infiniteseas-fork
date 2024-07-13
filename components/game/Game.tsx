@@ -31,7 +31,7 @@ export default function Game({
       // islandsInfo
       // const islands = generateislandPoints(20000, 10)
       // console.log({islands});
-      [islandsInfo[11], islandsInfo[14]].map(({ coordinates }) => {
+      [islandsInfo[0]].map(({ coordinates }) => {
         (scene as MainGame).createIsland(coordinates.x, coordinates.y, () =>
           getIslandClicked(coordinates.x, coordinates.y)
         );
