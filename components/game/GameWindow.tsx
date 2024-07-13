@@ -22,6 +22,7 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
 import { useGameContext } from "@/context/GameContext";
+import { formatResource } from "@/utils/resources";
 
 const DynamicGameComponentWithNoSSR = dynamic(() => import("@/components/game/Game"), { ssr: false });
 
@@ -109,20 +110,19 @@ export default function GameWindow({
     setIslandCoordinateY(islands[0].coordinates.y);
 
     // Get island resources
-    if (islands[0].resources.length > 0)
-      islands[0].resources.forEach((inv) => {
-        if (inv.fields.item_id === 2000000003) setOreLeft(inv.fields.quantity);
-        else if (inv.fields.item_id === 2000000001) setWoodLeft(inv.fields.quantity);
-        else if (inv.fields.item_id === 2) setSeedsLeft(inv.fields.quantity);
-      });
+    if (islands[0].resources.length > 0){
+      const {ore, wood, seed} = formatResource(islands[0].resources)
+      setOreLeft(ore)
+      setWoodLeft(wood)
+      setSeedsLeft(seed)
+    }
     else if (islands[0].occupiedBy) {
       const player = await suiPlayerInfo({ playerId: islands[0].occupiedBy });
 
-      player.inventory.forEach((inv: any) => {
-        if (inv.fields.item_id === 2000000003) setOreLeft(inv.fields.quantity);
-        else if (inv.fields.item_id === 2000000001) setWoodLeft(inv.fields.quantity);
-        else if (inv.fields.item_id === 2) setSeedsLeft(inv.fields.quantity);
-      });
+      const {ore, wood, seed} = formatResource(player.inventory)
+      setOreLeft(ore)
+      setWoodLeft(wood)
+      setSeedsLeft(seed)
 
       setIslandOwnerName(player.name);
       setIslandOwnerExp(player.experience);
