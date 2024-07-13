@@ -1,6 +1,6 @@
 "use client";
 
-import {  useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { IRefPhaserGame, PhaserGame } from "@/game/PhaserGame";
 import { MainGame } from "@/game/scenes/MainGame";
 import { EventBus } from "@/game/EventBus";

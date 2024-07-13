@@ -14,7 +14,7 @@ import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
-import { calculateSailDurationAndCost } from "@/actions/coin.action";
+import { calculateSailDurationAndCost } from "@/actions/ship.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
@@ -76,11 +76,6 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
         // Start Game Sailing animation
         EventBus.emit(GameEventType.ConfirmedSailing);
         toast.custom(<TxToast title="Sailing started successfully!" digest={digest} />);
-
-        // Temporary Battle Popup trigger
-        setTimeout(() => {
-          // Trigger battle confirmation popup
-        }, 5000);
       } else toast.error(`Failed to start sailing: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to start sailing: ${error.message}!`);
@@ -130,7 +125,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
             className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
             onClick={sailAction}
           >
-            Y
+            Yes
           </div>
 
           <div
@@ -140,7 +135,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
               setSailDestinationCoordinate(null);
             }}
           >
-            N
+            No
           </div>
         </div>
       </div>

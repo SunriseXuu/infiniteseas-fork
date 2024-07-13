@@ -78,7 +78,9 @@ export default function ShipsMenu({
 
   const { playerRosters } = useGlobalContext();
 
-  const decideRosterToRender = useCallback(() => {
+
+
+  function rosterToRender() {
     if (currentTag === 0) return allRoster;
     else if (currentTag === 1) return roster1;
     else if (currentTag === 2) return roster2;
@@ -91,7 +93,7 @@ export default function ShipsMenu({
   const handleOnDragEnd = (result: DropResult) => {
     if (!result.destination) return;
 
-    const newOrder = decideRosterToRender();
+    const newOrder = rosterToRender();
     const [reorderedItem] = newOrder.splice(result.source.index, 1);
     newOrder.splice(result.destination.index, 0, reorderedItem);
 
@@ -118,8 +120,8 @@ export default function ShipsMenu({
 
   const inventoryItems = useMemo(() => {
     let resources: IInventory[] = []
-    if (decideRosterToRender().length > 0) 
-      resources = resources.concat(decideRosterToRender().map((ship) => 
+    if (rosterToRender().length > 0) 
+      resources = resources.concat(rosterToRender().map((ship) => 
         Object.entries(formatResource(ship.inventory))
           .filter(([_, value]) => value)
           .map(([item_name, quantity]) => ({item_name, quantity, id: ship.id}))
@@ -130,7 +132,7 @@ export default function ShipsMenu({
           .map(([item_name, quantity]) => ({item_name, quantity, id: ownedIsland[0].occupiedBy})))    
         
       return resources.map((value, index) => ({...value, index: index}))
-  }, [decideRosterToRender, ownedIsland]);
+  }, [rosterToRender, ownedIsland]);
 
   // Use context to render different rosters in real-time
   useEffect(() => {
@@ -173,8 +175,8 @@ export default function ShipsMenu({
   return (
     <>
       {!isSailing ? (
-        <div className="fixed flex justify-center items-center w-full h-full">
-          <div className="w-2/3 z-40">
+        <div className="fixed flex justify-center items-center w-full h-full z-40">
+          <div className="w-2/3">
             {/* Rosters menu / Ships inventory menu */}
             {!shipInventoryFlag ? (
               <div className="w-full relative flex flex-col bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] p-12 gap-4">
@@ -206,16 +208,9 @@ export default function ShipsMenu({
                   <DragDropContext onDragEnd={handleOnDragEnd}>
                     <Droppable droppableId="ships" direction="vertical">
                       {(provided) => (
-                        <div
-                          {...provided.droppableProps}
-                          ref={provided.innerRef}
-                        >
-                          {decideRosterToRender().map((ship, index) => (
-                            <Draggable
-                              key={ship.id}
-                              draggableId={ship.id.toString()}
-                              index={index}
-                            >
+                        <div className="flex flex-col mr-2 gap-2" {...provided.droppableProps} ref={provided.innerRef}>
+                          {rosterToRender().map((ship, index) => (
+                            <Draggable key={ship.id} draggableId={ship.id.toString()} index={index}>
                               {(provided) => (
                                 <div
                                   ref={provided.innerRef}
@@ -224,9 +219,7 @@ export default function ShipsMenu({
                                   className="w-full h-[140px] flex justify-between items-center bg-frame-ship bg-center bg-no-repeat bg-[length:100%_100%]"
                                 >
                                   <div className="relative w-1/6 h-full ml-3">
-                                    <div className="absolute top-2 left-3 text-white text-2xl">
-                                      {index + 1}
-                                    </div>
+                                    <div className="absolute top-2 left-3 text-white text-2xl">{index + 1}</div>
 
                                     <Image
                                       className="w-1/2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
@@ -249,9 +242,7 @@ export default function ShipsMenu({
 
                                   <div className="flex-1 flex justify-between items-center text-white px-6 py-1">
                                     <div className="flex flex-col justify-center items-start gap-1">
-                                      <p className="text-xl line-clamp-1">
-                                        Name: {ship.name}
-                                      </p>
+                                      <p className="text-xl line-clamp-1">Name: {ship.name}</p>
                                       <p>ID: {truncateString(ship.id)}</p>
                                       <p>HP: {ship.hp}</p>
                                     </div>
@@ -271,20 +262,9 @@ export default function ShipsMenu({
                                           iconUrl: "/frontend/icon/speed.png",
                                         },
                                       ].map((attr, index) => (
-                                        <div
-                                          key={index}
-                                          className="h-24 relative flex justify-center items-center"
-                                        >
-                                          <Image
-                                            src={attr.iconUrl}
-                                            alt="attr-icon"
-                                            width={64}
-                                            height={64}
-                                            priority
-                                          />
-                                          <p className="absolute bottom-0 -right-2 text-3xl text-white">
-                                            {attr.count}
-                                          </p>
+                                        <div key={index} className="h-24 relative flex justify-center items-center">
+                                          <Image src={attr.iconUrl} alt="attr-icon" width={64} height={64} priority />
+                                          <p className="absolute bottom-0 -right-2 text-3xl text-white">{attr.count}</p>
                                         </div>
                                       ))}
                                     </div>
@@ -299,30 +279,22 @@ export default function ShipsMenu({
                                     priority
                                   />
 
-                                  <div
-                                    className="w-1/6 h-full relative flex flex-col justify-center items-center text-white text-2xl cursor-pointer mr-2"
-                                    onClick={() => setShipInventoryFlag(true)}
-                                  >
-                                    {playerRosters.length > 0 &&
-                                      [1, 2, 3, 4].includes(currentTag) && (
-                                        <TransferShipForm
-                                          fromRosterId={
-                                            playerRosters[currentTag].id_
-                                          }
-                                          shipId={
-                                            decideRosterToRender().length > 0
-                                              ? decideRosterToRender()[0].id
-                                              : ''
-                                          }
-                                          toRosterId={playerRosters[0].id_}
-                                          toPosition={0}
-                                          actionFlag={false}
-                                          fromRosterShipsCount={0}
-                                        />
-                                      )}
+                                  <div className="w-1/6 h-full relative flex justify-center items-center text-white text-2xl cursor-pointer mr-2">
+                                    {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
+                                      <TransferShipForm
+                                        fromRosterId={playerRosters[currentTag].id_}
+                                        shipId={rosterToRender().length > 0 ? rosterToRender()[0].id : []}
+                                        toRosterId={playerRosters[0].id_}
+                                        toPosition={0}
+                                        actionFlag={false}
+                                        fromRosterShipsCount={0}
+                                      />
+                                    )}
 
-                                    <p>Transfer</p>
-                                    <p>Inventory</p>
+                                    <div onClick={() => setShipInventoryFlag(true)}>
+                                      <p>Transfer</p>
+                                      <p>Inventory</p>
+                                    </div>
                                   </div>
                                 </div>
                               )}
@@ -334,43 +306,33 @@ export default function ShipsMenu({
                     </Droppable>
                   </DragDropContext>
 
-                  {playerRosters.length > 0 &&
-                    [1, 2, 3, 4].includes(currentTag) && (
-                      <TransferShipForm
-                        fromRosterId={playerRosters[0].id_}
-                        shipId={
-                          unassignedRoster.length > 0
-                            ? unassignedRoster[0].id
-                            : ''
-                        }
-                        toRosterId={playerRosters[currentTag].id_}
-                        toPosition={0}
-                        actionFlag={true}
-                        fromRosterShipsCount={decideRosterToRender().length}
-                      />
-                    )}
+                  {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
+                    <TransferShipForm
+                      fromRosterId={playerRosters[0].id_}
+                      shipId={unassignedRoster.length > 0 ? unassignedRoster[0].id : []}
+                      toRosterId={playerRosters[currentTag].id_}
+                      toPosition={rosterToRender().length}
+                      actionFlag={true}
+                      fromRosterShipsCount={rosterToRender().length}
+                    />
+                  )}
                 </div>
 
-                {decideRosterToRender().length > 0 &&
-                  playerRosters.length > 0 &&
-                  [1, 2, 3, 4].includes(currentTag) && (
-                    <div className="flex justify-end items-center gap-2">
-                      <SortRosterForm
-                        rosterId={playerRosters[currentTag].id_}
-                        newRosterShipIds={shipIdsOrder}
-                      />
+                {rosterToRender().length > 0 && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
+                  <div className="flex justify-end items-center gap-2">
+                    <SortRosterForm rosterId={playerRosters[currentTag].id_} newRosterShipIds={shipIdsOrder} />
 
-                      <button
-                        className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
-                        type="button"
-                        onClick={startToSail}
-                      >
-                        SAIL
-                      </button>
-                    </div>
-                  )}
+                    <button
+                      className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
+                      type="button"
+                      onClick={startToSail}
+                    >
+                      SAIL
+                    </button>
+                  </div>
+                )}
               </div>
-            ) : (
+            ) : (                
               <div>
                 <DragDropContext onDragEnd={handleTransferInventoryDragEnd}>
                   <Droppable
@@ -383,7 +345,7 @@ export default function ShipsMenu({
                         ref={provided.innerRef}
                         className="flex justify-around items-center h-full w-[115%]"
                       >
-                        {decideRosterToRender().map((ship, i) => (
+                        {rosterToRender().map((ship, i) => (
                           <div
                             key={ship.id}
                             className="flex flex-col items-center gap-10 p-5 w-[26%] h-[80dvh] bg-[#343A40]"
@@ -506,6 +468,7 @@ export default function ShipsMenu({
                     )}
                   </Droppable>
                 </DragDropContext>
+                
                 <div
                   className="w-[135px] h-[72px] absolute bottom-10 right-0 text-white flex justify-center items-center text-3xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%]"
                   onClick={() => setShipInventoryFlag(false)}
@@ -529,7 +492,7 @@ export default function ShipsMenu({
       )}
 
       {/* Sailing confirmation menu */}
-      {playerRosters.length > 0 && (
+      {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
         <SailingForm roster={playerRosters[currentTag]} endSail={endSail} />
       )}
     </>

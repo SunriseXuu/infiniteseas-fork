@@ -15,6 +15,7 @@ import BagMenu from "@/components/menus/BagMenu";
 import CraftMenu from "@/components/menus/CraftMenu";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
+import CombatForm from "@/components/form/CombatForm";
 
 import { suiPlayerInfo } from "@/actions/player.action";
 import { useGlobalContext } from "@/context/GlobalContext";
@@ -50,15 +51,16 @@ export default function GameWindow({
   const [cottonLeft, setCottonLeft] = useState<number>(0);
 
   // Menu flags
-  const [islandMenuFlag, setIslandMenuFlag] = useState<boolean>(false);
-  const [shipsMenuFlag, setShipsMenuFlag] = useState<boolean>(false);
-  const [islandProductMenuFlag, setIslandProductMenuFlag] = useState<boolean>(false);
-  const [bagMenuFlag, setBagMenuFlag] = useState<boolean>(false);
-  const [craftMenuFlag, setCraftMenuFlag] = useState<boolean>(false);
-  const [islandTopbarFlag, setIslandTopbarFlag] = useState<boolean>(false);
   const [actionQueueFlag, setActionQueueFlag] = useState<boolean>(true);
   const [rankListFlag, setRankListFlag] = useState<boolean>(true);
   const [islandFreeFlag, setIslandFreeFlag] = useState<boolean>(false);
+  const [islandTopbarFlag, setIslandTopbarFlag] = useState<boolean>(false);
+  const [islandMenuFlag, setIslandMenuFlag] = useState<boolean>(false);
+  const [islandProductMenuFlag, setIslandProductMenuFlag] = useState<boolean>(false);
+  const [bagMenuFlag, setBagMenuFlag] = useState<boolean>(false);
+  const [craftMenuFlag, setCraftMenuFlag] = useState<boolean>(false);
+  const [shipsMenuFlag, setShipsMenuFlag] = useState<boolean>(false);
+  const [CombatMenuFlag, setCombatMenuFlag] = useState<boolean>(false);
 
   // Other things that needs to be synchronized
   const [productType, setProductType] = useState<string>("ore");
@@ -205,7 +207,7 @@ export default function GameWindow({
     });
   }
 
-  //Register all the event here inorder to capture all game event otherwise it may miss the event
+  // Register all the event here inorder to capture all game event otherwise it may miss the event
   useEffect(() => {
     EventBus.on(GameEventType.CallToConfirmSailing, (data: any) => {
       setSailDestinationCoordinate({
@@ -218,8 +220,6 @@ export default function GameWindow({
       EventBus.removeListener(GameEventType.CallToConfirmSailing);
     };
   });
-  console.log({currentPlayerId});
-  
 
   return (
     <>
@@ -229,10 +229,7 @@ export default function GameWindow({
         </div>
       ) : (
         <>
-          <NavItems
-            getIslandClicked={handleIslandCardClicked}
-            getShipsClicked={handleShipsClicked}
-          />
+          <NavItems getIslandClicked={handleIslandCardClicked} getShipsClicked={handleShipsClicked} />
 
           {islandFreeFlag && (
             <ClaimIslandForm
@@ -266,21 +263,9 @@ export default function GameWindow({
                 />
               )}
 
-              {bagMenuFlag && (
-                <BagMenu
-                  copperLeft={copperLeft}
-                  logLeft={logLeft}
-                  cottonLeft={cottonLeft}
-                />
-              )}
+              {bagMenuFlag && <BagMenu copperLeft={copperLeft} logLeft={logLeft} cottonLeft={cottonLeft} />}
 
-              {craftMenuFlag && (
-                <CraftMenu
-                  copperLeft={copperLeft}
-                  logLeft={logLeft}
-                  cottonLeft={cottonLeft}
-                />
-              )}
+              {craftMenuFlag && <CraftMenu copperLeft={copperLeft} logLeft={logLeft} cottonLeft={cottonLeft} />}
 
               <ActionButtons handleActionClick={handleActionClick} />
             </>
@@ -290,21 +275,19 @@ export default function GameWindow({
 
           {/* {rankListFlag && <RankList />} */}
 
-          {shipsMenuFlag && (
-            <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} ownedIsland={islandsInfo.filter(({occupiedBy}) => occupiedBy === currentPlayerId)}/>
-          )}
+          {shipsMenuFlag && <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />}
+
+          {/* {CombatMenuFlag && ( */}
+          <CombatForm
+            // My hardcoding roster 3
+            initiatorRosterId={"0xa9f0641158cade3f0f5f38e8845bd467b35f86603d56be9afb95b678eedc93f7"}
+            // Currently this is PVE
+            responderRosterId={"0x2697083d4b3221a536610fc3054bd05ef2d614b5461b026d4ab2e8cd5e272409"}
+            handleCloseModal={() => setCombatMenuFlag(false)}
+          />
+          {/* )} */}
         </>
       )}
-      {/* <GameCanvas
-        islandsInfo={islandsInfo}
-        islandClickedFlag={islandMenuFlag}
-        currentPlayerIsland={
-          currentPlayerInfo && currentPlayerInfo.claimed_island
-            ? currentPlayerInfo.claimed_island.fields
-            : { x: 0, y: 0 }
-        }
-        getIslandClicked={handleIslandClicked}
-      /> */}
 
       <DynamicGameComponentWithNoSSR
         isPlayerConnected={Boolean(currentPlayerId)}
