@@ -16,3 +16,25 @@
   font-family: "IMFellDoublePica";
   src: url("/font/IMFellDoublePica-Regular.ttf");
 }
+
+
+.scrollbar::-webkit-scrollbar {
+  width: 20px;
+}
+
+.scrollbar::-webkit-scrollbar-track {
+  background-image: url("/frontend/scrollbar/scrollbar-bg.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-size: 100%;
+}
+
+.scrollbar::-webkit-scrollbar-thumb {
+  background-image: url("/frontend/scrollbar/scrollbar.png");
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+
+.scrollbar::-webkit-scrollbar-thumb:hover {
+  cursor: pointer;
+}
