@@ -12,11 +12,16 @@ export async function suiCombatInfo({ combatId }: { combatId: string }) {
   // @ts-ignore
   const res = combat.data?.content.fields;
 
+  console.log(res);
+
   return {
-    endedAt: res.ended_at,
     initiator: res.initiator,
     responder: res.responder,
+    initiatorExperiences: res.initiator_experiences,
+    responderExperiences: res.responder_experiences,
     roundNumber: res.round_number,
+    roundStartedAt: res.round_started_at,
+    endedAt: res.ended_at,
     status: res.status,
     winner: res.winner,
   };

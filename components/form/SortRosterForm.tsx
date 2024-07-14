@@ -15,12 +15,10 @@ import { useGlobalContext } from "@/context/GlobalContext";
 
 export default function SortRosterForm({
   rosterId,
-  rosterShipIds,
-  positions,
+  newRosterShipIds,
 }: {
   rosterId: string;
-  rosterShipIds: string[];
-  positions: number[];
+  newRosterShipIds: string[];
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
@@ -38,8 +36,11 @@ export default function SortRosterForm({
     try {
       const tx = new Transaction();
 
-      const targetPositions = bcs.vector(bcs.u64()).serialize(positions).toBytes();
-      const shipIds = bcs.vector(bcs.string()).serialize(rosterShipIds).toBytes();
+      const targetPositions = bcs
+        .vector(bcs.u64())
+        .serialize(Array.from({ length: newRosterShipIds.length }, (_, i) => i))
+        .toBytes();
+      const shipIds = bcs.vector(bcs.string()).serialize(newRosterShipIds).toBytes();
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_aggregate::adjust_ships_position`,
@@ -62,5 +63,13 @@ export default function SortRosterForm({
   }
 
   // TODO: integrate with other UI
-  return <div onClick={sortAction}>Sort</div>;
+  return (
+    <button
+      className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
+      type="button"
+      onClick={sortAction}
+    >
+      Save Order
+    </button>
+  );
 }

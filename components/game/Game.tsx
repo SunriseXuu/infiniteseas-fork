@@ -1,6 +1,6 @@
 "use client";
 
-import {  useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { IRefPhaserGame, PhaserGame } from "@/game/PhaserGame";
 import { MainGame } from "@/game/scenes/MainGame";
 import { EventBus } from "@/game/EventBus";
@@ -31,7 +31,7 @@ export default function Game({
       // islandsInfo
       // const islands = generateislandPoints(20000, 10)
       // console.log({islands});
-      [islandsInfo[11], islandsInfo[14]].map(({ coordinates }) => {
+      [islandsInfo[0]].map(({ coordinates }) => {
         (scene as MainGame).createIsland(coordinates.x, coordinates.y, () =>
           getIslandClicked(coordinates.x, coordinates.y)
         );

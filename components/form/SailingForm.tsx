@@ -14,7 +14,7 @@ import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
-import { calculateSailDurationAndCost } from "@/actions/coin.action";
+import { calculateSailDurationAndCost } from "@/actions/ship.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
@@ -125,7 +125,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
             className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
             onClick={sailAction}
           >
-            Y
+            Yes
           </div>
 
           <div
@@ -135,7 +135,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
               setSailDestinationCoordinate(null);
             }}
           >
-            N
+            No
           </div>
         </div>
       </div>

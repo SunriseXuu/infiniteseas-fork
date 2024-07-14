@@ -5,24 +5,29 @@ import { Transaction } from "@mysten/sui/transactions";
 import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
-// import AppModal from "@/components/ui/AppModal";
+import CambatResultMenu from "@/components/menus/CambatResultMenu";
+import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
-import { EXPERIENCE_TABLE, MAIN_PACKAGE_ID } from "@/constant";
+import { suiCombatInfo } from "@/actions/combat.action";
+
 import { useGlobalContext } from "@/context/GlobalContext";
+import { EXPERIENCE_TABLE, MAIN_PACKAGE_ID } from "@/constant";
 
 export default function CombatForm({
   initiatorRosterId,
   responderRosterId,
-}: // handleCloseModal,
-{
+  handleCloseModal,
+}: {
   initiatorRosterId: string;
   responderRosterId: string;
-  // handleCloseModal: () => void;
+  handleCloseModal: () => void;
 }) {
   const [combatId, setCombatId] = useState<string>("");
   const [loserId, setLoserId] = useState<string>("");
+
+  const [resultsFlag, setResultsFlag] = useState<boolean>(false);
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
@@ -49,14 +54,17 @@ export default function CombatForm({
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("The transaction is sent to the blockchain, checking the result...");
 
-      const { status, error } = await waitForReceipt({ digest });
+      const { created, status, error } = await waitForReceipt({ digest });
 
       // TODO: get combatId here and call suiCombatInfo() to get combat results
       // TODO: Show those results and ask the player if he wants to collect captures
       // TODO: setCombatId() and setLoserId() here
 
-      if (status === "success") {
+      if (status === "success" && created) {
         await refetchPlayer();
+
+        const data = await suiCombatInfo({ combatId: created[0].reference.objectId });
+        console.log(data);
 
         toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
       } else toast.error(`Failed to execute combat: ${error}`);
@@ -101,14 +109,41 @@ export default function CombatForm({
     } catch (error: any) {
       toast.error(`Failed to collect captures: ${error.message}!`);
     }
+
+    setResultsFlag(false);
+    handleCloseModal();
   }
 
-  // TODO: integrate with other UI
   return (
     <>
-      <div onClick={combatAction}>Combat</div>
-      <div onClick={() => collectCaptureAction(1)}>Take All</div>
-      <div onClick={() => collectCaptureAction(0)}>Cancel</div>
+      {!resultsFlag ? (
+        <AppModal frame="bg-frame-prod">
+          <div className="w-96 flex flex-col items-center text-2xl text-white">
+            <div className="flex flex-col items-center pt-8 pb-5 gap-2">
+              <p>Do you want to fight</p>
+              <p>with this enemy roster</p>
+            </div>
+
+            <div className="flex w-full items-center">
+              <div
+                className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
+                onClick={combatAction}
+              >
+                Yes
+              </div>
+
+              <div
+                className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
+                onClick={handleCloseModal}
+              >
+                No
+              </div>
+            </div>
+          </div>
+        </AppModal>
+      ) : (
+        <CambatResultMenu pointsReward={0} collectCaptureAction={(flag) => collectCaptureAction(flag)} />
+      )}
     </>
   );
 }
