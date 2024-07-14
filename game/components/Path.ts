@@ -1,6 +1,7 @@
 import { MainGame } from "../scenes/MainGame";
 import Easystar from "easystarjs";
 import { Curves } from "./Curve";
+import { PATHFINDING_GRID_SIZE } from "../constant";
 
 export class PathFinding {
   gridCount: number;
@@ -13,17 +14,17 @@ export class PathFinding {
     y: number;
   }[] = [];
 
-  constructor(private world: MainGame, private gridSize = 50) {
-    this.gridCount = Math.ceil(this.world.size / gridSize);
+  constructor(private world: MainGame) {
+    this.gridCount = Math.ceil(this.world.size / PATHFINDING_GRID_SIZE);
     this.occupancy = new Array(this.gridCount * this.gridCount).fill(0);
   }
 
   // center, size
   addRect(x: number, y: number, width: any, height: any) {
-    let startX = Math.ceil((x - width * 0.5) / this.gridSize);
-    let startY = Math.ceil((y - height * 0.5) / this.gridSize);
-    let endX = Math.ceil((x + width * 0.5) / this.gridSize);
-    let endY = Math.ceil((y + height * 0.5) / this.gridSize);
+    let startX = Math.ceil((x - width * 0.5) / PATHFINDING_GRID_SIZE);
+    let startY = Math.ceil((y - height * 0.5) / PATHFINDING_GRID_SIZE);
+    let endX = Math.ceil((x + width * 0.5) / PATHFINDING_GRID_SIZE);
+    let endY = Math.ceil((y + height * 0.5) / PATHFINDING_GRID_SIZE);
     for (let i = startX; i < endX; i++) {
       for (let j = startY; j < endY; j++) {
         this.occupancy[j * this.gridCount + i] = 1;
@@ -36,13 +37,13 @@ export class PathFinding {
     for (let i = 0; i < this.gridCount; i++) {
       for (let j = 0; j < this.gridCount; j++) {
         if (this.occupancy[j * this.gridCount + i] === 1)
-          occupied.push({ x: i * this.gridSize, y: j * this.gridSize });
+          occupied.push({ x: i * PATHFINDING_GRID_SIZE, y: j * PATHFINDING_GRID_SIZE });
       }
     }
     return occupied;
   }
 
-  lazyInitialization(worldScene: MainGame, drawOnMap = false) {
+  lazyInitialization(drawOnMap = false) {
     if (!this.initialized) {
       let grid = Array.from(Array(this.gridCount), () =>
         new Array(this.gridCount).fill(0)
@@ -50,7 +51,7 @@ export class PathFinding {
 
       const occupiedTiles = this.getOccupiedTile();
       occupiedTiles.forEach((value) => {
-        grid[value.y / this.gridSize][value.x / this.gridSize] = 1;
+        grid[value.y / PATHFINDING_GRID_SIZE][value.x / PATHFINDING_GRID_SIZE] = 1;
       });
 
       this.easystar.setGrid(grid);
@@ -59,18 +60,18 @@ export class PathFinding {
 
       this.easystar.enableCornerCutting();
       if (drawOnMap) {
-        this.overlay = worldScene.add
+        this.overlay = this.world.add
           .graphics()
           .setDepth(1000)
-          .fillStyle(0x000000, 0.6)
+          .fillStyle(0x000000, 0.2)
           .fillRect(0, 0, this.world.size, this.world.size)
           .setBlendMode(Phaser.BlendModes.MULTIPLY);
 
-        const maskShape = worldScene.make.graphics({ x: 0, y: 0 });
+        const maskShape = this.world.make.graphics({ x: 0, y: 0 });
         occupiedTiles.forEach((value) => {
           maskShape
             .setDepth(500)
-            .fillStyle(0xffffff, 0.6)
+            .fillStyle(0xffffff, 0.8)
             .beginPath()
             .fillRect(value.x, value.y, 50, 50)
             .fillPath();
@@ -91,14 +92,14 @@ export class PathFinding {
   ) {
     this.path = [];
     this.easystar.findPath(
-      Math.round(startX / this.gridSize),
-      Math.round(startY / this.gridSize),
-      Math.round(endX / this.gridSize),
-      Math.round(endY / this.gridSize),
+      Math.round(startX / PATHFINDING_GRID_SIZE),
+      Math.round(startY / PATHFINDING_GRID_SIZE),
+      Math.round(endX / PATHFINDING_GRID_SIZE),
+      Math.round(endY / PATHFINDING_GRID_SIZE),
       (path) => {
         const actualPath = path.map(({ x, y }) => [
-          x * this.gridSize,
-          y * this.gridSize,
+          x * PATHFINDING_GRID_SIZE,
+          y * PATHFINDING_GRID_SIZE,
         ]);
         this.path = path;
         if (curve) curve.createSplineCurve(actualPath, distance);

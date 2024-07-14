@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { IRefPhaserGame, PhaserGame } from "@/game/PhaserGame";
 import { MainGame } from "@/game/scenes/MainGame";
 import { EventBus } from "@/game/EventBus";
-import { generateislandPoints } from "@/game/utils/math";
+import { generateislandPoints, getLocalCoordinate } from "@/game/utils/math";
 import { GameEventType } from "@/game/constant";
 
 export default function Game({
@@ -28,14 +28,19 @@ export default function Game({
 
   const onSceneActive = (scene: Phaser.Scene) => {
     if (scene.scene.key === "MainGame") {
-      // islandsInfo
-      // const islands = generateislandPoints(20000, 10)
-      // console.log({islands});
-      [islandsInfo[0]].map(({ coordinates }) => {
-        (scene as MainGame).createIsland(coordinates.x, coordinates.y, () =>
+     
+      //Render the ship first if any
+      const shipPosition = getLocalCoordinate(2147483847 - 50000, 2147483847 - 50000);
+      (scene as MainGame).createShip(shipPosition.x, shipPosition.y, 520, 200);
+console.log(islandsInfo);
+
+      islandsInfo.map(({ coordinates }) => {
+        const { x, y } = getLocalCoordinate(coordinates.x, coordinates.y);
+        (scene as MainGame).createIsland(x, y, 3000, 3000, () =>
           getIslandClicked(coordinates.x, coordinates.y)
         );
       });
+
     }
   };
 

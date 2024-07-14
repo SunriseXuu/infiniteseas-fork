@@ -116,6 +116,7 @@ export default function ShipsMenu({
 
   const inventoryItems = useMemo(() => {
     let resources: IInventory[] = [];
+    //if the items are transferable or not
     if (rosterToRender().length > 0)
       resources = resources.concat(
         rosterToRender()

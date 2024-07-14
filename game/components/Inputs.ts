@@ -3,7 +3,7 @@ import { MainGame } from "../scenes/MainGame";
 export const createInputs = (worldScene: MainGame) => {
   worldScene.cursors = worldScene.input.keyboard!.createCursorKeys();
   worldScene.keys = worldScene.input.keyboard!.addKeys({});
-  const dragSensitivity = 0.01;
+  const dragSensitivity = 0.05;
   const zoomSpeed = 0.001;
 
   // Enable input for dragging the map

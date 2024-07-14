@@ -1,3 +1,5 @@
+import { SCALING_FACTOR, WORLD_SIZE } from "../constant";
+
 function between(x: number, min: number, max: number) {
   return x >= min && x <= max;
 }
@@ -36,4 +38,16 @@ export function generateislandPoints(gridSize: number, count: number) {
   }
 
   return points;
+}
+
+/**
+ * Coordinates in the contract/backend are represented as u32 with a maximum value of 4294967295
+ * center point is (2,147,483,647, 2,147,483,647)
+ */
+export function getLocalCoordinate(x: number, y: number) {
+  return { x: x - 2147483647 + (WORLD_SIZE/(2 * SCALING_FACTOR)), y: y - 2147483647  + (WORLD_SIZE/(2 * SCALING_FACTOR)) };
+}
+
+export function getWorldCoordinate(x: number, y: number) {
+  return { x: x + 2147483647 - (WORLD_SIZE/2), y: y + 2147483647 -  (WORLD_SIZE/2)};
 }

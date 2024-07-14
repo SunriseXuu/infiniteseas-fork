@@ -16,10 +16,10 @@ import { createCamera } from "../components/Camera";
 import { createInputs } from "../components/Inputs";
 import Sail from "../components/Sail";
 import { PathFinding } from "../components/Path";
-import { GameEventType } from "../constant";
+import { GameEventType, SCALING_FACTOR, WORLD_SIZE } from "../constant";
 
 export class MainGame extends Phaser.Scene {
-  size = 5000;
+  size = WORLD_SIZE / (SCALING_FACTOR || 1);
   map!: Phaser.GameObjects.TileSprite;
   cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
 
@@ -126,16 +126,7 @@ export class MainGame extends Phaser.Scene {
 
     //Creating the Ship
     createShipAnims(this.anims);
-    this.ship = this.add
-      .ship(400, 300, "red-ship", 8)
-      .setOrigin(0, 0)
-      .setSize(52, 20)
-      .setOffset(7, 38)
-      .setDrag(100)
-      .setName("ship")
-      .setInteractive({ useHandCursor: true });
-    // this.pathfinding.addRect(400, 300, 52, 20);
-
+   
     createCamera(this);
     createInputs(this);
     createFullScreenMode(this);
@@ -149,11 +140,24 @@ export class MainGame extends Phaser.Scene {
     console.log("Island Owner", island.owner, "Ship Owner :", ship.owner);
   }
 
-  createIsland(x: number, y: number, onClick: () => void) {
+  createShip(x: number, y: number, width: number, height: number) {
+    this.ship = this.add
+    .ship(x,y, "red-ship", 8)
+    // .setOrigin(-0.5)
+    .setSize(width/ SCALING_FACTOR, height/SCALING_FACTOR)
+    .setOffset(7, 38)
+    // .setDrag(100)
+    .setName("ship")
+    .setInteractive({ useHandCursor: true });
+  }
+
+  createIsland(x: number, y: number, width: number, height: number, onClick: () => void) {
     this.island = this.add
       .island(x, y, "island")
-      .setSize(300, 300)
-      .setDisplaySize(300, 300)
+      // .setOrigin(-0.5)
+      .setSize(width/SCALING_FACTOR, height/SCALING_FACTOR)
+      .setDisplaySize(width/SCALING_FACTOR, height/SCALING_FACTOR)
+      .setOffset(7, 38)
       .setName("island")
       .setInteractive({ useHandCursor: true })
       .on("pointerdown", (pointer: any) => {
@@ -163,6 +167,7 @@ export class MainGame extends Phaser.Scene {
     this.pathfinding.addRect(x, y, 300, 300);
 
     //Collisions between the ship and the island
+    if(this.ship)
     this.physics.add.collider(
       this.ship,
       this.island,
@@ -180,8 +185,8 @@ export class MainGame extends Phaser.Scene {
     //BIRDS FlY
     this.birds.update();
 
-    //Lazy Rendering of Pathfinding due to late rendering of islands
-    this.pathfinding.lazyInitialization(this);
+    //Lazy Rendering of debug sail
+    this.pathfinding.lazyInitialization();
 
     //move camera dolly in round pixels
     this.cameraDolly.x = Math.floor(this.ship.x);
