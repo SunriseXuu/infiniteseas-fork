@@ -1,6 +1,5 @@
 import * as Phaser from "phaser";
 
-
 import "../components/Ship";
 import "../components/Island";
 import Ship from "../components/Ship";
@@ -23,8 +22,6 @@ export class MainGame extends Phaser.Scene {
   map!: Phaser.GameObjects.TileSprite;
   cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
 
-  ships: Ship[] = [];
-  island!: Island;
   birds!: Birds;
   clouds!: Clouds;
   waves!: Waves;
@@ -36,6 +33,10 @@ export class MainGame extends Phaser.Scene {
     | Phaser.Sound.WebAudioSound;
   sail!: Sail;
   pathfinding!: PathFinding;
+  shipsGroup!: Phaser.GameObjects.Group
+  islandsGroup!: Phaser.GameObjects.Group;
+
+  isColliding = false
 
   constructor() {
     super("MainGame");
@@ -103,6 +104,8 @@ export class MainGame extends Phaser.Scene {
   }
 
   create() {
+    this.shipsGroup = this.add.group()
+    this.islandsGroup = this.add.group()
     this.createSceneElements();
     EventBus.emit(GameEventType.SceneReady, this);
   }
@@ -126,75 +129,83 @@ export class MainGame extends Phaser.Scene {
 
     //Creating the Ship
     createShipAnims(this.anims);
-   
+
     createCamera(this);
     createInputs(this);
     createFullScreenMode(this);
     createAudio(this);
 
+    //add collision
+    this.physics.add.collider(this.shipsGroup, this.islandsGroup, this.handleShipToIslandCollision)
+    this.physics.add.collider(this.shipsGroup, this.shipsGroup, this.handleShipToShipCollision)
+
     // Force game resize event to fix clicking on Safari mobile devices
     this.scale.resize(this.scale.gameSize.width, this.scale.gameSize.height);
   }
 
-  handleIslandCollision(ship: Ship, island: Island) {
-    console.log("Island Owner", island.owner, "Ship Owner :", ship.owner);
+  handleShipToIslandCollision(ship: any, island: any) {
+    console.log("Island Owner", (island as Island).owner, "Ship Owner :", (ship as Ship).owner);
+  }
+
+  handleShipToShipCollision(ship1: any, ship2: any) {
+    if(!this.isColliding){
+      // console.log("Ship 1 Id", ship1.id, "Ship 2 Id :", ship2.id);
+      this.isColliding = true;
+      (ship1 as Ship).pauseSailing();
+      (ship2 as Ship).pauseSailing();
+      EventBus.emit(GameEventType.CallToCombat, ship1.id, ship2.id)
+    }
   }
 
   createShip(id: string, x: number, y: number, width: number, height: number) {
-    const ship =this.add
-    .ship(x,y, "red-ship", '0x0', id)
-    // .setOrigin(-0.5)
-    .setSize(width/ SCALING_FACTOR, height/SCALING_FACTOR)
-    .setOffset(7, 38)
-    // .setDrag(100)
-    .setName("ship")
-    .setInteractive({ useHandCursor: true })
-    this.ships.push(ship);
-    return ship
+    const ship = this.add
+      .ship(x, y, "red-ship", "0x0", id)
+      // .setOrigin(-0.5)
+      .setSize(width / SCALING_FACTOR, height / SCALING_FACTOR)
+      .setOffset(7, 38)
+      // .setDrag(100)
+      .setName("ship")
+      .setInteractive({ useHandCursor: true });
+    return ship;
   }
 
-  createIsland(x: number, y: number, width: number, height: number, onClick: () => void) {
-    this.island = this.add
+  createIsland(
+    x: number,
+    y: number,
+    width: number,
+    height: number,
+    onClick: () => void
+  ) {
+    const island = this.add
       .island(x, y, "island")
-      // .setOrigin(-0.5)
-      .setSize(width/SCALING_FACTOR, height/SCALING_FACTOR)
-      .setDisplaySize(width/SCALING_FACTOR, height/SCALING_FACTOR)
-      .setOffset(7, 38)
+      .setSize(width / SCALING_FACTOR, height / SCALING_FACTOR)
+      .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
       .setName("island")
       .setInteractive({ useHandCursor: true })
       .on("pointerdown", (pointer: any) => {
         if (pointer.leftButtonDown()) onClick();
       });
 
-    this.pathfinding.addRect(x, y, 300, 300);
-
-    //Collisions between the ship and the island
-    if(this.ships.length > 0)
-      this.ships.forEach(ship => 
-    this.physics.add.collider(
-      ship,
-      this.island,
-      //@ts-ignore
-      this.handleIslandCollision
-    ));
+    this.pathfinding.addRect(x, y, width / SCALING_FACTOR, height / SCALING_FACTOR);
+    return island;
   }
 
   update(_t: number, _dt: number) {
-    
-    this.ships.forEach(ship => ship.update())
+    this.shipsGroup.children.iterate((ship: any) => ship.update())
+
     //CLOUDS FLY
     this.clouds.update();
 
     //BIRDS FlY
     this.birds.update();
 
-    this.sail.update()
+    this.sail.update();
 
     //Lazy Rendering of path
     this.pathfinding.lazyInitialization();
 
     //move camera dolly in round pixels
-    this.cameraDolly.x = Math.floor(this.ships[0].x);
-    this.cameraDolly.y = Math.floor(this.ships[0].y);
+    // this.cameraDolly.x = Math.floor(this.ships[0].x);
+    // this.cameraDolly.y = Math.floor(this.ships[0].y);
   }
 }

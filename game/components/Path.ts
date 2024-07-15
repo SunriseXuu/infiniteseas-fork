@@ -9,10 +9,6 @@ export class PathFinding {
   overlay!: Phaser.GameObjects.Graphics;
   easystar = new Easystar.js();
   initialized = false;
-  path: {
-    x: number;
-    y: number;
-  }[] = [];
 
   constructor(private world: MainGame) {
     this.gridCount = Math.ceil(this.world.size / PATHFINDING_GRID_SIZE);
@@ -93,18 +89,17 @@ export class PathFinding {
     endX: number,
     endY: number,
     distance: number,
-    curve?: Curves
+    curve: Curves,
+    showCurve = false
   ) {
     console.log(endX, endY, distance);
     
-    this.path = [];
     this.easystar.findPath(
       Math.round(startX / PATHFINDING_GRID_SIZE),
       Math.round(startY / PATHFINDING_GRID_SIZE),
       Math.round(endX / PATHFINDING_GRID_SIZE),
       Math.round(endY / PATHFINDING_GRID_SIZE),
       (path) => {
-        console.log(path);
         if (!path) {
           let direction = new Phaser.Math.Vector2(endX - startX, endY - startY);
 
@@ -120,7 +115,8 @@ export class PathFinding {
               Math.pow(Phaser.Math.Difference(startX, endX), 2) +
                 Math.pow(Phaser.Math.Difference(startY, endY), 2)
             ),
-            curve
+            curve,
+            showCurve
           );
           return
         }
@@ -129,8 +125,8 @@ export class PathFinding {
           x * PATHFINDING_GRID_SIZE,
           y * PATHFINDING_GRID_SIZE,
         ]);
-        this.path = path;
-        if (curve) curve.createSplineCurve(actualPath, distance);
+        curve.createSplineCurve(actualPath, distance);
+        curve.setVisibility(showCurve)
       }
     );
     return this.easystar.calculate();

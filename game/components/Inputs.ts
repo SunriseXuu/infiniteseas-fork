@@ -27,10 +27,10 @@ export const createInputs = (worldScene: MainGame) => {
       worldScene.cameras.main.setZoom(Phaser.Math.Clamp(newZoom, MIN_ZOOM, MAX_ZOOM)); // Adjust min and max zoom levels
 
       // Update cameraDolly position based on ship and zoom level
-      worldScene.cameraDolly.x =
-        worldScene.ships[0].x * worldScene.cameras.main.zoom;
-      worldScene.cameraDolly.y =
-        worldScene.ships[0].y * worldScene.cameras.main.zoom;
+      // worldScene.cameraDolly.x =
+      //   worldScene.ships[0].x * worldScene.cameras.main.zoom;
+      // worldScene.cameraDolly.y =
+      //   worldScene.ships[0].y * worldScene.cameras.main.zoom;
     }
   );
 

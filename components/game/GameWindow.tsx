@@ -68,7 +68,7 @@ export default function GameWindow({
 
   // Contexts
   const { currentPlayerId, currentPlayerInfo, skillProcesses } = useGlobalContext();
-  const { setSailDestinationCoordinate } = useGameContext();
+  const { setSailDestinationCoordinate, setCollidedRosters, collidedRosters } = useGameContext();
 
   // Rerender menus related to the current player's info
   useEffect(() => {
@@ -217,15 +217,12 @@ export default function GameWindow({
       });
     });
 
-    EventBus.on(GameEventType.CallToCombat, (data: any) => {
-      //Todo: need to set the oponent and user roaster
-      console.log(data);
+    EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
       setCombatMenuFlag(true)
-      
-      // setSailDestinationCoordinate({
-      //   x: Math.round(data.x),
-      //   y: Math.round(data.y),
-      // });
+      setCollidedRosters({
+        initiatorRosterId,
+        responderRosterId
+      })
     });
 
     return () => {
@@ -297,9 +294,9 @@ export default function GameWindow({
           {CombatMenuFlag && (
             <CombatForm
               // My hardcoding roster 3
-              initiatorRosterId={"0xa9f0641158cade3f0f5f38e8845bd467b35f86603d56be9afb95b678eedc93f7"}
+              // initiatorRosterId={"0xa9f0641158cade3f0f5f38e8845bd467b35f86603d56be9afb95b678eedc93f7"}
               // Currently this is PVE
-              responderRosterId={"0x2697083d4b3221a536610fc3054bd05ef2d614b5461b026d4ab2e8cd5e272409"}
+              // responderRosterId={"0x2697083d4b3221a536610fc3054bd05ef2d614b5461b026d4ab2e8cd5e272409"}
               handleCloseModal={() => setCombatMenuFlag(false)}
             />
           )}

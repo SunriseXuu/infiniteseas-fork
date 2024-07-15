@@ -24,7 +24,7 @@ export default function Game({
   getIslandClicked: (x: number, y: number) => void;
 }) {
 
-  const shipPosition = getLocalCoordinate(2147483647 - 5000, 2147483647 - 5000);
+  const shipPosition = getLocalCoordinate(2147483647 - 10000, 2147483647 - 10000);
   //  References to the PhaserGame component (game and scene are exposed)
   const phaserRef = useRef<IRefPhaserGame | null>(null);
 
@@ -47,9 +47,7 @@ export default function Game({
   //Load game when player is logged in
   useEffect(() => {
     EventBus.emit(GameEventType.LoadMainGame);
-
-    // setTimeout(() => EventBus.emit(GameEventType.SailShip, '0x1', {x: shipPosition.x, y: shipPosition.y}, {x: shipPosition.x + 1000, y: shipPosition.y + 1000}, 10000, 5000), 5000)
-    setTimeout(() => EventBus.emit(GameEventType.SailShip, '0x2', {x: shipPosition.x - 500, y: shipPosition.y - 500}, {x: shipPosition.x - 4000, y: shipPosition.y + 1000}, 10000, 5000), 5000)
+    setTimeout(() => EventBus.emit(GameEventType.SailShip, '0x2', {x: shipPosition.x + 500, y: shipPosition.y - 500}, {x: shipPosition.x - 4000, y: shipPosition.y + 1000}, 10000, 9800), 5000)
   }, [isPlayerConnected]);
 
   return <PhaserGame ref={phaserRef} onSceneActive={onSceneActive} />;

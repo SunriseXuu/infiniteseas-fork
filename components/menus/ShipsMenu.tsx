@@ -103,7 +103,7 @@ export default function ShipsMenu({
   };
 
   function startToSail() {
-    EventBus.emit(GameEventType.StartSailing);
+    EventBus.emit(GameEventType.StartSailing, '0x1');
     setIsSailing(true);
     toast("Right click to select your destination!");
   }

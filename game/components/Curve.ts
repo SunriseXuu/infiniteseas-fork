@@ -89,13 +89,18 @@ export class Curves {
   getDistance() {
     return this.curve?.getLength();
   }
+
+  setVisibility(visibility: boolean){
+    this.graphic?.setVisible(visibility)
+    this.iframeShip?.setVisible(visibility)
+  }
+
   updateSailingObject(
     object = this.iframeShip,
     totalDuration = 5000,
     remainingDuration = 5000,
     loopOnce = false,
   ) {
-    console.log(object);
     
     this.tween?.destroy();
     this.objectToSail = object;
@@ -113,6 +118,7 @@ export class Curves {
       this.destroy()
     });
   }
+
   update() {
     if (this.curve && this.path && this.objectToSail) {
       this.curve.getPoint(this.path.t, this.path.vec);

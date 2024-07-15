@@ -51,7 +51,7 @@ export default class Sail {
     this.overlay.setMask(maskShape.createGeometryMask().setInvertAlpha());
   }
 
-  setVisible(visibility: boolean) {
+  setVisibility(visibility: boolean) {
     this.overlay.setVisible(visibility);
   }
 
@@ -114,7 +114,10 @@ export default class Sail {
 
     //Events
     EventBus.on(GameEventType.StartSailing, (roasterId: string) => {
-      const ship = this.world.ships.find(ship => ship.id === roasterId)
+      
+      const ship = this.world.shipsGroup.children.get('id', roasterId as any) as Ship
+      console.log(ship);
+      
       if(!ship){
         console.error('Ship not found on the game');
         return
@@ -161,7 +164,9 @@ export default class Sail {
 
     //Realtime Sailing of Ship
     EventBus.on(GameEventType.SailShip, (roasterId: string, origin: { x: number; y: number; }, destination: { x: number; y: number; }, totalDuration: number, durationLeft: number,) => {
-     let ship = this.world.ships.find(ship => ship.id === roasterId)
+    //  let ship = this.world.ships.find(ship => ship.id === roasterId)
+     let ship = this.world.shipsGroup.children.get('id', roasterId as any) as Ship
+
      if(!ship) ship = this.world.createShip(roasterId, origin.x, origin.y, 520, 200);
      ship.createPathToSail(destination)
      ship.startSailing(totalDuration, durationLeft)
