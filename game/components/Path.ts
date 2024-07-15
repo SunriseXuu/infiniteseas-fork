@@ -37,7 +37,10 @@ export class PathFinding {
     for (let i = 0; i < this.gridCount; i++) {
       for (let j = 0; j < this.gridCount; j++) {
         if (this.occupancy[j * this.gridCount + i] === 1)
-          occupied.push({ x: i * PATHFINDING_GRID_SIZE, y: j * PATHFINDING_GRID_SIZE });
+          occupied.push({
+            x: i * PATHFINDING_GRID_SIZE,
+            y: j * PATHFINDING_GRID_SIZE,
+          });
       }
     }
     return occupied;
@@ -51,7 +54,9 @@ export class PathFinding {
 
       const occupiedTiles = this.getOccupiedTile();
       occupiedTiles.forEach((value) => {
-        grid[value.y / PATHFINDING_GRID_SIZE][value.x / PATHFINDING_GRID_SIZE] = 1;
+        grid[value.y / PATHFINDING_GRID_SIZE][
+          value.x / PATHFINDING_GRID_SIZE
+        ] = 1;
       });
 
       this.easystar.setGrid(grid);
@@ -90,6 +95,8 @@ export class PathFinding {
     distance: number,
     curve?: Curves
   ) {
+    console.log(endX, endY, distance);
+    
     this.path = [];
     this.easystar.findPath(
       Math.round(startX / PATHFINDING_GRID_SIZE),
@@ -97,6 +104,27 @@ export class PathFinding {
       Math.round(endX / PATHFINDING_GRID_SIZE),
       Math.round(endY / PATHFINDING_GRID_SIZE),
       (path) => {
+        console.log(path);
+        if (!path) {
+          let direction = new Phaser.Math.Vector2(endX - startX, endY - startY);
+
+          // Normalize the direction vector to get the direction only (length 1)
+          direction.normalize();
+
+          this.findDistance(
+            startX,
+            startY,
+            endX - direction.x * 10,
+            endY - direction.y * 10,
+            Math.sqrt(
+              Math.pow(Phaser.Math.Difference(startX, endX), 2) +
+                Math.pow(Phaser.Math.Difference(startY, endY), 2)
+            ),
+            curve
+          );
+          return
+        }
+        
         const actualPath = path.map(({ x, y }) => [
           x * PATHFINDING_GRID_SIZE,
           y * PATHFINDING_GRID_SIZE,

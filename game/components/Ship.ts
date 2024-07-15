@@ -1,7 +1,6 @@
 import * as Phaser from "phaser";
 import { MainGame } from "../scenes/MainGame";
-
-
+import { Curves } from "./Curve";
 declare global {
   namespace Phaser.GameObjects {
     interface GameObjectFactory {
@@ -9,79 +8,95 @@ declare global {
         x: number,
         y: number,
         texture: string,
-        frame?: string | number,
-        owner?: string
+        owner: string,
+        id: string,
+        frame?: string | number
       ): Ship;
     }
   }
 }
 
 export default class Ship extends Phaser.Physics.Arcade.Sprite {
-  stepsTaken = 0;
   owner: string;
   shipColor = "red-ship";
-  sailDestination: Phaser.Math.Vector2 | null = null
-  shipAcceleration = 120;
-  shipVelocity = 80;
+  prevX;
+  prevY;
+  id: string;
+  curve: Curves;
+  shouldStartSailing = false;
+  totalDuration = 0;
+  durationLeft = 0;
+
   constructor(
     scene: Phaser.Scene,
     x: number,
     y: number,
     texture: string,
-    frame?: string | number,
-    owner = "0x00"
+    owner: string,
+    id: string,
+    frame?: string | number
   ) {
     super(scene, x, y, texture, frame);
+    this.prevX = x;
+    this.prevY = y;
     this.owner = owner;
+    this.id = id;
+    this.curve = new Curves(this.scene as MainGame);
   }
 
-  setDestination(destination: Phaser.Math.Vector2){
-    this.sailDestination = destination
-  }
-
-  moveShip() {
-    if(!this.sailDestination) return
-    // Calculate the direction vector from the ship to the destination
-    let direction = new Phaser.Math.Vector2(
-      this.sailDestination.x - this.x,
-      this.sailDestination.y - this.y
+  createPathToSail(
+    destination: { x: number; y: number },
+  ) {
+    this.curve.destroy();
+    const distance = Math.sqrt(
+      Math.pow(Phaser.Math.Difference(this.x, destination.x), 2) +
+        Math.pow(Phaser.Math.Difference(this.y, destination.y), 2)
     );
-
-    // Normalize the direction vector to get the direction only (length 1)
-    direction.normalize();
-
-    // Apply acceleration in the direction of the destination
-    this.setAcceleration(
-      direction.x * this.shipAcceleration,
-      direction.y * this.shipAcceleration
-    );
-    this.setMaxVelocity(this.shipVelocity);
-
-    //play animation
-    if(direction.x > 0){
-      this.play(this.shipColor + "-AnimRight", true);
-    } else{
-      this.play(this.shipColor + "-AnimLeft", true);
-    }
-
-    // Stop the ship when it reaches the destination
-    const distance = Phaser.Math.Distance.Between(
+    (this.scene as MainGame).pathfinding.findDistance(
       this.x,
       this.y,
-      this.sailDestination.x,
-      this.sailDestination.y
+      destination.x,
+      destination.y,
+      distance,
+      this.curve
     );
-    if (distance < 200) {
-      this.setAcceleration(0);
-      this.setVelocity(0);
-      this.sailDestination = null
-    }
   }
+
+  startSailing(totalDuration: number, durationLeft?: number) {
+    this.shouldStartSailing = true; 
+    this.totalDuration = totalDuration;
+    this.durationLeft = durationLeft || totalDuration;
+  }
+
   update() {
-    //Ship movement
-    if(this.sailDestination){
-      this.scene.cameras.main.startFollow((this.scene as MainGame).cameraDolly);
-      this.moveShip()
+    if (this.shouldStartSailing && this.curve) {
+      this.curve.updateSailingObject(
+        this,
+        this.totalDuration,
+        this.durationLeft
+      );
+      this.shouldStartSailing = false;
+    }
+    this.curve.update();
+
+    //Ship animation
+    const newX = this.x;
+    const newY = this.y;
+    if (newX !== this.prevX || newY !== this.prevY) {
+      // Check direction based on position change
+      if (newX > this.prevX) {
+        this.play(this.shipColor + "-AnimRight", true);
+      } else if (newX < this.prevX) {
+        this.play(this.shipColor + "-AnimLeft", true);
+      } else if (newY > this.prevY) {
+        // play down animation
+      } else if (newY < this.prevY) {
+        // play up animation
+      }
+
+      // Update previous position
+      this.prevX = newX;
+      this.prevY = newY;
     }
   }
 }
@@ -93,12 +108,19 @@ Phaser.GameObjects.GameObjectFactory.register(
     x: number,
     y: number,
     texture: string,
-    frame?: string | number,
-    owner?: string
+    owner: string,
+    id: string,
+    frame?: string | number
   ) {
-    const sprite = new Ship(this.scene, x, y, texture, frame, owner).setDepth(
-      510
-    );
+    const sprite = new Ship(
+      this.scene,
+      x,
+      y,
+      texture,
+      owner,
+      id,
+      frame
+    ).setDepth(510);
 
     this.displayList.add(sprite);
     this.updateList.add(sprite);

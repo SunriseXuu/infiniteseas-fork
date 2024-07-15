@@ -1,75 +1,122 @@
 import * as Phaser from "phaser";
 import { MainGame } from "../scenes/MainGame";
+import Ship from "./Ship";
 
 export class Curves {
   graphic!: Phaser.GameObjects.Graphics;
+  curve!: Phaser.Curves.Spline;
+  path = { t: 0, vec: new Phaser.Math.Vector2() };
+  iframeShip!: Ship;
+  tween!: Phaser.Tweens.Tween;
+  objectToSail!: Ship;
 
   constructor(private world: MainGame) {}
 
-  createBezierCurve(
-    startPoint: Phaser.Math.Vector2,
-    endPoint: Phaser.Math.Vector2,
-    distance: number
-  ) {
+  // createBezierCurve(
+  //   startPoint: Phaser.Math.Vector2,
+  //   endPoint: Phaser.Math.Vector2,
+  //   distance: number
+  // ) {
+  //   this.destroy();
+  //   this.graphic = this.world.add.graphics();
+  //   let controlPoint =
+  //     startPoint.y > endPoint.y
+  //       ? new Phaser.Math.Vector2(
+  //           (startPoint.x + endPoint.x) * 0.475,
+  //           (startPoint.y + endPoint.y) * 0.525
+  //         )
+  //       : new Phaser.Math.Vector2(
+  //           (startPoint.x + endPoint.x) * 0.525,
+  //           (startPoint.y + endPoint.y) * 0.475
+  //         );
+
+  //   this.curve = new Phaser.Curves.CubicBezier(
+  //     startPoint,
+  //     controlPoint,
+  //     controlPoint,
+  //     endPoint
+  //   );
+
+  //   const numberOfPoints =
+  //     distance > 2500 ? 256 : distance > 1000 ? 128 : distance > 500 ? 64 : 32;
+
+  //   const points = this.curve.getSpacedPoints(numberOfPoints);
+  //   //   graphic
+  //   this.graphic.clear();
+
+  //   //  Draw the curve through the points
+  //   this.graphic.lineStyle(1, 0xffffff, 1);
+
+  //   this.graphic.fillStyle(0xffffff, 1);
+
+  //   this.graphic.setDepth(510);
+
+  //   for (let i = 0; i < points.length; i++) {
+  //     this.graphic.fillCircle(points[i].x, points[i].y, 2);
+  //   }
+  // }
+
+  createSplineCurve(points: number[][], distance: number) {
     this.destroy();
     this.graphic = this.world.add.graphics();
-    let controlPoint =
-      startPoint.y > endPoint.y
-        ? new Phaser.Math.Vector2(
-            (startPoint.x + endPoint.x) * 0.475,
-            (startPoint.y + endPoint.y) * 0.525
-          )
-        : new Phaser.Math.Vector2(
-            (startPoint.x + endPoint.x) * 0.525,
-            (startPoint.y + endPoint.y) * 0.475
-          );
-
-    const curve = new Phaser.Curves.CubicBezier(
-      startPoint,
-      controlPoint,
-      controlPoint,
-      endPoint
-    );
+    this.curve = new Phaser.Curves.Spline(points);
+    this.path = { t: 0, vec: new Phaser.Math.Vector2() };
+    this.iframeShip = this.world.add
+      .ship(0, 0, "red-ship", '0x0', '0x0')
+      .setDepth(510)
+      .setAlpha(0.5);
 
     const numberOfPoints =
       distance > 2500 ? 256 : distance > 1000 ? 128 : distance > 500 ? 64 : 32;
 
-    const points = curve.getSpacedPoints(numberOfPoints);
-    //   graphic
     this.graphic.clear();
 
-    //  Draw the curve through the points
-    this.graphic.lineStyle(1, 0xffffff, 1);
+    this.graphic.lineStyle(3, 0xffffff, 1);
 
-    this.graphic.fillStyle(0xffffff, 1);
+    this.curve.draw(this.graphic, numberOfPoints);
 
-    this.graphic.setDepth(510);
-
-    for (let i = 0; i < points.length; i++) {
-      this.graphic.fillCircle(points[i].x, points[i].y, 2);
-    }
-  }
-
-  createSplineCurve(path: number[][], distance: number) {
-    this.destroy();
-    this.graphic = this.world.add.graphics();
-    const curve = new Phaser.Curves.Spline(path);
-
-    const numberOfPoints =
-      distance > 2500 ? 256 : distance > 1000 ? 128 : distance > 500 ? 64 : 32;
-
-    this.graphic.clear();
-
-    this.graphic.lineStyle(1, 0xffffff, 1);
-
-    curve.draw(this.graphic, numberOfPoints);
-
-    this.graphic.fillStyle(0xffffff, 1);
+    this.graphic.fillStyle(0x000, 1);
 
     this.graphic.setDepth(510);
+    this.updateSailingObject();
   }
 
   destroy() {
     this.graphic?.destroy();
+    this.iframeShip?.destroy();
+  }
+
+  getDistance() {
+    return this.curve?.getLength();
+  }
+  updateSailingObject(
+    object = this.iframeShip,
+    totalDuration = 5000,
+    remainingDuration = 5000,
+    loopOnce = false,
+  ) {
+    console.log(object);
+    
+    this.tween?.destroy();
+    this.objectToSail = object;
+    this.path.t = (totalDuration - remainingDuration)/ totalDuration
+    this.tween = this.world.tweens.add({
+          targets: this.path,
+          t: 1,
+          ease: "Sine.easeInOut",
+          duration: remainingDuration,
+          repeat: loopOnce ? 0 : -1,
+        });
+
+    this.tween.on("complete", () => {
+      // console.log('complete', this.world.ship.x, this.world.ship.y)
+      this.destroy()
+    });
+  }
+  update() {
+    if (this.curve && this.path && this.objectToSail) {
+      this.curve.getPoint(this.path.t, this.path.vec);
+      this.objectToSail.setPosition(this.path.vec.x, this.path.vec.y);
+    }
   }
 }

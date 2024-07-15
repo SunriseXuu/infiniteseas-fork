@@ -23,6 +23,7 @@ import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
 import { useGameContext } from "@/context/GameContext";
 import { formatResource } from "@/utils/resources";
+import { getWorldCoordinate } from "@/game/utils/math";
 
 const DynamicGameComponentWithNoSSR = dynamic(() => import("@/components/game/Game"), { ssr: false });
 
@@ -209,10 +210,22 @@ export default function GameWindow({
   // Register all the event here inorder to capture all game event otherwise it may miss the event
   useEffect(() => {
     EventBus.on(GameEventType.CallToConfirmSailing, (data: any) => {
+      const {x,y} = getWorldCoordinate(data.x, data.y)
       setSailDestinationCoordinate({
-        x: Math.round(data.x),
-        y: Math.round(data.y),
+        x: Math.round(x),
+        y: Math.round(y),
       });
+    });
+
+    EventBus.on(GameEventType.CallToCombat, (data: any) => {
+      //Todo: need to set the oponent and user roaster
+      console.log(data);
+      setCombatMenuFlag(true)
+      
+      // setSailDestinationCoordinate({
+      //   x: Math.round(data.x),
+      //   y: Math.round(data.y),
+      // });
     });
 
     return () => {

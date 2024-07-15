@@ -23,7 +23,7 @@ export class MainGame extends Phaser.Scene {
   map!: Phaser.GameObjects.TileSprite;
   cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
 
-  ship!: Ship;
+  ships: Ship[] = [];
   island!: Island;
   birds!: Birds;
   clouds!: Clouds;
@@ -140,15 +140,17 @@ export class MainGame extends Phaser.Scene {
     console.log("Island Owner", island.owner, "Ship Owner :", ship.owner);
   }
 
-  createShip(x: number, y: number, width: number, height: number) {
-    this.ship = this.add
-    .ship(x,y, "red-ship", 8)
+  createShip(id: string, x: number, y: number, width: number, height: number) {
+    const ship =this.add
+    .ship(x,y, "red-ship", '0x0', id)
     // .setOrigin(-0.5)
     .setSize(width/ SCALING_FACTOR, height/SCALING_FACTOR)
     .setOffset(7, 38)
     // .setDrag(100)
     .setName("ship")
-    .setInteractive({ useHandCursor: true });
+    .setInteractive({ useHandCursor: true })
+    this.ships.push(ship);
+    return ship
   }
 
   createIsland(x: number, y: number, width: number, height: number, onClick: () => void) {
@@ -167,29 +169,32 @@ export class MainGame extends Phaser.Scene {
     this.pathfinding.addRect(x, y, 300, 300);
 
     //Collisions between the ship and the island
-    if(this.ship)
+    if(this.ships.length > 0)
+      this.ships.forEach(ship => 
     this.physics.add.collider(
-      this.ship,
+      ship,
       this.island,
       //@ts-ignore
       this.handleIslandCollision
-    );
+    ));
   }
 
   update(_t: number, _dt: number) {
     
-    this.ship.update();
+    this.ships.forEach(ship => ship.update())
     //CLOUDS FLY
     this.clouds.update();
 
     //BIRDS FlY
     this.birds.update();
 
-    //Lazy Rendering of debug sail
+    this.sail.update()
+
+    //Lazy Rendering of path
     this.pathfinding.lazyInitialization();
 
     //move camera dolly in round pixels
-    this.cameraDolly.x = Math.floor(this.ship.x);
-    this.cameraDolly.y = Math.floor(this.ship.y);
+    this.cameraDolly.x = Math.floor(this.ships[0].x);
+    this.cameraDolly.y = Math.floor(this.ships[0].y);
   }
 }
