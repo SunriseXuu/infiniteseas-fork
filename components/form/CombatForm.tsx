@@ -36,7 +36,6 @@ export default function CombatForm({
     useSignAndExecuteTransaction();
 
   const { currentPlayerId, refetchPlayer } = useGlobalContext();
-  console.log({ collidedRosters });
 
   async function combatAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -175,8 +174,8 @@ export default function CombatForm({
               <div
                 className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
                 onClick={() => {
-                  EventBus.emit(GameEventType.ResumeShipSailing);
-                  setCollidedRosters(null);
+                  EventBus.emit(GameEventType.ResumeShipSailing, collidedRosters);
+                  setCollidedRosters(null)
                   handleCloseModal();
                 }}
               >

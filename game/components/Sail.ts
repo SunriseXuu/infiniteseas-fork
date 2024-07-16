@@ -117,8 +117,6 @@ export default class Sail {
     EventBus.on(GameEventType.StartSailing, (roasterId: string) => {
       
       const ship = this.world.shipsGroup.children.get('id', roasterId as any) as Ship
-      console.log(ship);
-      
       if(!ship){
         console.error('Ship not found on the game');
         return
