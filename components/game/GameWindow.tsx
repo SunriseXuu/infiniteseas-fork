@@ -68,37 +68,7 @@ export default function GameWindow({
 
   // Contexts
   const { currentPlayerId, currentPlayerInfo, skillProcesses } = useGlobalContext();
-  const { setSailDestinationCoordinate, setCollidedRosters, collidedRosters } = useGameContext();
-
-  // Rerender menus related to the current player's info
-  useEffect(() => {
-    setCurrentPlayerResources();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skillProcesses]);
-
-  // Menus toggle
-  useEffect(() => {
-    if (!islandMenuFlag && !shipsMenuFlag) {
-      setActionQueueFlag(true);
-      setRankListFlag(true);
-    } else {
-      setActionQueueFlag(false);
-      setRankListFlag(false);
-    }
-  }, [islandMenuFlag, shipsMenuFlag]);
-
-  // Register and capture all game events here
-  // Otherwise it may miss the event
-  useEffect(() => {
-    EventBus.on(GameEventType.CallToConfirmSailing, (data: any) => {
-      setSailDestinationCoordinate({ x: Math.round(data.x), y: Math.round(data.y) });
-    });
-
-    return () => {
-      EventBus.removeListener(GameEventType.CallToConfirmSailing);
-    };
-  });
+  const { setSailDestinationCoordinate, setCollidedRosters } = useGameContext();
 
   // Click island on the game canvas only display the topbar
   async function handleIslandClicked(x: number, y: number) {
@@ -207,13 +177,32 @@ export default function GameWindow({
     });
   }
 
+  // Rerender menus related to the current player's info
+  useEffect(() => {
+    setCurrentPlayerResources();
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skillProcesses]);
+
+  // Menus toggle
+  useEffect(() => {
+    if (!islandMenuFlag && !shipsMenuFlag) {
+      setActionQueueFlag(true);
+      setRankListFlag(true);
+    } else {
+      setActionQueueFlag(false);
+      setRankListFlag(false);
+    }
+  }, [islandMenuFlag, shipsMenuFlag]);
+  
   // Register all the event here inorder to capture all game event otherwise it may miss the event
   useEffect(() => {
-    EventBus.on(GameEventType.CallToConfirmSailing, (data: any) => {
-      const {x,y} = getWorldCoordinate(data.x, data.y)
+    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number; }, distance: any) => {
+      const {x,y} = getWorldCoordinate(destination.x, destination.y)
       setSailDestinationCoordinate({
         x: Math.round(x),
         y: Math.round(y),
+        distance: Math.round(distance)
       });
     });
 

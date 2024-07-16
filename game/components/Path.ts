@@ -1,7 +1,8 @@
 import { MainGame } from "../scenes/MainGame";
 import Easystar from "easystarjs";
 import { Curves } from "./Curve";
-import { PATHFINDING_GRID_SIZE } from "../constant";
+import { GameEventType, PATHFINDING_GRID_SIZE } from "../constant";
+import { EventBus } from "../EventBus";
 
 export class PathFinding {
   gridCount: number;
@@ -88,11 +89,10 @@ export class PathFinding {
     startY: number,
     endX: number,
     endY: number,
-    distance: number,
+    displacement: number,
     curve: Curves,
     showCurve = false
   ) {
-    console.log(endX, endY, distance);
     
     this.easystar.findPath(
       Math.round(startX / PATHFINDING_GRID_SIZE),
@@ -125,8 +125,9 @@ export class PathFinding {
           x * PATHFINDING_GRID_SIZE,
           y * PATHFINDING_GRID_SIZE,
         ]);
-        curve.createSplineCurve(actualPath, distance);
+        curve.createSplineCurve(actualPath, displacement);
         curve.setVisibility(showCurve)
+        EventBus.emit(GameEventType.CallToConfirmSailing, {x: endX, y: endY}, curve.getDistance());
       }
     );
     return this.easystar.calculate();

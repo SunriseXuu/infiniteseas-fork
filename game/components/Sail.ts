@@ -107,9 +107,9 @@ export default class Sail {
         //   this.sailDestination,
         //   distance
         // );
-        
+        while(!this.ship.curve){}
+        this.ship.curve.getDistance()
         this.ship.createPathToSail(this.sailDestination)
-        EventBus.emit(GameEventType.CallToConfirmSailing, this.sailDestination);
       }
     });
 

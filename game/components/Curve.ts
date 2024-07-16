@@ -56,7 +56,7 @@ export class Curves {
   //   }
   // }
 
-  createSplineCurve(points: number[][], distance: number) {
+  createSplineCurve(points: number[][], displacement: number) {
     this.destroy();
     this.graphic = this.world.add.graphics();
     this.curve = new Phaser.Curves.Spline(points);
@@ -67,7 +67,7 @@ export class Curves {
       .setAlpha(0.5);
 
     const numberOfPoints =
-      distance > 2500 ? 256 : distance > 1000 ? 128 : distance > 500 ? 64 : 32;
+      displacement > 2500 ? 256 : displacement > 1000 ? 128 : displacement > 500 ? 64 : 32;
 
     this.graphic.clear();
 

@@ -5,6 +5,7 @@ import { createContext, useState, useContext } from "react";
 interface ICoordinate {
   x: number;
   y: number;
+  distance: number;
 }
 
 export interface ICollidedRoaster {
