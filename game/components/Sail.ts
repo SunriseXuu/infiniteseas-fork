@@ -5,6 +5,7 @@ import { Curves } from "./Curve";
 import { EventBus } from "../EventBus";
 import { GameEventType } from "../constant";
 import Ship from "./Ship";
+import { ICollidedRoaster } from "@/context/GameContext";
 
 export default class Sail {
   overlay!: Phaser.GameObjects.Graphics;
@@ -164,12 +165,20 @@ export default class Sail {
 
     //Realtime Sailing of Ship
     EventBus.on(GameEventType.SailShip, (roasterId: string, origin: { x: number; y: number; }, destination: { x: number; y: number; }, totalDuration: number, durationLeft: number,) => {
-    //  let ship = this.world.ships.find(ship => ship.id === roasterId)
      let ship = this.world.shipsGroup.children.get('id', roasterId as any) as Ship
 
      if(!ship) ship = this.world.createShip(roasterId, origin.x, origin.y, 520, 200);
      ship.createPathToSail(destination)
      ship.startSailing(totalDuration, durationLeft)
+    })
+
+    EventBus.on(GameEventType.ResumeShipSailing, (collidedRosters: ICollidedRoaster) =>{
+      let firstShip = this.world.shipsGroup.children.get('id', collidedRosters.initiatorRosterId as any) as Ship
+      let secondShip = this.world.shipsGroup.children.get('id', collidedRosters.responderRosterId as any) as Ship
+
+      firstShip.resumeSailing()
+      secondShip.resumeSailing()
+      this.world.isColliding = false
     })
 
   }

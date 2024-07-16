@@ -15,6 +15,8 @@ import { suiCombatInfo } from "@/actions/combat.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { EXPERIENCE_TABLE, MAIN_PACKAGE_ID } from "@/constant";
 import { useGameContext } from "@/context/GameContext";
+import { EventBus } from "@/game/EventBus";
+import { GameEventType } from "@/game/constant";
 
 export default function CombatForm({
   // initiatorRosterId,
@@ -29,12 +31,12 @@ export default function CombatForm({
   const [loserId, setLoserId] = useState<string>("");
 
   const [resultsFlag, setResultsFlag] = useState<boolean>(false);
-  const { collidedRosters } = useGameContext();
+  const { collidedRosters, setCollidedRosters } = useGameContext();
   const { mutateAsync: signAndExecuteTransactionAsync } =
     useSignAndExecuteTransaction();
 
   const { currentPlayerId, refetchPlayer } = useGlobalContext();
-  console.log({collidedRosters});
+  console.log({ collidedRosters });
 
   async function combatAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -150,7 +152,7 @@ export default function CombatForm({
   ) {
     return null;
   }
-  
+
   //Todo: check if any of the roaster belongs to me or not, if not then ---> handleCloseModal()
   return (
     <>
@@ -172,7 +174,11 @@ export default function CombatForm({
 
               <div
                 className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
-                onClick={handleCloseModal}
+                onClick={() => {
+                  EventBus.emit(GameEventType.ResumeShipSailing);
+                  setCollidedRosters(null);
+                  handleCloseModal();
+                }}
               >
                 No
               </div>

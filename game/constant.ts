@@ -16,4 +16,5 @@ export enum GameEventType {
   CallToDiscardSailing = "call-to-discard-sailing",
   CallToCombat = "call-to-combat",
   SailShip = "sail-ship",
+  ResumeShipSailing = "resume-ship-sailing",
 }

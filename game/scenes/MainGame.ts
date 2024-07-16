@@ -148,6 +148,7 @@ export class MainGame extends Phaser.Scene {
   }
 
   handleShipToShipCollision(ship1: any, ship2: any) {
+    if( ship1.id === ship2.id) return;
     if(!this.isColliding){
       // console.log("Ship 1 Id", ship1.id, "Ship 2 Id :", ship2.id);
       this.isColliding = true;

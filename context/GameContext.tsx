@@ -7,7 +7,7 @@ interface ICoordinate {
   y: number;
 }
 
-interface ICollidedRoaster {
+export interface ICollidedRoaster {
   initiatorRosterId: string;
   responderRosterId: string;
 }
