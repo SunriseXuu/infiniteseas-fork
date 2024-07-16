@@ -1,22 +1,57 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
+
 import { waitForReceipt } from "@/actions/system.action";
+import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
+
 import { useGlobalContext } from "@/context/GlobalContext";
+import { calculateTimeLeftInSec, formatTimeFromSec } from "@/utils/tools";
 import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
 
 export default function EnergyFaucetForm() {
+  const [startedAt, setStartedAt] = useState<string>("");
+  const [timeLeftInSec, setTimeLeftInSec] = useState<number>(-1);
+
+  const currentAccount = useCurrentAccount();
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { currentPlayerId, refetchEnergy } = useGlobalContext();
 
+  useEffect(() => {
+    initTimeLeft();
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeftInSec((prev) => {
+        if (prev <= 0) return 0;
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeftInSec, startedAt]);
+
+  async function initTimeLeft() {
+    if (!currentAccount) return;
+
+    const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: currentAccount.address });
+    const timeInSec = calculateTimeLeftInSec(grantedAt, (60 * 60 * 24).toString());
+
+    setStartedAt(grantedAt);
+    setTimeLeftInSec(timeInSec);
+  }
+
   async function faucetAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
+    if (timeLeftInSec > 0) return toast.error(`You can only claim this after ${formatTimeFromSec(timeLeftInSec)}.`);
 
     toast.loading("Requesting testnet energy coins, it may take a while...");
 
@@ -34,6 +69,7 @@ export default function EnergyFaucetForm() {
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
+        await initTimeLeft();
         await refetchEnergy();
 
         toast.custom(<TxToast title="Energy token sent successfully!" digest={digest} />);
@@ -59,7 +95,7 @@ export default function EnergyFaucetForm() {
             className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-sm px-4 py-1 -mt-1.5 gap-2 z-0"
             type="button"
           >
-            Available now
+            {timeLeftInSec === 0 ? "Available now" : `Available in ${formatTimeFromSec(timeLeftInSec)}`}
           </button>
         </div>
       )}

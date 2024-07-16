@@ -1,8 +1,8 @@
 import GameWindow from "@/components/game/GameWindow";
-import { suiAllIslandsInfo } from "@/actions/map.action";
+import { suixAllIslandsInfo } from "@/actions/map.action";
 
 export default async function page() {
-  const islandsInfo = await suiAllIslandsInfo();
+  const islandsInfo = await suixAllIslandsInfo();
 
   return <GameWindow islandsInfo={islandsInfo} />;
 }

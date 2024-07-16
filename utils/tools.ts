@@ -1,8 +1,6 @@
 export function formatSui(amount: string): number {
   // Check if the input is a valid number string
-  if (!/^\d+$/.test(amount)) {
-    throw new Error("Invalid input: must be a number or numeric string");
-  }
+  if (!/^\d+$/.test(amount)) throw new Error("Invalid input: must be a number or numeric string");
 
   // Convert to a number after dividing by 10^9
   const formattedAmount = parseFloat(amount) / Math.pow(10, 9);
@@ -10,7 +8,7 @@ export function formatSui(amount: string): number {
   return Number(formattedAmount.toFixed(2));
 }
 
-export function calculateTimeRemainingInSec(start: string, duration: string): number {
+export function calculateTimeLeftInSec(start: string, duration: string): number {
   let startTimestamp = Number(start);
   const durationInNumber = Number(duration);
 
@@ -30,11 +28,19 @@ export function calculateTimeRemainingInSec(start: string, duration: string): nu
   return remainingTimeInSec > 0 ? remainingTimeInSec : 0;
 }
 
+export function formatTimeFromSec(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+
+  const pad = (num: number) => num.toString().padStart(2, "0");
+
+  return `${pad(hours)}:${pad(minutes)}:${pad(secs)}`;
+}
+
 export function truncateString(input: string): string {
   // Check if the input string is longer than 8 characters
-  if (input.length <= 8) {
-    return input;
-  }
+  if (input.length <= 8) return input;
 
   // Get the first 4 characters
   const start = input.substring(0, 4);

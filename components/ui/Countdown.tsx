@@ -2,7 +2,17 @@
 
 import React, { useEffect, useState } from "react";
 
-export default function Countdown({ initialCount, startedAt }: { initialCount: number; startedAt: string }) {
+import { formatTimeFromSec } from "@/utils/tools";
+
+export default function Countdown({
+  initialCount,
+  startedAt,
+  formatFlag,
+}: {
+  initialCount: number;
+  startedAt: string;
+  formatFlag?: boolean;
+}) {
   const [count, setCount] = useState<number>(initialCount);
 
   useEffect(() => {
@@ -18,5 +28,5 @@ export default function Countdown({ initialCount, startedAt }: { initialCount: n
     return () => clearInterval(timer);
   }, [initialCount, startedAt]);
 
-  return <span className="text-white">{count}s</span>;
+  return <span className="text-white">{formatFlag ? formatTimeFromSec(count) : `${count}s`}</span>;
 }

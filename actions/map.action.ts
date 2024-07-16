@@ -6,17 +6,14 @@ import { MAP, SUI_TESTNET_JSON_RPC } from "@/constant";
 
 const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
 
-export async function suiAllIslandsInfo() {
-  const map = await client.getObject({
-    id: MAP,
-    options: { showContent: true },
-  });
+export async function suixAllIslandsInfo() {
+  const map = await client.getObject({ id: MAP, options: { showContent: true } });
 
   // @ts-ignore
-  const locationDynamicFieldId = map.data?.content.fields.locations.fields.id.id;
+  const fieldId = map.data?.content.fields.locations.fields.id.id;
 
   const { data: locationObjects } = await client.getDynamicFields({
-    parentId: locationDynamicFieldId,
+    parentId: fieldId,
   });
 
   const islandInfos: any[] = [];
