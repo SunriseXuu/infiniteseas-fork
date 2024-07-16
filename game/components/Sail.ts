@@ -109,7 +109,7 @@ export default class Sail {
         // );
         while(!this.ship.curve){}
         this.ship.curve.getDistance()
-        this.ship.createPathToSail(this.sailDestination)
+        this.ship.createPathToSail(this.sailDestination, true)
       }
     });
 
