@@ -1,17 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
+
 import HarvestProductForm from "@/components/form/HarvestProductForm";
 import Countdown from "@/components/ui/Countdown";
 
+import { getSailDurationAndCost } from "@/actions/ship.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { calculateTimeRemainingInSec } from "@/utils/tools";
+import { calculateTimeLeftInSec } from "@/utils/tools";
 
 export default function ActionQueue() {
-  const [queueData, setQueueData] = useState<any[]>([]);
+  const [productQueue, setProductQueue] = useState<any[]>([]);
+  const [sailingQueue, setSailingQueue] = useState<any[]>([]);
 
-  const { skillProcesses } = useGlobalContext();
+  const { skillProcesses, playerRosters } = useGlobalContext();
 
+  // Skill processes watcher for products countdown
   useEffect(() => {
     const queue = skillProcesses.map((process) => {
       let action,
@@ -31,7 +35,7 @@ export default function ActionQueue() {
         resource = "Small Ships";
       }
 
-      const timeLeft = calculateTimeRemainingInSec(process.startedAt, process.creationTime);
+      const timeLeft = calculateTimeLeftInSec(process.startedAt, process.creationTime);
 
       return {
         ...process,
@@ -42,22 +46,45 @@ export default function ActionQueue() {
       };
     });
 
-    setQueueData(queue);
+    setProductQueue(queue);
   }, [skillProcesses]);
+
+  // Rosters watcher for sailing countdown
+  useEffect(() => {
+    const queue = playerRosters.map(async (roster, index) => {
+      const action = "Sailing";
+      const resource = `Roster ${index}`;
+
+      const { durationLeft } = await getSailDurationAndCost({
+        distance: 500, // TODO
+        rosterSpeed: roster.speed,
+        shipsCount: roster.shipsCount,
+      });
+
+      const timeLeft = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, durationLeft);
+
+      return {
+        ...roster,
+        timeLeft,
+        action,
+        resource,
+      };
+    });
+
+    setSailingQueue(queue);
+  }, [playerRosters]);
 
   return (
     <>
-      {queueData.length > 0 && (
+      {productQueue.length > 0 && (
         <div className="fixed top-1/2 left-2 -translate-y-1/2 w-64 bg-center bg-no-repeat bg-frame-lg bg-[length:100%_100%] py-6 z-30">
           <div className="flex flex-col items-center gap-4">
             <h1 className="text-xl text-white font-bold">Action Queue</h1>
 
-            {queueData.map((data) => (
+            {productQueue.map((data) => (
               <div key={data.id_} className="flex justify-between items-center text-sm gap-1.5">
                 <span className="text-zinc-400">{data.action}</span>
-
                 <span className="text-white">{data.batchSize}</span>
-
                 <span className="text-zinc-400">{data.resource}</span>
 
                 <HarvestProductForm
@@ -70,11 +97,13 @@ export default function ActionQueue() {
               </div>
             ))}
 
-            <div className="flex justify-between items-center text-sm gap-1.5">
-              <span className="text-zinc-400">Sailing</span>
-              <span className="text-white">0</span>
-              <Countdown initialCount={0} startedAt="" />
-            </div>
+            {sailingQueue.map((data) => (
+              <div key={data.id_} className="flex justify-between items-center text-sm gap-1.5">
+                <span className="text-zinc-400">Sailing</span>
+                <span className="text-white">{data.resource}</span>
+                <Countdown initialCount={data.timeLeft} startedAt={data.coordinatesUpdatedAt} />
+              </div>
+            ))}
           </div>
         </div>
       )}

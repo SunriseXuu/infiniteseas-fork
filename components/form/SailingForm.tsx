@@ -14,7 +14,7 @@ import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
-import { calculateSailDurationAndCost } from "@/actions/ship.action";
+import { getSailDurationAndCost } from "@/actions/ship.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
@@ -28,15 +28,31 @@ interface ISailCost {
 }
 
 export default function SailingForm({ roster, endSail }: { roster: any; endSail: (closeShipsMenu: boolean) => void }) {
-  const [sailingCost, setSailingCost] = useState<ISailCost>({
-    durationLeft: 0,
-    energyCost: 0,
-  });
+  const [sailingCost, setSailingCost] = useState<ISailCost>({ durationLeft: 0, energyCost: 0 });
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { currentPlayerId, energyObjectIds, refetchPlayer, refetchEnergy } = useGlobalContext();
   const { sailDestinationCoordinate, setSailDestinationCoordinate } = useGameContext();
+
+  useEffect(() => {
+    // Calculate sail Costing
+    (async () => {
+      const durationAndCost = await getSailDurationAndCost({
+        distance: 500, // TODO
+        rosterSpeed: roster.speed,
+        shipsCount: roster.shipsCount,
+      });
+
+      setSailingCost(durationAndCost);
+    })();
+  }, [
+    roster.shipsCount,
+    roster.speed,
+    roster.updatedCoordinates.x,
+    roster.updatedCoordinates.y,
+    sailDestinationCoordinate,
+  ]);
 
   async function sailAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -84,28 +100,6 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
     setSailDestinationCoordinate(null);
     endSail(true);
   }
-
-  useEffect(() => {
-    // Calculate sail Costing
-    (async () => {
-      const response = await calculateSailDurationAndCost({
-        originX: roster.updatedCoordinates.x,
-        originY: roster.updatedCoordinates.y,
-        destinationX: sailDestinationCoordinate?.x || 0,
-        destinationY: sailDestinationCoordinate?.y || 0,
-        rosterSpeed: roster.speed,
-        shipsCount: roster.shipsCount,
-      });
-
-      setSailingCost(response);
-    })();
-  }, [
-    roster.shipsCount,
-    roster.speed,
-    roster.updatedCoordinates.x,
-    roster.updatedCoordinates.y,
-    sailDestinationCoordinate,
-  ]);
 
   if (!sailDestinationCoordinate) return null;
 

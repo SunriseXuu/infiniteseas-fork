@@ -59,7 +59,7 @@ export async function suiPlayerRosters({ playerId }: { playerId: string }) {
 
       const suiRoster = {
         id_: roster.id_,
-        coordinatesUpdatedAt: Number(content.coordinates_updated_at),
+        coordinatesUpdatedAt: content.coordinates_updated_at,
         updatedCoordinates: content.updated_coordinates.fields,
         targetCoordinates: content.target_coordinates,
         shipIds: content.ship_ids,
