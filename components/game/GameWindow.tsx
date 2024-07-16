@@ -23,6 +23,7 @@ import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
 import { useGameContext } from "@/context/GameContext";
 import { formatResource } from "@/utils/resources";
+import { getWorldCoordinate } from "@/game/utils/math";
 
 const DynamicGameComponentWithNoSSR = dynamic(() => import("@/components/game/Game"), { ssr: false });
 
@@ -67,37 +68,7 @@ export default function GameWindow({
 
   // Contexts
   const { currentPlayerId, currentPlayerInfo, skillProcesses } = useGlobalContext();
-  const { setSailDestinationCoordinate } = useGameContext();
-
-  // Rerender menus related to the current player's info
-  useEffect(() => {
-    setCurrentPlayerResources();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skillProcesses]);
-
-  // Menus toggle
-  useEffect(() => {
-    if (!islandMenuFlag && !shipsMenuFlag) {
-      setActionQueueFlag(true);
-      setRankListFlag(true);
-    } else {
-      setActionQueueFlag(false);
-      setRankListFlag(false);
-    }
-  }, [islandMenuFlag, shipsMenuFlag]);
-
-  // Register and capture all game events here
-  // Otherwise it may miss the event
-  useEffect(() => {
-    EventBus.on(GameEventType.CallToConfirmSailing, (data: any) => {
-      setSailDestinationCoordinate({ x: Math.round(data.x), y: Math.round(data.y) });
-    });
-
-    return () => {
-      EventBus.removeListener(GameEventType.CallToConfirmSailing);
-    };
-  });
+  const { setSailDestinationCoordinate, setCollidedRosters } = useGameContext();
 
   // Click island on the game canvas only display the topbar
   async function handleIslandClicked(x: number, y: number) {
@@ -206,13 +177,41 @@ export default function GameWindow({
     });
   }
 
+  // Rerender menus related to the current player's info
+  useEffect(() => {
+    setCurrentPlayerResources();
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skillProcesses]);
+
+  // Menus toggle
+  useEffect(() => {
+    if (!islandMenuFlag && !shipsMenuFlag) {
+      setActionQueueFlag(true);
+      setRankListFlag(true);
+    } else {
+      setActionQueueFlag(false);
+      setRankListFlag(false);
+    }
+  }, [islandMenuFlag, shipsMenuFlag]);
+  
   // Register all the event here inorder to capture all game event otherwise it may miss the event
   useEffect(() => {
-    EventBus.on(GameEventType.CallToConfirmSailing, (data: any) => {
+    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number; }, distance: any) => {
+      const {x,y} = getWorldCoordinate(destination.x, destination.y)
       setSailDestinationCoordinate({
-        x: Math.round(data.x),
-        y: Math.round(data.y),
+        x: Math.round(x),
+        y: Math.round(y),
+        distance: Math.round(distance)
       });
+    });
+
+    EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
+      setCombatMenuFlag(true)
+      setCollidedRosters({
+        initiatorRosterId,
+        responderRosterId
+      })
     });
 
     return () => {
@@ -284,9 +283,9 @@ export default function GameWindow({
           {CombatMenuFlag && (
             <CombatForm
               // My hardcoding roster 3
-              initiatorRosterId={"0xa9f0641158cade3f0f5f38e8845bd467b35f86603d56be9afb95b678eedc93f7"}
+              // initiatorRosterId={"0xa9f0641158cade3f0f5f38e8845bd467b35f86603d56be9afb95b678eedc93f7"}
               // Currently this is PVE
-              responderRosterId={"0x2697083d4b3221a536610fc3054bd05ef2d614b5461b026d4ab2e8cd5e272409"}
+              // responderRosterId={"0x2697083d4b3221a536610fc3054bd05ef2d614b5461b026d4ab2e8cd5e272409"}
               handleCloseModal={() => setCombatMenuFlag(false)}
             />
           )}

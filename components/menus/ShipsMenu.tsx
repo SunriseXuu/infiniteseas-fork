@@ -103,7 +103,7 @@ export default function ShipsMenu({
   };
 
   function startToSail() {
-    EventBus.emit(GameEventType.StartSailing);
+    EventBus.emit(GameEventType.StartSailing, '0x1');
     setIsSailing(true);
     toast("Right click to select your destination!");
   }
@@ -116,6 +116,7 @@ export default function ShipsMenu({
 
   const inventoryItems = useMemo(() => {
     let resources: IInventory[] = [];
+    //if the items are transferable or not
     if (rosterToRender().length > 0)
       resources = resources.concat(
         rosterToRender()

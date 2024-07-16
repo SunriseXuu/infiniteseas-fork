@@ -37,8 +37,8 @@ export default class Birds {
   }
 
   addSprite(birds: IBirds) {
-    const randomXPosition = Phaser.Math.Between(-500, this.world.size/2)
-    const randomYPosition = Phaser.Math.Between(-500, this.world.size/2)
+    const randomXPosition = Phaser.Math.Between(-500, this.world.size)
+    const randomYPosition = Phaser.Math.Between(-500, this.world.size)
     birds.sprites.push(
       this.world.add
         .sprite(
@@ -90,8 +90,8 @@ export default class Birds {
   };
 
   resetBirdFlock = (birdArray: IBirds) => {
-    const originX = Phaser.Math.Between(-500, this.world.size/2);
-    const originY = Phaser.Math.Between(-500, this.world.size/2); // to change to random between -2400 to 2400
+    const originX = Phaser.Math.Between(-500, this.world.size);
+    const originY = Phaser.Math.Between(-500, this.world.size); // to change to random between -2400 to 2400
     for (let i = 0; i < birdArray.sprites.length; i++) {
       birdArray.sprites[i].x = originX + birdArray.formationX[i];
       birdArray.sprites[i].y = originY + birdArray.formationY[i];

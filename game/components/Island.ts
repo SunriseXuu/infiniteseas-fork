@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import { MainGame } from "../scenes/MainGame";
 
 declare global {
   namespace Phaser.GameObjects {
@@ -40,13 +41,15 @@ Phaser.GameObjects.GameObjectFactory.register(
   ) {
     const sprite = new Island(this.scene, x, y, texture, frame)
 
-    this.displayList.add(sprite)
-    this.updateList.add(sprite)
+    this.displayList.add(sprite);
+    this.updateList.add(sprite);
+    (this.scene as MainGame).islandsGroup.add(sprite);
 
     this.scene.physics.world.enableBody(
       sprite,
       Phaser.Physics.Arcade.STATIC_BODY //Making the island static in world
-    )
+    );
+
 
     return sprite
   }

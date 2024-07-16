@@ -14,22 +14,26 @@ import { suiCombatInfo } from "@/actions/combat.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { EXPERIENCE_TABLE, MAIN_PACKAGE_ID } from "@/constant";
+import { useGameContext } from "@/context/GameContext";
+import { EventBus } from "@/game/EventBus";
+import { GameEventType } from "@/game/constant";
 
 export default function CombatForm({
-  initiatorRosterId,
-  responderRosterId,
+  // initiatorRosterId,
+  // responderRosterId,
   handleCloseModal,
 }: {
-  initiatorRosterId: string;
-  responderRosterId: string;
+  // initiatorRosterId: string;
+  // responderRosterId: string;
   handleCloseModal: () => void;
 }) {
   const [combatId, setCombatId] = useState<string>("");
   const [loserId, setLoserId] = useState<string>("");
 
   const [resultsFlag, setResultsFlag] = useState<boolean>(false);
-
-  const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
+  const { collidedRosters, setCollidedRosters } = useGameContext();
+  const { mutateAsync: signAndExecuteTransactionAsync } =
+    useSignAndExecuteTransaction();
 
   const { currentPlayerId, refetchPlayer } = useGlobalContext();
 
@@ -39,20 +43,29 @@ export default function CombatForm({
     toast.loading("Starting combat, it may take a while...");
 
     try {
+      if (
+        !collidedRosters?.initiatorRosterId ||
+        !collidedRosters?.responderRosterId
+      )
+        return;
       const tx = new Transaction();
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::ship_battle_service::initiate_battle_and_auto_play_till_end`,
         arguments: [
           tx.object(currentPlayerId),
-          tx.object(initiatorRosterId),
-          tx.object(responderRosterId),
+          tx.object(collidedRosters?.initiatorRosterId),
+          tx.object(collidedRosters?.responderRosterId),
           tx.object("0x6"),
         ],
       });
 
-      const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      const { digest } = await signAndExecuteTransactionAsync({
+        transaction: tx,
+      });
+      toast.loading(
+        "The transaction is sent to the blockchain, checking the result..."
+      );
 
       const { created, status, error } = await waitForReceipt({ digest });
 
@@ -63,10 +76,14 @@ export default function CombatForm({
       if (status === "success" && created) {
         await refetchPlayer();
 
-        const data = await suiCombatInfo({ combatId: created[0].reference.objectId });
+        const data = await suiCombatInfo({
+          combatId: created[0].reference.objectId,
+        });
         console.log(data);
 
-        toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
+        toast.custom(
+          <TxToast title="Combat executed successfully!" digest={digest} />
+        );
       } else toast.error(`Failed to execute combat: ${error}`);
     } catch (error: any) {
       toast.error(`Failed to execute combat: ${error.message}!`);
@@ -80,6 +97,14 @@ export default function CombatForm({
     toast.loading("Collecting captures, it may take a while...");
 
     try {
+      //Todo: to get if any has won and then show this popup
+      //Better to use another component
+      if (
+        !collidedRosters?.initiatorRosterId ||
+        !collidedRosters?.responderRosterId
+      )
+        return;
+
       const tx = new Transaction();
 
       tx.moveCall({
@@ -88,23 +113,29 @@ export default function CombatForm({
           tx.object(combatId),
           tx.object(currentPlayerId),
           tx.object(loserId),
-          tx.object(initiatorRosterId),
-          tx.object(responderRosterId),
+          tx.object(collidedRosters.initiatorRosterId),
+          tx.object(collidedRosters.responderRosterId),
           tx.object(EXPERIENCE_TABLE),
           tx.object("0x6"),
           tx.pure.u8(choice),
         ],
       });
 
-      const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      const { digest } = await signAndExecuteTransactionAsync({
+        transaction: tx,
+      });
+      toast.loading(
+        "The transaction is sent to the blockchain, checking the result..."
+      );
 
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
         await refetchPlayer();
 
-        toast.custom(<TxToast title="Captures collected successfully!" digest={digest} />);
+        toast.custom(
+          <TxToast title="Captures collected successfully!" digest={digest} />
+        );
       } else toast.error(`Failed to collect captures: ${error}`);
     } catch (error: any) {
       toast.error(`Failed to collect captures: ${error.message}!`);
@@ -114,6 +145,14 @@ export default function CombatForm({
     handleCloseModal();
   }
 
+  if (
+    !collidedRosters?.initiatorRosterId ||
+    !collidedRosters?.responderRosterId
+  ) {
+    return null;
+  }
+
+  //Todo: check if any of the roaster belongs to me or not, if not then ---> handleCloseModal()
   return (
     <>
       {!resultsFlag ? (
@@ -134,7 +173,11 @@ export default function CombatForm({
 
               <div
                 className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
-                onClick={handleCloseModal}
+                onClick={() => {
+                  EventBus.emit(GameEventType.ResumeShipSailing, collidedRosters);
+                  setCollidedRosters(null)
+                  handleCloseModal();
+                }}
               >
                 No
               </div>
@@ -142,7 +185,10 @@ export default function CombatForm({
           </div>
         </AppModal>
       ) : (
-        <CambatResultMenu pointsReward={0} collectCaptureAction={(flag) => collectCaptureAction(flag)} />
+        <CambatResultMenu
+          pointsReward={0}
+          collectCaptureAction={(flag) => collectCaptureAction(flag)}
+        />
       )}
     </>
   );

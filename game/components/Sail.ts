@@ -1,20 +1,22 @@
 import * as Phaser from "phaser";
 
 import { MainGame } from "../scenes/MainGame";
-import { createBezierCurve } from "./BezierCurve";
+import { Curves } from "./Curve";
 import { EventBus } from "../EventBus";
 import { GameEventType } from "../constant";
+import Ship from "./Ship";
+import { ICollidedRoaster } from "@/context/GameContext";
 
 export default class Sail {
-  world: MainGame;
   overlay!: Phaser.GameObjects.Graphics;
   sprites: Phaser.GameObjects.Sprite[] = [];
   canSail = false;
-  curve!: Phaser.GameObjects.Graphics;
   sailDestination!: Phaser.Math.Vector2 | null;
+  curve: Curves;
+  ship!: Ship;
 
-  constructor(worldScene: MainGame) {
-    this.world = worldScene;
+  constructor(private world: MainGame) {
+    this.curve = new Curves(this.world)
     this.createOverlay();
     this.addListeners();
   }
@@ -50,11 +52,17 @@ export default class Sail {
     this.overlay.setMask(maskShape.createGeometryMask().setInvertAlpha());
   }
 
-  setVisible(visibility: boolean) {
+  setVisibility(visibility: boolean) {
     this.overlay.setVisible(visibility);
   }
 
   addListeners() {
+    // let startX: number
+    // let startY: number
+    // let endX: number
+    // let endY: number
+    // let distance: number
+    // let ship: Ship
     // Disable the right-click context menu
     this.world.input.mouse!.disableContextMenu();
 
@@ -68,8 +76,7 @@ export default class Sail {
         this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
           obj.setDepth(3).postFX.clear();
         });
-        this.curve?.destroy();
-        this.curve = this.world.add.graphics();
+        
 
         gameObjects.forEach((obj: Phaser.GameObjects.Sprite) => {
           if (obj.name === "map") {
@@ -91,21 +98,32 @@ export default class Sail {
             });
           }
         });
-        createBezierCurve(
-          this.curve,
-          new Phaser.Math.Vector2(
-            this.world.ship.x + this.world.ship.width / 2,
-            this.world.ship.y + this.world.ship.height / 2
-          ),
-          this.sailDestination
-        );
-      EventBus.emit(GameEventType.CallToConfirmSailing, this.sailDestination)
+
+        // this.curve.createBezierCurve(
+        //   new Phaser.Math.Vector2(
+        //     startX,
+        //     startY
+        //   ),
+        //   this.sailDestination,
+        //   distance
+        // );
+        while(!this.ship.curve){}
+        this.ship.curve.getDistance()
+        this.ship.createPathToSail(this.sailDestination, true)
       }
     });
 
     //Events
-    EventBus.on(GameEventType.StartSailing, () => {
+    EventBus.on(GameEventType.StartSailing, (roasterId: string) => {
+      
+      const ship = this.world.shipsGroup.children.get('id', roasterId as any) as Ship
+      if(!ship){
+        console.error('Ship not found on the game');
+        return
+      }
+
       this.canSail = true;
+      this.ship = ship
       this.overlay.setVisible(true);
     });
 
@@ -121,19 +139,18 @@ export default class Sail {
       this.sailDestination = null;
     });
 
-    EventBus.on(GameEventType.ConfirmedSailing, () => {
-      if(!this.sailDestination) return
+    EventBus.on(GameEventType.ConfirmedSailing, (duration: any) => {
+      if (!this.sailDestination) return;
       this.canSail = false;
       this.overlay.setVisible(false);
       this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
         obj.setDepth(2).postFX.clear();
       });
       this.sprites = [];
-      this.curve.destroy();
-      this.world.ship.setDestination(this.sailDestination);
+      this.ship.startSailing(duration)
       this.sailDestination = null;
-    })
-    
+    });
+
     EventBus.on(GameEventType.CallToDiscardSailing, () => {
       this.overlay.clearMask();
       this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
@@ -142,7 +159,26 @@ export default class Sail {
       this.sprites = [];
       this.curve.destroy();
       this.sailDestination = null;
+    });
+
+    //Realtime Sailing of Ship
+    EventBus.on(GameEventType.SailShip, (roasterId: string, origin: { x: number; y: number; }, destination: { x: number; y: number; }, totalDuration: number, durationLeft: number,) => {
+     let ship = this.world.shipsGroup.children.get('id', roasterId as any) as Ship
+
+     if(!ship) ship = this.world.createShip(roasterId, origin.x, origin.y, 520, 200);
+     ship.createPathToSail(destination)
+     ship.startSailing(totalDuration, durationLeft)
     })
+
+    EventBus.on(GameEventType.ResumeShipSailing, (collidedRosters: ICollidedRoaster) =>{
+      let firstShip = this.world.shipsGroup.children.get('id', collidedRosters.initiatorRosterId as any) as Ship
+      let secondShip = this.world.shipsGroup.children.get('id', collidedRosters.responderRosterId as any) as Ship
+
+      firstShip.resumeSailing()
+      secondShip.resumeSailing()
+      this.world.isColliding = false
+    })
+
   }
 
   destroy() {
@@ -151,5 +187,10 @@ export default class Sail {
     EventBus.removeListener(GameEventType.CallToConfirmSailing);
     EventBus.removeListener(GameEventType.CallToDiscardSailing);
     EventBus.removeListener(GameEventType.ConfirmedSailing);
+    EventBus.removeListener(GameEventType.SailShip);
+  }
+
+  update(){
+    this.curve.update()
   }
 }
