@@ -2,9 +2,6 @@ import { DRAG_SENSITIVITY, MAX_ZOOM, MIN_ZOOM, ZOOM_SPEED } from "../constant";
 import { MainGame } from "../scenes/MainGame";
 
 export const createInputs = (worldScene: MainGame) => {
-  worldScene.cursors = worldScene.input.keyboard!.createCursorKeys();
-  worldScene.keys = worldScene.input.keyboard!.addKeys({});
-
 
   // Enable input for dragging the map
   worldScene.input.setDraggable(worldScene.map);

@@ -108,7 +108,7 @@ export default function ShipsMenu({
     toast("Right click to select your destination!");
   }
 
-  function endSail(closeShipsMenuFlag: boolean) {
+  function endSail(closeShipsMenuFlag = false) {
     EventBus.emit(GameEventType.CancelSailing);
     setIsSailing(false);
     if (closeShipsMenuFlag) closeShipsMenu();

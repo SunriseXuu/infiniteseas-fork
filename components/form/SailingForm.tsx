@@ -27,7 +27,7 @@ interface ISailCost {
   energyCost: number;
 }
 
-export default function SailingForm({ roster, endSail }: { roster: any; endSail: (closeShipsMenu: boolean) => void }) {
+export default function SailingForm({ roster, endSail }: { roster: any; endSail: (closeShipsMenu?: boolean) => void }) {
   const [sailingCost, setSailingCost] = useState<ISailCost>({ durationLeft: 0, energyCost: 0 });
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
@@ -92,13 +92,17 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
         // Start Game Sailing animation
         EventBus.emit(GameEventType.ConfirmedSailing);
         toast.custom(<TxToast title="Sailing started successfully!" digest={digest} />);
-      } else toast.error(`Failed to start sailing: ${error}!`);
+        endSail(true);
+      } else {
+        toast.error(`Failed to start sailing: ${error}!`);
+        endSail()
+      }
     } catch (error: any) {
       toast.error(`Failed to start sailing: ${error.message}!`);
+      endSail()
     }
 
     setSailDestinationCoordinate(null);
-    endSail(true);
   }
 
   if (!sailDestinationCoordinate) return null;

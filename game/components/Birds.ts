@@ -46,7 +46,7 @@ export default class Birds {
           randomYPosition + birds.formationY[0],
           "bird"
         )
-        .setDepth(1000)
+        .setDepth(10)
     );
     birds.sprites.push(
       this.world.add
@@ -55,7 +55,7 @@ export default class Birds {
           randomYPosition + birds.formationY[1],
           "bird"
         )
-        .setDepth(1000)
+        .setDepth(10)
     );
     birds.sprites.push(
       this.world.add
@@ -64,7 +64,7 @@ export default class Birds {
           randomYPosition + birds.formationY[2],
           "bird"
         )
-        .setDepth(1000)
+        .setDepth(10)
     );
     birds.sprites.push(
       this.world.add
@@ -73,7 +73,7 @@ export default class Birds {
           randomYPosition + birds.formationY[3],
           "bird"
         )
-        .setDepth(1000)
+        .setDepth(10)
     );
   }
 

@@ -39,7 +39,7 @@ Phaser.GameObjects.GameObjectFactory.register(
     texture: string,
     frame?: string | number
   ) {
-    const sprite = new Island(this.scene, x, y, texture, frame)
+    const sprite = new Island(this.scene, x, y, texture, frame).setDepth(2)
 
     this.displayList.add(sprite);
     this.updateList.add(sprite);

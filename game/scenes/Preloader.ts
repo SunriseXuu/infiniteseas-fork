@@ -3,14 +3,9 @@ import { EventBus } from "../EventBus";
 import { GameEventType } from "../constant";
 
 export class Preloader extends Scene {
-  currentTrack!:
-    | Phaser.Sound.NoAudioSound
-    | Phaser.Sound.HTML5AudioSound
-    | Phaser.Sound.WebAudioSound;
   ship!: Phaser.GameObjects.Sprite;
   background!: Phaser.GameObjects.TileSprite;
   camera!: Phaser.Cameras.Scene2D.Camera;
-  
 
   constructor() {
     super("Preloader");
@@ -71,7 +66,7 @@ export class Preloader extends Scene {
       .tileSprite(0, 0, canvasWidth, canvasHeight, "ocean")
       .setOrigin(0)
       .setScrollFactor(0);
-    this.background.setDepth(-3);
+    this.background.setDepth(0);
 
     // Display the Logo at the top of the screen
     this.add
@@ -119,8 +114,8 @@ export class Preloader extends Scene {
       repeat: -1,
       yoyo: true,
     });
-    
-    EventBus.on(GameEventType.LoadMainGame, () => this.startGame());
+    this.startGame()
+    // EventBus.on(GameEventType.LoadMainGame, () => this.startGame());
   }
 
 

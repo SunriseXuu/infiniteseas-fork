@@ -128,7 +128,7 @@ Phaser.GameObjects.GameObjectFactory.register(
       owner,
       id,
       frame
-    ).setDepth(510);
+    ).setDepth(2);
 
     this.displayList.add(sprite);
     this.updateList.add(sprite);
