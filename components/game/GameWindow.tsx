@@ -21,6 +21,7 @@ import ClaimIslandForm from "@/components/form/ClaimIslandForm";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 import CombatForm from "@/components/form/CombatForm";
 import CombatResultForm from "@/components/form/CombatResultForm";
+import Game from "@/components/game/Game";
 
 import { suiPlayerInfo } from "@/actions/player.action";
 import { getRostersByStatus, getPveEnemies } from "@/actions/ship.action";
@@ -29,8 +30,6 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
 import { formatResource } from "@/utils/resources";
-
-const DynamicGameComponentWithNoSSR = dynamic(() => import("@/components/game/Game"), { ssr: false });
 
 export default function GameWindow({
   islandsInfo,
@@ -304,7 +303,7 @@ export default function GameWindow({
         </>
       )}
 
-      <DynamicGameComponentWithNoSSR
+      <Game
         isPlayerConnected={Boolean(currentPlayerId)}
         islandsInfo={islandsInfo}
         islandClickedFlag={islandMenuFlag}
