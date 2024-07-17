@@ -132,8 +132,8 @@ export class MainGame extends Phaser.Scene {
 
     createCamera(this);
     createInputs(this);
-    createFullScreenMode(this);
-    createAudio(this);
+    // createFullScreenMode(this);
+    // createAudio(this);
 
     //add collision
     this.physics.add.collider(this.shipsGroup, this.islandsGroup, this.handleShipToIslandCollision)

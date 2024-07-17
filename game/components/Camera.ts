@@ -2,8 +2,8 @@ import { MainGame } from "../scenes/MainGame";
 
 export const createCamera = (worldScene: MainGame) => {
   worldScene.cameraDolly = new Phaser.Geom.Point(
-    worldScene.ship?.x || worldScene.size/2,
-    worldScene.ship?.y || worldScene.size/2
+    worldScene.size/2,
+    worldScene.size/2
   );
   worldScene.cameras.main.setBounds(
     0,

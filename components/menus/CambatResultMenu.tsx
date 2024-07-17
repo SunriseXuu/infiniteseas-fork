@@ -41,7 +41,7 @@ export default function CambatResultMenu({
         </div>
 
         <div className="flex-1 bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%]">
-          <h2 className="text-center text-white text-2xl">Enemy's roster</h2>
+          <h2 className="text-center text-white text-2xl">Enemy&apos;s roster</h2>
 
           <div className="flex items-center">
             {[0, 1, 2, 3].map((id) => (
