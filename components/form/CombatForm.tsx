@@ -63,8 +63,10 @@ export default function CombatForm({ handleCloseModal }: { handleCloseModal: () 
     !collidedRosters?.responderRosterId ||
     !currentRosterIds.includes(collidedRosters?.initiatorRosterId) ||
     !currentRosterIds.includes(collidedRosters?.responderRosterId)
-  )
+  ) {
+    handleCloseModal();
     return null;
+  }
 
   return (
     <AppModal frame="bg-frame-prod">
