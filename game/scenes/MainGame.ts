@@ -20,13 +20,11 @@ import { GameEventType, SCALING_FACTOR, WORLD_SIZE } from "../constant";
 export class MainGame extends Phaser.Scene {
   size = WORLD_SIZE / (SCALING_FACTOR || 1);
   map!: Phaser.GameObjects.TileSprite;
-  cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
 
   birds!: Birds;
   clouds!: Clouds;
   waves!: Waves;
   cameraDolly!: Phaser.Geom.Point;
-  keys!: object;
   currentTrack!:
     | Phaser.Sound.NoAudioSound
     | Phaser.Sound.HTML5AudioSound
@@ -56,7 +54,7 @@ export class MainGame extends Phaser.Scene {
       frameWidth: 34,
       frameHeight: 34,
     });
-    this.load.audio("background-music", `assets/music/background.m4a`);
+    this.load.audio("background-music", `assets/audio/background.m4a`);
 
     this.load.spritesheet("red-ship", "assets/images/ships/red-ship.png", {
       frameWidth: 66,
@@ -117,7 +115,7 @@ export class MainGame extends Phaser.Scene {
     this.map = this.add
       .tileSprite(0, 0, this.size, this.size, "ocean")
       .setOrigin(0)
-      .setDepth(-3)
+      .setDepth(0)
       .setName("map")
       .setInteractive();
 
@@ -199,8 +197,6 @@ export class MainGame extends Phaser.Scene {
 
     //BIRDS FlY
     this.birds.update();
-
-    this.sail.update();
 
     //Lazy Rendering of path
     this.pathfinding.lazyInitialization();

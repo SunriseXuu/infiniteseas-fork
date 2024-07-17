@@ -1,7 +1,6 @@
 import * as Phaser from "phaser";
 
 import { MainGame } from "../scenes/MainGame";
-import { Curves } from "./Curve";
 import { EventBus } from "../EventBus";
 import { GameEventType } from "../constant";
 import Ship from "./Ship";
@@ -12,11 +11,9 @@ export default class Sail {
   sprites: Phaser.GameObjects.Sprite[] = [];
   canSail = false;
   sailDestination!: Phaser.Math.Vector2 | null;
-  curve: Curves;
   ship!: Ship;
 
   constructor(private world: MainGame) {
-    this.curve = new Curves(this.world)
     this.createOverlay();
     this.addListeners();
   }
@@ -24,7 +21,7 @@ export default class Sail {
   createOverlay() {
     this.overlay = this.world.add
       .graphics()
-      .setDepth(500)
+      .setDepth(3)
       .fillStyle(0x000000, 0.6)
       .fillRect(0, 0, this.world.size, this.world.size)
       .setBlendMode(Phaser.BlendModes.MULTIPLY)
@@ -35,7 +32,7 @@ export default class Sail {
     // Create a Graphics object for the circular cutout
     const maskShape = this.world.make
       .graphics({ x: 0, y: 0 })
-      .setDepth(500)
+      .setDepth(3)
       .fillStyle(0xffffff, 0.6)
       .beginPath()
       .arc(
@@ -74,7 +71,7 @@ export default class Sail {
           pointer.worldY
         );
         this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
-          obj.setDepth(3).postFX.clear();
+          obj.setDepth(2).postFX.clear();
         });
         
 
@@ -85,7 +82,7 @@ export default class Sail {
           } else {
             this.overlay.clearMask();
             this.sprites.push(obj);
-            obj.setDepth(510);
+            obj.setDepth(4);
             this.sailDestination = new Phaser.Math.Vector2(obj.x, obj.y);
 
             const fx = obj.postFX.addGlow();
@@ -135,7 +132,7 @@ export default class Sail {
         obj.setDepth(2).postFX.clear();
       });
       this.sprites = [];
-      this.curve.destroy();
+      this.ship.curve.destroy();
       this.sailDestination = null;
     });
 
@@ -157,7 +154,7 @@ export default class Sail {
         obj.setDepth(2).postFX.clear();
       });
       this.sprites = [];
-      this.curve.destroy();
+      this.ship.curve.destroy();
       this.sailDestination = null;
     });
 
@@ -188,9 +185,5 @@ export default class Sail {
     EventBus.removeListener(GameEventType.CallToDiscardSailing);
     EventBus.removeListener(GameEventType.ConfirmedSailing);
     EventBus.removeListener(GameEventType.SailShip);
-  }
-
-  update(){
-    this.curve.update()
   }
 }

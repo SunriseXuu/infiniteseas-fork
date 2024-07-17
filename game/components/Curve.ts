@@ -49,7 +49,7 @@ export class Curves {
 
   //   this.graphic.fillStyle(0xffffff, 1);
 
-  //   this.graphic.setDepth(510);
+  //   this.graphic.setDepth(5);
 
   //   for (let i = 0; i < points.length; i++) {
   //     this.graphic.fillCircle(points[i].x, points[i].y, 2);
@@ -63,7 +63,7 @@ export class Curves {
     this.path = { t: 0, vec: new Phaser.Math.Vector2() };
     this.iframeShip = this.world.add
       .ship(0, 0, "red-ship", '0x0', '0x0')
-      .setDepth(510)
+      .setDepth(5)
       .setAlpha(0.5);
 
     const numberOfPoints =
@@ -77,7 +77,7 @@ export class Curves {
 
     this.graphic.fillStyle(0x000, 1);
 
-    this.graphic.setDepth(510);
+    this.graphic.setDepth(5);
     this.updateSailingObject();
   }
 

@@ -64,7 +64,7 @@ export class PathFinding {
       if (drawOnMap) {
         this.overlay = this.world.add
           .graphics()
-          .setDepth(1000)
+          .setDepth(3)
           .fillStyle(0x000000, 0.2)
           .fillRect(0, 0, this.world.size, this.world.size)
           .setBlendMode(Phaser.BlendModes.MULTIPLY);
@@ -72,7 +72,7 @@ export class PathFinding {
         const maskShape = this.world.make.graphics({ x: 0, y: 0 });
         occupiedTiles.forEach((value) => {
           maskShape
-            .setDepth(500)
+            .setDepth(3)
             .fillStyle(0xffffff, 0.8)
             .beginPath()
             .fillRect(value.x, value.y, 50, 50)

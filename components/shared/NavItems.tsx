@@ -5,6 +5,7 @@ import Image from "next/image";
 import EnergyFaucetForm from "@/components/form/EnergyFaucetForm";
 
 import { useGlobalContext } from "@/context/GlobalContext";
+import { PLAY_NORMAL_CLICK } from "./audio";
 
 export default function NavItems({
   getIslandClicked,
@@ -76,7 +77,10 @@ export default function NavItems({
           width={110}
           height={160}
           priority
-          onClick={getIslandClicked}
+          onClick={() => {
+            PLAY_NORMAL_CLICK()
+            getIslandClicked()
+          }}
         />
         <Image
           className="cursor-pointer"

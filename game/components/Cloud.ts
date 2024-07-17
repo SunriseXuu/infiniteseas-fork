@@ -22,7 +22,7 @@ export default class Clouds {
           Phaser.Math.Between(0, this.world.size),
           "cloud-1"
         )
-        .setDepth(1012)
+        .setDepth(12)
     );
     this.cloud2Array.push(
       this.world.add
@@ -31,7 +31,7 @@ export default class Clouds {
           Phaser.Math.Between(0, this.world.size),
           "cloud-2"
         )
-        .setDepth(1011)
+        .setDepth(11)
     );
     this.cloud3Array.push(
       this.world.add
@@ -40,7 +40,7 @@ export default class Clouds {
           Phaser.Math.Between(0, this.world.size),
           "cloud-3"
         )
-        .setDepth(1010)
+        .setDepth(10)
     );
   }
   moveCloud(cloud: Phaser.GameObjects.Image) {

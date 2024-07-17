@@ -1,3 +1,4 @@
+import { SOUNDS } from "@/components/shared/audio";
 import { MainGame } from "../scenes/MainGame";
 
 export const createAudio = (worldScene: MainGame) => {
@@ -11,8 +12,7 @@ export const createAudio = (worldScene: MainGame) => {
     .setOrigin(0, 0)
     .setInteractive({ useHandCursor: true })
     .setAlpha(0.7)
-    .setScale(1)
-    .setDepth(1000);
+    .setDepth(10);
 
   let lastToggleTime = 0;
   const toggleDelay = 500;
@@ -28,10 +28,10 @@ export const createAudio = (worldScene: MainGame) => {
     // Toggle the music state
     if (worldScene.currentTrack) {
       if (worldScene.currentTrack.isPlaying) {
-        console.log("Pausing music");
         worldScene.currentTrack.pause();
+        Object.values(SOUNDS).forEach((SOUND) => SOUND.volume = 0)
       } else {
-        console.log("Resuming music");
+        Object.values(SOUNDS).forEach((SOUND) => SOUND.volume = 1)
         worldScene.currentTrack.resume();
       }
     }
@@ -53,10 +53,13 @@ export const createAudio = (worldScene: MainGame) => {
   // This block creates a key input listener for 'M' key
   worldScene.input.keyboard!.on("keydown-M", () => {
     worldScene.currentTrack.mute = !worldScene.currentTrack.mute;
-    worldScene.currentTrack.mute
-      ? audioButton.setFrame(0)
-      : audioButton.setFrame(1);
+    if(worldScene.currentTrack.mute){
+      Object.values(SOUNDS).forEach((SOUND) => SOUND.volume = 0)
+      audioButton.setFrame(0)
+    }
+    else{
+      Object.values(SOUNDS).forEach((SOUND) => SOUND.volume = 1)
+      audioButton.setFrame(1);
+    }
   });
-
-  return;
 };
