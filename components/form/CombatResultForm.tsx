@@ -21,14 +21,14 @@ export default function CombatResultForm({
   initiatorPlayerId,
   responderPlayerId,
   pointsReward,
-  battleFlag,
+  combatResultFlag,
   handleCloseModal,
 }: {
   combatId: string;
   initiatorPlayerId: string;
   responderPlayerId: string;
   pointsReward: number;
-  battleFlag: boolean; // true for win, false for lose
+  combatResultFlag: boolean; // true for win, false for lose
   handleCloseModal: () => void;
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
@@ -93,7 +93,7 @@ export default function CombatResultForm({
 
   return (
     <div className="w-1/2 fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-white gap-4">
-      {battleFlag && (
+      {combatResultFlag && (
         <div className="w-full flex items-center gap-6">
           <div className="flex-1 bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%]">
             <h2 className="text-center text-2xl py-1">Your roster</h2>
@@ -145,10 +145,10 @@ export default function CombatResultForm({
 
       <div className="w-[70%] flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%]">
         <h1 className="w-full bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-center text-4xl py-3">
-          {battleFlag ? "Victory!" : "Defeat"}
+          {combatResultFlag ? "Victory!" : "Defeat"}
         </h1>
 
-        {battleFlag ? (
+        {combatResultFlag ? (
           <>
             <h2 className="w-full bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-center text-2xl py-2">
               Rewards:

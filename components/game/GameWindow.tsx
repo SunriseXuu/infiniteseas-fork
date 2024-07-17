@@ -66,7 +66,7 @@ export default function GameWindow({
   const [bagMenuFlag, setBagMenuFlag] = useState<boolean>(false);
   const [craftMenuFlag, setCraftMenuFlag] = useState<boolean>(false);
   const [shipsMenuFlag, setShipsMenuFlag] = useState<boolean>(false);
-  const [CombatConfirmationFlag, setCombatConfirmationFlag] = useState<boolean>(false);
+  const [CombatFormFlag, setCombatFormFlag] = useState<boolean>(false);
   const [CombatResultFlag, setCombatResultFlag] = useState<boolean>(false);
 
   // Other things that needs to be synchronized
@@ -113,7 +113,7 @@ export default function GameWindow({
     });
 
     EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
-      setCombatConfirmationFlag(true);
+      setCombatFormFlag(true);
       setCollidedRosters({ initiatorRosterId, responderRosterId });
     });
 
@@ -290,14 +290,14 @@ export default function GameWindow({
             />
           )}
 
-          {CombatConfirmationFlag && <CombatForm handleCloseModal={() => setCombatConfirmationFlag(false)} />}
+          {CombatFormFlag && <CombatForm handleCloseModal={() => setCombatFormFlag(false)} />}
           {CombatResultFlag && (
             <CombatResultForm
               combatId={""}
               initiatorPlayerId={""}
               responderPlayerId={""}
               pointsReward={100}
-              battleFlag={false}
+              combatResultFlag={false}
               handleCloseModal={() => setCombatResultFlag(false)}
             />
           )}
