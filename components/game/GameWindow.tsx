@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
+import { EventBus } from "@/game/EventBus";
+import { getWorldCoordinate } from "@/game/utils/math";
+import { GameEventType } from "@/game/constant";
+
 import NavItems from "@/components/shared/NavItems";
 import IslandTopbar from "@/components/shared/IslandTopbar";
 import ActionButtons from "@/components/shared/ActionButtons";
@@ -15,15 +19,16 @@ import CraftMenu from "@/components/menus/CraftMenu";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 import CombatForm from "@/components/form/CombatForm";
+import CombatResultForm from "@/components/form/CombatResultForm";
+import { Game } from "@/components/game/Game";
 
 import { suiPlayerInfo } from "@/actions/player.action";
+import { getRostersByStatus, getPveEnemies } from "@/actions/ship.action";
+
 import { useGlobalContext } from "@/context/GlobalContext";
-import { EventBus } from "@/game/EventBus";
-import { GameEventType } from "@/game/constant";
 import { useGameContext } from "@/context/GameContext";
+
 import { formatResource } from "@/utils/resources";
-import { getWorldCoordinate } from "@/game/utils/math";
-import { Game } from "./Game";
 
 export default function GameWindow({
   islandsInfo,
@@ -60,7 +65,8 @@ export default function GameWindow({
   const [bagMenuFlag, setBagMenuFlag] = useState<boolean>(false);
   const [craftMenuFlag, setCraftMenuFlag] = useState<boolean>(false);
   const [shipsMenuFlag, setShipsMenuFlag] = useState<boolean>(false);
-  const [CombatMenuFlag, setCombatMenuFlag] = useState<boolean>(false);
+  const [CombatFormFlag, setCombatFormFlag] = useState<boolean>(false);
+  const [CombatResultFlag, setCombatResultFlag] = useState<boolean>(false);
 
   // Other things that needs to be synchronized
   const [productType, setProductType] = useState<string>("ore");
@@ -181,6 +187,17 @@ export default function GameWindow({
     });
   }
 
+    // Get rosters of all different type of status
+    useEffect(() => {
+      async function initAllRosters() {
+        const staticRosters = await getRostersByStatus({ status: 0 });
+        const sailingRosters = await getRostersByStatus({ status: 1 });
+        const pveRosters = await getPveEnemies();
+      }
+  
+      initAllRosters();
+    }, []);
+
   // Rerender menus related to the current player's info
   useEffect(() => {
     setCurrentPlayerResources();
@@ -188,7 +205,7 @@ export default function GameWindow({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skillProcesses]);
 
-  // Menus toggle
+   // Action queue and leader board toggle
   useEffect(() => {
     if (!islandMenuFlag && !shipsMenuFlag) {
       setActionQueueFlag(true);
@@ -216,7 +233,7 @@ export default function GameWindow({
     EventBus.on(
       GameEventType.CallToCombat,
       (initiatorRosterId: string, responderRosterId: string) => {
-        setCombatMenuFlag(true);
+        setCombatFormFlag(true);
         setCollidedRosters({
           initiatorRosterId,
           responderRosterId,
@@ -307,13 +324,15 @@ export default function GameWindow({
             />
           )}
 
-          {CombatMenuFlag && (
-            <CombatForm
-              // My hardcoding roster 3
-              // initiatorRosterId={"0xa9f0641158cade3f0f5f38e8845bd467b35f86603d56be9afb95b678eedc93f7"}
-              // Currently this is PVE
-              // responderRosterId={"0x2697083d4b3221a536610fc3054bd05ef2d614b5461b026d4ab2e8cd5e272409"}
-              handleCloseModal={() => setCombatMenuFlag(false)}
+          {CombatFormFlag && <CombatForm handleCloseModal={() => setCombatFormFlag(false)} />}
+          {CombatResultFlag && (
+            <CombatResultForm
+              combatId={""}
+              initiatorPlayerId={""}
+              responderPlayerId={""}
+              pointsReward={100}
+              combatResultFlag={false}
+              handleCloseModal={() => setCombatResultFlag(false)}
             />
           )}
         </>

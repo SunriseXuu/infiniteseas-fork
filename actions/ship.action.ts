@@ -14,7 +14,7 @@ export async function suiShipInfo({ shipId }: { shipId: string }) {
   const res = ship.data?.content.fields;
 
   return {
-    id: shipId,
+    id_: shipId,
     attack: res.attack,
     defense: res.protection,
     speed: res.speed,
@@ -32,17 +32,24 @@ export async function getSailDurationAndCost({
   rosterSpeed: number;
   shipsCount: number;
 }) {
-  const { data: cost } = await axios.get(
-    `${INDEXER_BASE_URL}/offChain/calculateTotalTimeAndEnergyCostByDistance?distance=${distance}&speedProperty=${rosterSpeed}&shipCount=${shipsCount}`
-  );
+  const { data: cost } = await axios.get(`${INDEXER_BASE_URL}/offChain/calculateTotalTimeAndEnergyCostByDistance`, {
+    params: {
+      distance,
+      speedProperty: rosterSpeed,
+      shipCount: shipsCount,
+    },
+  });
 
-  return {
-    durationLeft: cost[0],
-    energyCost: cost[1],
-  };
+  return { durationLeft: cost[0], energyCost: cost[1] };
+}
+
+// @param status 0: STOP; 1: SAILING; 2: BATTLING; 3: DESTROIED
+export async function getRostersByStatus({ status }: { status: number }) {
+  const { data: rosters } = await axios.get(`${INDEXER_BASE_URL}/Rosters?status=${status}`);
+  return rosters;
 }
 
 export async function getPveEnemies() {
-  const { data: pveEnemies } = await axios.get(`${INDEXER_BASE_URL}/Rosters?environmentOwned=true`);
-  console.log(pveEnemies);
+  const { data: pveEnemies } = await axios.get(`${INDEXER_BASE_URL}/Rosters?environmentOwned=${true}`);
+  return pveEnemies;
 }
