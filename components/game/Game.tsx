@@ -7,7 +7,7 @@ import { EventBus } from "@/game/EventBus";
 import { generateislandPoints, getLocalCoordinate } from "@/game/utils/math";
 import { GameEventType } from "@/game/constant";
 
-export function Game({
+export default function Game({
   isPlayerConnected,
   islandsInfo,
   islandClickedFlag,
@@ -23,10 +23,7 @@ export function Game({
   currentPlayerIsland: { x: number; y: number };
   getIslandClicked: (x: number, y: number) => void;
 }) {
-  const shipPosition = getLocalCoordinate(
-    2147483647 - 10000,
-    2147483647 - 10000
-  );
+  const shipPosition = getLocalCoordinate(2147483647 - 10000, 2147483647 - 10000);
   //  References to the PhaserGame component (game and scene are exposed)
   const phaserRef = useRef<IRefPhaserGame | null>(null);
 
@@ -35,19 +32,11 @@ export function Game({
   const onSceneActive = (scene: Phaser.Scene) => {
     if (scene.scene.key === "MainGame") {
       //Render the ship first if any
-      const ship1 = (scene as MainGame).createShip(
-        "0x1",
-        shipPosition.x,
-        shipPosition.y,
-        520,
-        200
-      );
+      const ship1 = (scene as MainGame).createShip("0x1", shipPosition.x, shipPosition.y, 520, 200);
 
       islandsInfo.map(({ coordinates }) => {
         const { x, y } = getLocalCoordinate(coordinates.x, coordinates.y);
-        (scene as MainGame).createIsland(x, y, 2000, 2000, () =>
-          getIslandClicked(coordinates.x, coordinates.y)
-        );
+        (scene as MainGame).createIsland(x, y, 2000, 2000, () => getIslandClicked(coordinates.x, coordinates.y));
       });
     }
   };
