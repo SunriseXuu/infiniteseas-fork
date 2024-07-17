@@ -198,7 +198,7 @@ export default function CraftMenu({
       </div>
 
       <div className="w-1/5 h-full flex flex-col items-center bg-center bg-no-repeat bg-paper-col bg-[length:100%_100%] p-6 gap-2">
-        <p className="w-full text-lg text-white text-center bg-center bg-no-repeat bg-frame-width bg-[length:100%_100%] py-4">
+        <p className="w-full text-xl text-white text-center bg-center bg-no-repeat bg-frame-width bg-[length:100%_100%] py-2">
           Inventory
         </p>
 

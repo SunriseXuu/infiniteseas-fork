@@ -4,6 +4,10 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import dynamic from "next/dynamic";
 
+import { EventBus } from "@/game/EventBus";
+import { getWorldCoordinate } from "@/game/utils/math";
+import { GameEventType } from "@/game/constant";
+
 import NavItems from "@/components/shared/NavItems";
 import IslandTopbar from "@/components/shared/IslandTopbar";
 import ActionButtons from "@/components/shared/ActionButtons";
@@ -16,14 +20,15 @@ import CraftMenu from "@/components/menus/CraftMenu";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 import CombatForm from "@/components/form/CombatForm";
+import CombatResultForm from "@/components/form/CombatResultForm";
 
 import { suiPlayerInfo } from "@/actions/player.action";
+import { getRostersByStatus, getPveEnemies } from "@/actions/ship.action";
+
 import { useGlobalContext } from "@/context/GlobalContext";
-import { EventBus } from "@/game/EventBus";
-import { GameEventType } from "@/game/constant";
 import { useGameContext } from "@/context/GameContext";
+
 import { formatResource } from "@/utils/resources";
-import { getWorldCoordinate } from "@/game/utils/math";
 
 const DynamicGameComponentWithNoSSR = dynamic(() => import("@/components/game/Game"), { ssr: false });
 
@@ -61,7 +66,8 @@ export default function GameWindow({
   const [bagMenuFlag, setBagMenuFlag] = useState<boolean>(false);
   const [craftMenuFlag, setCraftMenuFlag] = useState<boolean>(false);
   const [shipsMenuFlag, setShipsMenuFlag] = useState<boolean>(false);
-  const [CombatMenuFlag, setCombatMenuFlag] = useState<boolean>(false);
+  const [CombatConfirmationFlag, setCombatConfirmationFlag] = useState<boolean>(false);
+  const [CombatResultFlag, setCombatResultFlag] = useState<boolean>(false);
 
   // Other things that needs to be synchronized
   const [productType, setProductType] = useState<string>("ore");
@@ -69,6 +75,52 @@ export default function GameWindow({
   // Contexts
   const { currentPlayerId, currentPlayerInfo, skillProcesses } = useGlobalContext();
   const { setSailDestinationCoordinate, setCollidedRosters } = useGameContext();
+
+  // Get rosters of all different type of status
+  useEffect(() => {
+    async function initAllRosters() {
+      const staticRosters = await getRostersByStatus({ status: 0 });
+      const sailingRosters = await getRostersByStatus({ status: 1 });
+      const pveRosters = await getPveEnemies();
+    }
+
+    initAllRosters();
+  }, []);
+
+  // Rerender menus related to the current player's info
+  useEffect(() => {
+    setCurrentPlayerResources();
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skillProcesses]);
+
+  // Action queue and leader board toggle
+  useEffect(() => {
+    if (!islandMenuFlag && !shipsMenuFlag) {
+      setActionQueueFlag(true);
+      setRankListFlag(true);
+    } else {
+      setActionQueueFlag(false);
+      setRankListFlag(false);
+    }
+  }, [islandMenuFlag, shipsMenuFlag]);
+
+  // Register all the event here in order to capture all game event otherwise it may miss the event
+  useEffect(() => {
+    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: any) => {
+      const { x, y } = getWorldCoordinate(destination.x, destination.y);
+      setSailDestinationCoordinate({ x: Math.round(x), y: Math.round(y), distance: Math.round(distance) });
+    });
+
+    EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
+      setCombatConfirmationFlag(true);
+      setCollidedRosters({ initiatorRosterId, responderRosterId });
+    });
+
+    return () => {
+      EventBus.removeListener(GameEventType.CallToConfirmSailing);
+    };
+  });
 
   // Click island on the game canvas only display the topbar
   async function handleIslandClicked(x: number, y: number) {
@@ -177,48 +229,6 @@ export default function GameWindow({
     });
   }
 
-  // Rerender menus related to the current player's info
-  useEffect(() => {
-    setCurrentPlayerResources();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skillProcesses]);
-
-  // Menus toggle
-  useEffect(() => {
-    if (!islandMenuFlag && !shipsMenuFlag) {
-      setActionQueueFlag(true);
-      setRankListFlag(true);
-    } else {
-      setActionQueueFlag(false);
-      setRankListFlag(false);
-    }
-  }, [islandMenuFlag, shipsMenuFlag]);
-  
-  // Register all the event here inorder to capture all game event otherwise it may miss the event
-  useEffect(() => {
-    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number; }, distance: any) => {
-      const {x,y} = getWorldCoordinate(destination.x, destination.y)
-      setSailDestinationCoordinate({
-        x: Math.round(x),
-        y: Math.round(y),
-        distance: Math.round(distance)
-      });
-    });
-
-    EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
-      setCombatMenuFlag(true)
-      setCollidedRosters({
-        initiatorRosterId,
-        responderRosterId
-      })
-    });
-
-    return () => {
-      EventBus.removeListener(GameEventType.CallToConfirmSailing);
-    };
-  });
-
   return (
     <>
       {!currentPlayerId ? (
@@ -280,13 +290,15 @@ export default function GameWindow({
             />
           )}
 
-          {CombatMenuFlag && (
-            <CombatForm
-              // My hardcoding roster 3
-              // initiatorRosterId={"0xa9f0641158cade3f0f5f38e8845bd467b35f86603d56be9afb95b678eedc93f7"}
-              // Currently this is PVE
-              // responderRosterId={"0x2697083d4b3221a536610fc3054bd05ef2d614b5461b026d4ab2e8cd5e272409"}
-              handleCloseModal={() => setCombatMenuFlag(false)}
+          {CombatConfirmationFlag && <CombatForm handleCloseModal={() => setCombatConfirmationFlag(false)} />}
+          {CombatResultFlag && (
+            <CombatResultForm
+              combatId={""}
+              initiatorPlayerId={""}
+              responderPlayerId={""}
+              pointsReward={100}
+              battleFlag={false}
+              handleCloseModal={() => setCombatResultFlag(false)}
             />
           )}
         </>

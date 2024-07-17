@@ -31,7 +31,7 @@ const shipTags = [
 
 //interface
 interface IShip {
-  id: string;
+  id_: string;
   attack: any;
   defense: any;
   speed: any;
@@ -48,9 +48,9 @@ interface IIsland {
 }
 
 interface IInventory {
-  item_name: string;
-  quantity: number;
   id: string;
+  itemName: string;
+  quantity: number;
 }
 
 export default function ShipsMenu({
@@ -93,7 +93,7 @@ export default function ShipsMenu({
     const [reorderedItem] = newOrder.splice(result.source.index, 1);
     newOrder.splice(result.destination.index, 0, reorderedItem);
 
-    const shipIds = newOrder.map((ship) => ship.id);
+    const shipIds = newOrder.map((ship) => ship.id_);
     setShipIdsOrder(shipIds);
   };
 
@@ -103,7 +103,7 @@ export default function ShipsMenu({
   };
 
   function startToSail() {
-    EventBus.emit(GameEventType.StartSailing, '0x1');
+    EventBus.emit(GameEventType.StartSailing, "0x1");
     setIsSailing(true);
     toast("Right click to select your destination!");
   }
@@ -116,14 +116,14 @@ export default function ShipsMenu({
 
   const inventoryItems = useMemo(() => {
     let resources: IInventory[] = [];
-    //if the items are transferable or not
+    // if the items are transferable or not
     if (rosterToRender().length > 0)
       resources = resources.concat(
         rosterToRender()
           .map((ship) =>
             Object.entries(formatResource(ship.inventory))
               .filter(([_, value]) => value)
-              .map(([item_name, quantity]) => ({ item_name, quantity, id: ship.id }))
+              .map(([itemName, quantity]) => ({ itemName, quantity, id: ship.id_ }))
           )
           .flat()
       );
@@ -131,7 +131,7 @@ export default function ShipsMenu({
       resources = resources.concat(
         Object.entries(formatResource(ownedIsland[0].resources))
           .filter(([_, value]) => value)
-          .map(([item_name, quantity]) => ({ item_name, quantity, id: ownedIsland[0].occupiedBy }))
+          .map(([itemName, quantity]) => ({ itemName, quantity, id: ownedIsland[0].occupiedBy }))
       );
 
     return resources.map((value, index) => ({ ...value, index: index }));
@@ -184,7 +184,7 @@ export default function ShipsMenu({
             {!shipInventoryFlag ? (
               <div className="w-full relative flex flex-col bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] p-12 gap-4">
                 <Image
-                  className="absolute top-4 right-4 cursor-pointer"
+                  className="absolute top-4 right-5 cursor-pointer"
                   src="/frontend/icon/x-mark.png"
                   alt="x-icon"
                   width={36}
@@ -213,23 +213,23 @@ export default function ShipsMenu({
                       {(provided) => (
                         <div className="flex flex-col mr-2 gap-2" {...provided.droppableProps} ref={provided.innerRef}>
                           {rosterToRender().map((ship, index) => (
-                            <Draggable key={ship.id} draggableId={ship.id.toString()} index={index}>
+                            <Draggable key={ship.id_} draggableId={ship.id_} index={index}>
                               {(provided) => (
                                 <div
                                   ref={provided.innerRef}
                                   {...provided.draggableProps}
                                   {...provided.dragHandleProps}
-                                  className="w-full h-[140px] flex justify-between items-center bg-frame-ship bg-center bg-no-repeat bg-[length:100%_100%]"
+                                  className="w-full h-[120px] flex justify-between items-center bg-frame-ship bg-center bg-no-repeat bg-[length:100%_100%]"
                                 >
                                   <div className="relative w-1/6 h-full ml-3">
                                     <div className="absolute top-2 left-3 text-white text-2xl">{index + 1}</div>
 
                                     <Image
-                                      className="w-1/2 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+                                      className="w-[45%] absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
                                       src={ship.iconUrl}
-                                      alt="boat-big"
-                                      width={100}
-                                      height={100}
+                                      alt="ship-icon"
+                                      width={48}
+                                      height={48}
                                       priority
                                     />
                                   </div>
@@ -237,7 +237,7 @@ export default function ShipsMenu({
                                   <Image
                                     className="h-full"
                                     src="/frontend/item/ship-line-col.png"
-                                    alt="boat-big"
+                                    alt="ship-line"
                                     width={5}
                                     height={100}
                                     priority
@@ -246,7 +246,7 @@ export default function ShipsMenu({
                                   <div className="flex-1 flex justify-between items-center text-white px-6 py-1">
                                     <div className="flex flex-col justify-center items-start gap-1">
                                       <p className="text-xl line-clamp-1">Name: {ship.name}</p>
-                                      <p>ID: {truncateString(ship.id)}</p>
+                                      <p>ID: {truncateString(ship.id_)}</p>
                                       <p>HP: {ship.hp}</p>
                                     </div>
 
@@ -265,8 +265,8 @@ export default function ShipsMenu({
                                           iconUrl: "/frontend/icon/speed.png",
                                         },
                                       ].map((attr, index) => (
-                                        <div key={index} className="h-24 relative flex justify-center items-center">
-                                          <Image src={attr.iconUrl} alt="attr-icon" width={64} height={64} priority />
+                                        <div key={index} className="h-16 relative flex justify-center items-center">
+                                          <Image src={attr.iconUrl} alt="attr-icon" width={48} height={48} priority />
                                           <p className="absolute bottom-0 -right-2 text-3xl text-white">{attr.count}</p>
                                         </div>
                                       ))}
@@ -286,7 +286,7 @@ export default function ShipsMenu({
                                     {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
                                       <TransferShipForm
                                         fromRosterId={playerRosters[currentTag].id_}
-                                        shipId={rosterToRender().length > 0 ? rosterToRender()[0].id : ""}
+                                        shipId={rosterToRender().length > 0 ? rosterToRender()[0].id_ : ""}
                                         toRosterId={playerRosters[0].id_}
                                         toPosition={0}
                                         actionFlag={false}
@@ -312,7 +312,7 @@ export default function ShipsMenu({
                   {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
                     <TransferShipForm
                       fromRosterId={playerRosters[0].id_}
-                      shipId={unassignedRoster.length > 0 ? unassignedRoster[0].id : ""}
+                      shipId={unassignedRoster.length > 0 ? unassignedRoster[0].id_ : ""}
                       toRosterId={playerRosters[currentTag].id_}
                       toPosition={rosterToRender().length}
                       actionFlag={true}
@@ -347,7 +347,7 @@ export default function ShipsMenu({
                       >
                         {rosterToRender().map((ship, i) => (
                           <div
-                            key={ship.id}
+                            key={ship.id_}
                             className="flex flex-col items-center gap-10 p-5 w-[26%] h-[80dvh] bg-[#343A40]"
                           >
                             <div className="flex justify-evenly items-center w-full h-[15%]">
@@ -374,7 +374,7 @@ export default function ShipsMenu({
 
                               <div className="w-full grid grid-cols-3 gap-3">
                                 {inventoryItems
-                                  .filter((item) => item.id === ship.id)
+                                  .filter((item) => item.id === ship.id_)
                                   .map((item) => (
                                     <Draggable
                                       key={`${ship.name}-inventory-${item.index}`}
@@ -390,7 +390,7 @@ export default function ShipsMenu({
                                         >
                                           <Image
                                             className="w-full h-full scale-[60%]"
-                                            src={productImgs[item.item_name]}
+                                            src={productImgs[item.itemName]}
                                             alt="island-resources-pic"
                                             width={40}
                                             height={40}
@@ -451,7 +451,7 @@ export default function ShipsMenu({
                                         >
                                           <Image
                                             className="w-full h-full scale-[60%]"
-                                            src={productImgs[item.item_name]}
+                                            src={productImgs[item.itemName]}
                                             alt="island-resources-pic"
                                             width={40}
                                             height={40}
