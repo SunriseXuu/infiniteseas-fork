@@ -92,6 +92,7 @@ export default function StartProductForm({
     }
 
     toast.loading("Starting creation, it may take a while...");
+    handleCloseModal();
 
     try {
       const tx = new Transaction();

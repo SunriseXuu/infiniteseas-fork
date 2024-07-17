@@ -12,8 +12,6 @@ export async function suiCombatInfo({ combatId }: { combatId: string }) {
   // @ts-ignore
   const res = combat.data?.content.fields;
 
-  console.log(res);
-
   return {
     initiator: res.initiator,
     responder: res.responder,

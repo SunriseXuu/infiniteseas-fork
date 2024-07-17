@@ -77,3 +77,8 @@ export async function suiPlayerRosters({ playerId }: { playerId: string }) {
 
   return suiRosters;
 }
+
+export async function getPlayerCombatResult({ playerId }: { playerId: string }) {
+  const { data: combatResult } = await axios.get(`${INDEXER_BASE_URL}/ShipBattleHistories?playerId=${playerId}`);
+  return combatResult;
+}

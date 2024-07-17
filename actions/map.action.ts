@@ -12,9 +12,7 @@ export async function suixAllIslandsInfo() {
   // @ts-ignore
   const fieldId = map.data?.content.fields.locations.fields.id.id;
 
-  const { data: locationObjects } = await client.getDynamicFields({
-    parentId: fieldId,
-  });
+  const { data: locationObjects } = await client.getDynamicFields({ parentId: fieldId });
 
   const islandInfos: any[] = [];
 

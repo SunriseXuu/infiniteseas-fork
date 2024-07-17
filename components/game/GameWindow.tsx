@@ -1,7 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import toast from "react-hot-toast";
+
+import { EventBus } from "@/game/EventBus";
+import { getWorldCoordinate } from "@/game/utils/math";
+import { GameEventType } from "@/game/constant";
 
 import NavItems from "@/components/shared/NavItems";
 import IslandTopbar from "@/components/shared/IslandTopbar";
@@ -15,15 +20,17 @@ import CraftMenu from "@/components/menus/CraftMenu";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 import CombatForm from "@/components/form/CombatForm";
+import CombatResultForm from "@/components/form/CombatResultForm";
 
 import { suiPlayerInfo } from "@/actions/player.action";
+import { getRostersByStatus, getPveEnemies } from "@/actions/ship.action";
+
 import { useGlobalContext } from "@/context/GlobalContext";
-import { EventBus } from "@/game/EventBus";
-import { GameEventType } from "@/game/constant";
 import { useGameContext } from "@/context/GameContext";
+
 import { formatResource } from "@/utils/resources";
-import { getWorldCoordinate } from "@/game/utils/math";
-import { Game } from "./Game";
+
+const DynamicGameComponentWithNoSSR = dynamic(() => import("@/components/game/Game"), { ssr: false });
 
 export default function GameWindow({
   islandsInfo,
@@ -55,29 +62,72 @@ export default function GameWindow({
   const [islandFreeFlag, setIslandFreeFlag] = useState<boolean>(false);
   const [islandTopbarFlag, setIslandTopbarFlag] = useState<boolean>(false);
   const [islandMenuFlag, setIslandMenuFlag] = useState<boolean>(false);
-  const [islandProductMenuFlag, setIslandProductMenuFlag] =
-    useState<boolean>(false);
+  const [islandProductMenuFlag, setIslandProductMenuFlag] = useState<boolean>(false);
   const [bagMenuFlag, setBagMenuFlag] = useState<boolean>(false);
   const [craftMenuFlag, setCraftMenuFlag] = useState<boolean>(false);
   const [shipsMenuFlag, setShipsMenuFlag] = useState<boolean>(false);
-  const [CombatMenuFlag, setCombatMenuFlag] = useState<boolean>(false);
+  const [CombatFormFlag, setCombatFormFlag] = useState<boolean>(false);
+  const [CombatResultFlag, setCombatResultFlag] = useState<boolean>(false);
 
   // Other things that needs to be synchronized
   const [productType, setProductType] = useState<string>("ore");
 
   // Contexts
-  const { currentPlayerId, currentPlayerInfo, skillProcesses } =
-    useGlobalContext();
+  const { currentPlayerId, currentPlayerInfo, skillProcesses } = useGlobalContext();
   const { setSailDestinationCoordinate, setCollidedRosters } = useGameContext();
+
+  // Get rosters of all different type of status
+  useEffect(() => {
+    async function initAllRosters() {
+      const staticRosters = await getRostersByStatus({ status: 0 });
+      const sailingRosters = await getRostersByStatus({ status: 1 });
+      const pveRosters = await getPveEnemies();
+    }
+
+    initAllRosters();
+  }, []);
+
+  // Rerender menus related to the current player's info
+  useEffect(() => {
+    setCurrentPlayerResources();
+
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [skillProcesses]);
+
+  // Action queue and leader board toggle
+  useEffect(() => {
+    if (!islandMenuFlag && !shipsMenuFlag) {
+      setActionQueueFlag(true);
+      setRankListFlag(true);
+    } else {
+      setActionQueueFlag(false);
+      setRankListFlag(false);
+    }
+  }, [islandMenuFlag, shipsMenuFlag]);
+
+  // Register all the event here in order to capture all game event otherwise it may miss the event
+  useEffect(() => {
+    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: any) => {
+      const { x, y } = getWorldCoordinate(destination.x, destination.y);
+      setSailDestinationCoordinate({ x: Math.round(x), y: Math.round(y), distance: Math.round(distance) });
+    });
+
+    EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
+      setCombatFormFlag(true);
+      setCollidedRosters({ initiatorRosterId, responderRosterId });
+    });
+
+    return () => {
+      EventBus.removeListener(GameEventType.CallToConfirmSailing);
+    };
+  });
 
   // Click island on the game canvas only display the topbar
   async function handleIslandClicked(x: number, y: number) {
     setIslandTopbarFlag(true);
     setIslandMenuFlag(false);
 
-    const islands = islandsInfo.filter(
-      (info) => info.coordinates.x === x && info.coordinates.y === y
-    );
+    const islands = islandsInfo.filter((info) => info.coordinates.x === x && info.coordinates.y === y);
 
     setIslandCoordinateX(islands[0].coordinates.x);
     setIslandCoordinateY(islands[0].coordinates.y);
@@ -116,8 +166,7 @@ export default function GameWindow({
   // Click island card can display not only topbar but also other menus of the current player
   function handleIslandCardClicked() {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (!currentPlayerInfo.claimed_island)
-      return toast.error("Please select an island and claim it first!");
+    if (!currentPlayerInfo.claimed_island) return toast.error("Please select an island and claim it first!");
 
     setIslandMenuFlag((prev) => !prev);
     setIslandTopbarFlag(false);
@@ -172,62 +221,13 @@ export default function GameWindow({
 
     currentPlayerInfo.inventory.forEach((inv: any) => {
       if (inv.fields.item_id === 2000000003) setOreLeft(inv.fields.quantity);
-      else if (inv.fields.item_id === 2000000001)
-        setWoodLeft(inv.fields.quantity);
+      else if (inv.fields.item_id === 2000000001) setWoodLeft(inv.fields.quantity);
       else if (inv.fields.item_id === 2) setSeedsLeft(inv.fields.quantity);
       else if (inv.fields.item_id === 301) setCopperLeft(inv.fields.quantity);
       else if (inv.fields.item_id === 200) setLogLeft(inv.fields.quantity);
       else if (inv.fields.item_id === 102) setCottonLeft(inv.fields.quantity);
     });
   }
-
-  // Rerender menus related to the current player's info
-  useEffect(() => {
-    setCurrentPlayerResources();
-
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skillProcesses]);
-
-  // Menus toggle
-  useEffect(() => {
-    if (!islandMenuFlag && !shipsMenuFlag) {
-      setActionQueueFlag(true);
-      setRankListFlag(true);
-    } else {
-      setActionQueueFlag(false);
-      setRankListFlag(false);
-    }
-  }, [islandMenuFlag, shipsMenuFlag]);
-
-  // Register all the event here inorder to capture all game event otherwise it may miss the event
-  useEffect(() => {
-    EventBus.on(
-      GameEventType.CallToConfirmSailing,
-      (destination: { x: number; y: number }, distance: any) => {
-        const { x, y } = getWorldCoordinate(destination.x, destination.y);
-        setSailDestinationCoordinate({
-          x: Math.round(x),
-          y: Math.round(y),
-          distance: Math.round(distance),
-        });
-      }
-    );
-
-    EventBus.on(
-      GameEventType.CallToCombat,
-      (initiatorRosterId: string, responderRosterId: string) => {
-        setCombatMenuFlag(true);
-        setCollidedRosters({
-          initiatorRosterId,
-          responderRosterId,
-        });
-      }
-    );
-
-    return () => {
-      EventBus.removeListener(GameEventType.CallToConfirmSailing);
-    };
-  });
 
   return (
     <>
@@ -237,10 +237,7 @@ export default function GameWindow({
         </div>
       ) : (
         <>
-          <NavItems
-            getIslandClicked={handleIslandCardClicked}
-            getShipsClicked={handleShipsClicked}
-          />
+          <NavItems getIslandClicked={handleIslandCardClicked} getShipsClicked={handleShipsClicked} />
 
           {islandFreeFlag && (
             <ClaimIslandForm
@@ -274,21 +271,9 @@ export default function GameWindow({
                 />
               )}
 
-              {bagMenuFlag && (
-                <BagMenu
-                  copperLeft={copperLeft}
-                  logLeft={logLeft}
-                  cottonLeft={cottonLeft}
-                />
-              )}
+              {bagMenuFlag && <BagMenu copperLeft={copperLeft} logLeft={logLeft} cottonLeft={cottonLeft} />}
 
-              {craftMenuFlag && (
-                <CraftMenu
-                  copperLeft={copperLeft}
-                  logLeft={logLeft}
-                  cottonLeft={cottonLeft}
-                />
-              )}
+              {craftMenuFlag && <CraftMenu copperLeft={copperLeft} logLeft={logLeft} cottonLeft={cottonLeft} />}
 
               <ActionButtons handleActionClick={handleActionClick} />
             </>
@@ -301,25 +286,25 @@ export default function GameWindow({
           {shipsMenuFlag && (
             <ShipsMenu
               closeShipsMenu={() => setShipsMenuFlag(false)}
-              ownedIsland={islandsInfo.filter(
-                ({ occupiedBy }) => occupiedBy === currentPlayerId
-              )}
+              ownedIsland={islandsInfo.filter(({ occupiedBy }) => occupiedBy === currentPlayerId)}
             />
           )}
 
-          {CombatMenuFlag && (
-            <CombatForm
-              // My hardcoding roster 3
-              // initiatorRosterId={"0xa9f0641158cade3f0f5f38e8845bd467b35f86603d56be9afb95b678eedc93f7"}
-              // Currently this is PVE
-              // responderRosterId={"0x2697083d4b3221a536610fc3054bd05ef2d614b5461b026d4ab2e8cd5e272409"}
-              handleCloseModal={() => setCombatMenuFlag(false)}
+          {CombatFormFlag && <CombatForm handleCloseModal={() => setCombatFormFlag(false)} />}
+          {CombatResultFlag && (
+            <CombatResultForm
+              combatId={""}
+              initiatorPlayerId={""}
+              responderPlayerId={""}
+              pointsReward={100}
+              combatResultFlag={false}
+              handleCloseModal={() => setCombatResultFlag(false)}
             />
           )}
         </>
       )}
 
-      <Game
+      <DynamicGameComponentWithNoSSR
         isPlayerConnected={Boolean(currentPlayerId)}
         islandsInfo={islandsInfo}
         islandClickedFlag={islandMenuFlag}

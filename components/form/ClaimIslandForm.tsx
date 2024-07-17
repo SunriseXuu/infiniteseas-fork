@@ -8,7 +8,7 @@ import toast from "react-hot-toast";
 import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
-import { waitForReceipt } from "@/actions/system.action";
+import { revalidateGame, waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID, MAP, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
 
@@ -53,11 +53,15 @@ export default function ClaimIslandForm({
 
       if (status === "success") {
         await refetchPlayer();
+        await revalidateGame();
+
         toast.custom(<TxToast title="Island claimed successfully!" digest={digest} />);
       } else toast.error(`Failed to claim island: ${error}`);
     } catch (error: any) {
       toast.error(`Failed to claim island: ${error.message}!`);
     }
+
+    handleCloseModal();
   }
 
   return (
@@ -67,7 +71,7 @@ export default function ClaimIslandForm({
           <p>Are you sure to</p>
           <p>claim this island?</p>
           <p>
-            X: {coordinateX}, Y: {coordinateY}
+            X: {(coordinateX - 2147483647) / 10}, Y: {(coordinateY - 2147483647) / 10}
           </p>
         </div>
 
