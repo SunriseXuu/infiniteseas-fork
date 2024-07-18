@@ -10,9 +10,11 @@ import { PLAY_NORMAL_CLICK } from "./audio";
 export default function NavItems({
   getIslandClicked,
   getShipsClicked,
+  getCombatHistoryClicked,
 }: {
   getIslandClicked: () => void;
   getShipsClicked: () => void;
+  getCombatHistoryClicked:() => void;
 }) {
   const { energyBalance } = useGlobalContext();
 
@@ -50,6 +52,15 @@ export default function NavItems({
           priority
           onClick={handlePointsButton}
         />
+        <Image
+          className="cursor-pointer"
+          src="/frontend/home/history.png"
+          alt="points"
+          width={50}
+          height={50}
+          priority
+          onClick={getCombatHistoryClicked}
+        />
       </div>
 
       {/* Energy bar */}
@@ -78,8 +89,8 @@ export default function NavItems({
           height={160}
           priority
           onClick={() => {
-            PLAY_NORMAL_CLICK()
-            getIslandClicked()
+            PLAY_NORMAL_CLICK();
+            getIslandClicked();
           }}
         />
         <Image
