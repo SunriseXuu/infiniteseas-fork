@@ -11,7 +11,7 @@ import Game from "@/components/game/Game";
 import NavItems from "@/components/shared/NavItems";
 import IslandTopbar from "@/components/shared/IslandTopbar";
 import ActionButtons from "@/components/shared/ActionButtons";
-import RankList from "@/components/shared/RankList";
+import RankList from "@/components/shared/Leaderboard";
 import ActionQueue from "@/components/shared/ActionQueue";
 import IslandProductMenu from "@/components/menus/IslandProductMenu";
 import ShipsMenu from "@/components/menus/ShipsMenu";

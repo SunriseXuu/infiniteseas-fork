@@ -1,7 +1,9 @@
 "use client";
 
+import { useState } from "react";
 import Image from "next/image";
 
+import Leaderboard from "@/components/shared/Leaderboard";
 import EnergyFaucetForm from "@/components/form/EnergyFaucetForm";
 
 import { useGlobalContext } from "@/context/GlobalContext";
@@ -14,16 +16,14 @@ export default function NavItems({
 }: {
   getIslandClicked: () => void;
   getShipsClicked: () => void;
-  getCombatHistoryClicked:() => void;
+  getCombatHistoryClicked: () => void;
 }) {
+  const [leaderboardFlag, setLeaderBoardFlag] = useState<boolean>(false);
+
   const { energyBalance } = useGlobalContext();
 
   function handleSettingButton() {
     console.log("Here is setting button");
-  }
-
-  function handlePointsButton() {
-    console.log("Here is points button");
   }
 
   function handleEnergyBar() {
@@ -50,7 +50,7 @@ export default function NavItems({
           width={50}
           height={50}
           priority
-          onClick={handlePointsButton}
+          onClick={() => setLeaderBoardFlag(true)}
         />
         <Image
           className="cursor-pointer"
@@ -78,6 +78,9 @@ export default function NavItems({
 
       {/* Faucet */}
       <EnergyFaucetForm />
+
+      {/* Leaderboard */}
+      {leaderboardFlag && <Leaderboard />}
 
       {/* Bottom-right cards */}
       <div className="flex items-center fixed bottom-2 right-6 gap-1 z-40">
