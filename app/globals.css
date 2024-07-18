@@ -17,24 +17,30 @@
   src: url("/font/IMFellDoublePica-Regular.ttf");
 }
 
-
+/* Scroll bar */
 .scrollbar::-webkit-scrollbar {
   width: 20px;
 }
-
 .scrollbar::-webkit-scrollbar-track {
   background-image: url("/frontend/scrollbar/scrollbar-bg.png");
   background-size: contain;
   background-repeat: no-repeat;
   background-size: 100%;
 }
-
 .scrollbar::-webkit-scrollbar-thumb {
   background-image: url("/frontend/scrollbar/scrollbar.png");
   background-size: contain;
   background-repeat: no-repeat;
 }
-
 .scrollbar::-webkit-scrollbar-thumb:hover {
   cursor: pointer;
+}
+/* Hide scrollbar for Chrome, Safari and Opera */
+.scrollbar-hidden::-webkit-scrollbar {
+  display: none;
+}
+/* Hide scrollbar for IE, Edge and Firefox */
+.scrollbar-hidden {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
 }

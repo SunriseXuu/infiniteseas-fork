@@ -62,6 +62,7 @@ export async function suiPlayerRosters({ playerId }: { playerId: string }) {
         coordinatesUpdatedAt: content.coordinates_updated_at,
         updatedCoordinates: content.updated_coordinates.fields,
         targetCoordinates: content.target_coordinates,
+        durationLeft: content.sail_duration,
         shipIds: content.ship_ids,
         shipsId: content.ships.fields.id.id,
         shipsCount: Number(content.ships.fields.size),

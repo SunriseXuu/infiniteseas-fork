@@ -46,7 +46,33 @@ export async function getSailDurationAndCost({
 // @param status 0: STOP; 1: SAILING; 2: BATTLING; 3: DESTROIED
 export async function getRostersByStatus({ status }: { status: number }) {
   const { data: rosters } = await axios.get(`${INDEXER_BASE_URL}/Rosters?status=${status}`);
-  return rosters;
+
+  const suiRosters = await Promise.all(
+    rosters.map(async (roster: { id_: any }) => {
+      const suiData = await client.getObject({ id: roster.id_, options: { showContent: true } });
+      // @ts-ignore
+      const content = suiData.data?.content.fields;
+
+      const suiRoster = {
+        id_: roster.id_,
+        coordinatesUpdatedAt: content.coordinates_updated_at,
+        updatedCoordinates: content.updated_coordinates.fields,
+        targetCoordinates: content.target_coordinates,
+        durationLeft: content.sail_duration,
+        shipIds: content.ship_ids,
+        shipsId: content.ships.fields.id.id,
+        shipsCount: Number(content.ships.fields.size),
+        energyVault: Number(content.energy_vault),
+        environmentOwned: content.environment_owned,
+        speed: Number(content.speed),
+        status: Number(content.status),
+      };
+
+      return suiRoster;
+    })
+  );
+
+  return suiRosters;
 }
 
 export async function getPveEnemies() {
