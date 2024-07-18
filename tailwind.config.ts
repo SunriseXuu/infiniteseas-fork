@@ -17,14 +17,17 @@ const config: Config = {
         "paper-row": "url('/frontend/frame/paper-frame-row.png')",
         "paper-col": "url('/frontend/frame/paper-frame-col.png')",
         "frame-topbar": "url('/frontend/frame/topbar-frame.png')",
-        "frame-rank": "url('/frontend/frame/rank-frame.png')",
         "frame-roster": "url('/frontend/frame/roster-frame.png')",
         "frame-ship": "url('/frontend/frame/ship-frame.png')",
         "frame-player": "url('/frontend/frame/player-frame.png')",
         "frame-claim": "url('/frontend/frame/claim-frame.png')",
         "frame-btn": "url('/frontend/frame/btn-frame.png')",
         "frame-prod": "url('/frontend/frame/prod-frame.png')",
-        "frame-progress": "url('/frontend/frame/progress-frame.png')",
+      },
+      scrollbarHide: {
+        "&::-webkit-scrollbar": { display: "none" },
+        "-ms-overflow-style": "none", // IE and Edge
+        "scrollbar-width": "none", // Firefox
       },
     },
   },

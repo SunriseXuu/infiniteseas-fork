@@ -75,12 +75,11 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
           tx.object("0x6"),
           tx.object(energyObjectIds[0]),
           tx.pure.u64(sailingCost.energyCost),
+          tx.pure.u64(sailingCost.durationLeft),
         ],
       });
 
-      const { digest } = await signAndExecuteTransactionAsync({
-        transaction: tx,
-      });
+      const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("The transaction is sent to the blockchain, checking the result...");
 
       const { status, error } = await waitForReceipt({ digest });
@@ -95,11 +94,11 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
         endSail(true);
       } else {
         toast.error(`Failed to start sailing: ${error}!`);
-        endSail()
+        endSail();
       }
     } catch (error: any) {
       toast.error(`Failed to start sailing: ${error.message}!`);
-      endSail()
+      endSail();
     }
 
     setSailDestinationCoordinate(null);

@@ -7,10 +7,11 @@ import { EventBus } from "@/game/EventBus";
 import { getWorldCoordinate } from "@/game/utils/math";
 import { GameEventType } from "@/game/constant";
 
+import Game from "@/components/game/Game";
 import NavItems from "@/components/shared/NavItems";
 import IslandTopbar from "@/components/shared/IslandTopbar";
 import ActionButtons from "@/components/shared/ActionButtons";
-import RankList from "@/components/shared/RankList";
+import RankList from "@/components/shared/Leaderboard";
 import ActionQueue from "@/components/shared/ActionQueue";
 import IslandProductMenu from "@/components/menus/IslandProductMenu";
 import ShipsMenu from "@/components/menus/ShipsMenu";
@@ -20,7 +21,7 @@ import ClaimIslandForm from "@/components/form/ClaimIslandForm";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 import CombatForm from "@/components/form/CombatForm";
 import CombatResultForm from "@/components/form/CombatResultForm";
-import Game from "@/components/game/Game";
+import CombatHistoryMenu from "@/components/menus/CombatHistoryMenu";
 
 import { suiPlayerInfo } from "@/actions/player.action";
 import { getRostersByStatus, getPveEnemies } from "@/actions/ship.action";
@@ -64,8 +65,9 @@ export default function GameWindow({
   const [bagMenuFlag, setBagMenuFlag] = useState<boolean>(false);
   const [craftMenuFlag, setCraftMenuFlag] = useState<boolean>(false);
   const [shipsMenuFlag, setShipsMenuFlag] = useState<boolean>(false);
-  const [CombatFormFlag, setCombatFormFlag] = useState<boolean>(false);
-  const [CombatResultFlag, setCombatResultFlag] = useState<boolean>(false);
+  const [combatFormFlag, setCombatFormFlag] = useState<boolean>(false);
+  const [combatResultFlag, setCombatResultFlag] = useState<boolean>(false);
+  const [combatHistoryFlag, setCombatHistoryFlag] = useState<boolean>(false);
 
   // Other things that needs to be synchronized
   const [productType, setProductType] = useState<string>("ore");
@@ -235,7 +237,11 @@ export default function GameWindow({
         </div>
       ) : (
         <>
-          <NavItems getIslandClicked={handleIslandCardClicked} getShipsClicked={handleShipsClicked} />
+          <NavItems
+            getIslandClicked={handleIslandCardClicked}
+            getShipsClicked={handleShipsClicked}
+            getCombatHistoryClicked={() => setCombatHistoryFlag(true)}
+          />
 
           {islandFreeFlag && (
             <ClaimIslandForm
@@ -288,8 +294,8 @@ export default function GameWindow({
             />
           )}
 
-          {CombatFormFlag && <CombatForm handleCloseModal={() => setCombatFormFlag(false)} />}
-          {CombatResultFlag && (
+          {combatFormFlag && <CombatForm handleCloseModal={() => setCombatFormFlag(false)} />}
+          {combatResultFlag && (
             <CombatResultForm
               combatId={""}
               initiatorPlayerId={""}
@@ -298,6 +304,9 @@ export default function GameWindow({
               combatResultFlag={false}
               handleCloseModal={() => setCombatResultFlag(false)}
             />
+          )}
+          {combatHistoryFlag && (
+            <CombatHistoryMenu handleCloseMenu={() => setCombatResultFlag(false)} getCombatTx={() => console.log()} />
           )}
         </>
       )}
