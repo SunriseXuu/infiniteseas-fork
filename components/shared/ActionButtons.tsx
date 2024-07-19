@@ -4,7 +4,7 @@ import Image from "next/image";
 
 export default function ActionButtons({ handleActionClick }: { handleActionClick: (flag: string) => void }) {
   const buttonData = [
-    { id: 0, flag: "bag", count: "", iconUrl: "/frontend/product/Inventory.png" },
+    { id: 0, flag: "inventory", count: "", iconUrl: "/frontend/product/Inventory.png" },
     { id: 1, flag: "ore", count: "", iconUrl: "/frontend/product/mine.png" },
     { id: 2, flag: "wood", count: "", iconUrl: "/frontend/product/cut.png" },
     { id: 3, flag: "seed", count: "", iconUrl: "/frontend/product/plant.png" },
