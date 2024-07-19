@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 
-export default function BagMenu({
+export default function InventoryMenu({
   copperLeft,
   logLeft,
   cottonLeft,
@@ -11,7 +11,7 @@ export default function BagMenu({
   logLeft: number;
   cottonLeft: number;
 }) {
-  const bagSpaces = [
+  const spaces = [
     { id: 0, count: copperLeft, iconUrl: "/frontend/resource/copper.png" },
     { id: 1, count: logLeft, iconUrl: "/frontend/resource/tree.png" },
     { id: 2, count: cottonLeft, iconUrl: "/frontend/resource/cotton.png" },
@@ -36,7 +36,7 @@ export default function BagMenu({
 
   return (
     <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-2/5 z-40 flex flex-col bg-center bg-no-repeat bg-paper-row bg-[length:100%_100%] text-white flex-1 grid grid-cols-5 gap-6 p-12">
-      {bagSpaces.map((space) => (
+      {spaces.map((space) => (
         <div
           key={space.id}
           className="w-full aspect-[1] relative flex justify-center items-center border-2 border-transparent bg-center bg-no-repeat bg-frame-sm bg-[length:100%_100%] cursor-pointer"

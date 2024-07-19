@@ -11,11 +11,10 @@ import Game from "@/components/game/Game";
 import NavItems from "@/components/shared/NavItems";
 import IslandTopbar from "@/components/shared/IslandTopbar";
 import ActionButtons from "@/components/shared/ActionButtons";
-import RankList from "@/components/shared/Leaderboard";
 import ActionQueue from "@/components/shared/ActionQueue";
 import IslandProductMenu from "@/components/menus/IslandProductMenu";
 import ShipsMenu from "@/components/menus/ShipsMenu";
-import BagMenu from "@/components/menus/BagMenu";
+import InventoryMenu from "@/components/menus/InventoryMenu";
 import CraftMenu from "@/components/menus/CraftMenu";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
@@ -30,6 +29,7 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
 import { formatResource } from "@/utils/resources";
+import DailyQuestMenu from "../menus/DailyQuest";
 
 export default function GameWindow({
   islandsInfo,
@@ -62,12 +62,13 @@ export default function GameWindow({
   const [islandTopbarFlag, setIslandTopbarFlag] = useState<boolean>(false);
   const [islandMenuFlag, setIslandMenuFlag] = useState<boolean>(false);
   const [islandProductMenuFlag, setIslandProductMenuFlag] = useState<boolean>(false);
-  const [bagMenuFlag, setBagMenuFlag] = useState<boolean>(false);
+  const [inventoryMenuFlag, setInventoryMenuFlag] = useState<boolean>(false);
   const [craftMenuFlag, setCraftMenuFlag] = useState<boolean>(false);
   const [shipsMenuFlag, setShipsMenuFlag] = useState<boolean>(false);
   const [combatFormFlag, setCombatFormFlag] = useState<boolean>(false);
   const [combatResultFlag, setCombatResultFlag] = useState<boolean>(false);
   const [combatHistoryFlag, setCombatHistoryFlag] = useState<boolean>(false);
+  const [dailyQuestFlag, setDailyQuestFlag] = useState<boolean>(false);
 
   // Other things that needs to be synchronized
   const [productType, setProductType] = useState<string>("ore");
@@ -197,13 +198,13 @@ export default function GameWindow({
       if (flag === productType) setIslandProductMenuFlag((prev) => !prev);
       else setIslandProductMenuFlag(true);
 
-      setBagMenuFlag(false);
+      setInventoryMenuFlag(false);
       setCraftMenuFlag(false);
     }
 
     // Inventory button
-    else if (flag === "bag") {
-      setBagMenuFlag((prev) => !prev);
+    else if (flag === "inventory") {
+      setInventoryMenuFlag((prev) => !prev);
       setIslandProductMenuFlag(false);
       setCraftMenuFlag(false);
     }
@@ -212,7 +213,7 @@ export default function GameWindow({
     else if (flag === "craft") {
       setCraftMenuFlag((prev) => !prev);
       setIslandProductMenuFlag(false);
-      setBagMenuFlag(false);
+      setInventoryMenuFlag(false);
     }
   }
 
@@ -241,6 +242,7 @@ export default function GameWindow({
             getIslandClicked={handleIslandCardClicked}
             getShipsClicked={handleShipsClicked}
             getCombatHistoryClicked={() => setCombatHistoryFlag(true)}
+            getDailyQuestClicked={() => setDailyQuestFlag(true)}
           />
 
           {islandFreeFlag && (
@@ -275,7 +277,7 @@ export default function GameWindow({
                 />
               )}
 
-              {bagMenuFlag && <BagMenu copperLeft={copperLeft} logLeft={logLeft} cottonLeft={cottonLeft} />}
+              {inventoryMenuFlag && <InventoryMenu copperLeft={copperLeft} logLeft={logLeft} cottonLeft={cottonLeft} />}
 
               {craftMenuFlag && <CraftMenu copperLeft={copperLeft} logLeft={logLeft} cottonLeft={cottonLeft} />}
 
@@ -284,8 +286,6 @@ export default function GameWindow({
           )}
 
           {actionQueueFlag && <ActionQueue />}
-
-          {/* {rankListFlag && <RankList />} */}
 
           {shipsMenuFlag && (
             <ShipsMenu
@@ -306,8 +306,10 @@ export default function GameWindow({
             />
           )}
           {combatHistoryFlag && (
-            <CombatHistoryMenu handleCloseMenu={() => setCombatResultFlag(false)} getCombatTx={() => console.log()} />
+            <CombatHistoryMenu handleCloseMenu={() => setCombatHistoryFlag(false)} getCombatTx={() => console.log()} />
           )}
+
+          {dailyQuestFlag && <DailyQuestMenu handleCloseMenu={() => setDailyQuestFlag(false)} />}
         </>
       )}
 
