@@ -39,6 +39,11 @@ export default function CombatForm({ handleCloseModal }: { handleCloseModal: () 
           tx.object(collidedRosters?.initiatorRosterId),
           tx.object(collidedRosters?.responderRosterId),
           tx.object("0x6"),
+          // TODO: provide initiatorRoster and responderRoster coordinates here
+          tx.pure.u32(0), // initiatorRoster x
+          tx.pure.u32(0), // initiatorRoster y
+          tx.pure.u32(0), // responderRoster x
+          tx.pure.u32(0), // responderRoster y
         ],
       });
 

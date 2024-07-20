@@ -76,6 +76,9 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
           tx.object(energyObjectIds[0]),
           tx.pure.u64(sailingCost.energyCost),
           tx.pure.u64(sailingCost.durationLeft),
+          // TODO: provide roster by rosterId current coordinates here
+          tx.pure.u32(0),
+          tx.pure.u32(0),
         ],
       });
 
