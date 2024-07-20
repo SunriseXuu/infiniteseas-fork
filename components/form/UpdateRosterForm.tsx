@@ -24,7 +24,8 @@ export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_aggregate::update_location`,
-        arguments: [tx.object(rosterId), tx.object("0x6")],
+        // TODO: provide roster by rosterId current coordinates here
+        arguments: [tx.object(rosterId), tx.object("0x6"), tx.pure.u32(0), tx.pure.u32(0)],
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });

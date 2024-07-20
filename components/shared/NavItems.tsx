@@ -52,7 +52,7 @@ export default function NavItems({
           width={50}
           height={50}
           priority
-          onClick={() => setLeaderBoardFlag(true)}
+          onClick={() => setLeaderBoardFlag(prev => !prev)}
         />
         <Image
           className="cursor-pointer"

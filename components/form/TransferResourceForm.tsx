@@ -107,6 +107,9 @@ export default function TransferResourceForm({
           tx.object(shipId),
           tx.pure(resources),
           tx.pure(quantities),
+          // TODO: provide roster by rosterId current coordinates here
+          tx.pure.u32(0),
+          tx.pure.u32(0),
         ],
       });
 
