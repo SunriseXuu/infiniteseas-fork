@@ -13,10 +13,12 @@ export default function NavItems({
   getIslandClicked,
   getShipsClicked,
   getCombatHistoryClicked,
+  getDailyQuestClicked,
 }: {
   getIslandClicked: () => void;
   getShipsClicked: () => void;
   getCombatHistoryClicked: () => void;
+  getDailyQuestClicked: () => void;
 }) {
   const [leaderboardFlag, setLeaderBoardFlag] = useState<boolean>(false);
 
@@ -46,20 +48,29 @@ export default function NavItems({
         <Image
           className="cursor-pointer"
           src="/frontend/home/points.png"
-          alt="points"
+          alt="points-button"
           width={50}
           height={50}
           priority
-          onClick={() => setLeaderBoardFlag(true)}
+          onClick={() => setLeaderBoardFlag(prev => !prev)}
         />
         <Image
           className="cursor-pointer"
           src="/frontend/home/history.png"
-          alt="points"
+          alt="history-button"
           width={50}
           height={50}
           priority
           onClick={getCombatHistoryClicked}
+        />
+        <Image
+          className="cursor-pointer"
+          src="/frontend/home/daily-quest.png"
+          alt="daily-quest-button"
+          width={50}
+          height={50}
+          priority
+          onClick={getDailyQuestClicked}
         />
       </div>
 

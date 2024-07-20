@@ -47,7 +47,7 @@ export async function getSailDurationAndCost({
 export async function getRostersByStatus({ status }: { status: number }) {
   const { data: rosters } = await axios.get(`${INDEXER_BASE_URL}/Rosters?status=${status}`);
 
-  const suiRosters = await Promise.all(
+  const suiPvpRosters = await Promise.all(
     rosters.map(async (roster: { id_: any }) => {
       const suiData = await client.getObject({ id: roster.id_, options: { showContent: true } });
       // @ts-ignore
@@ -72,10 +72,36 @@ export async function getRostersByStatus({ status }: { status: number }) {
     })
   );
 
-  return suiRosters;
+  return suiPvpRosters;
 }
 
 export async function getPveEnemies() {
   const { data: pveEnemies } = await axios.get(`${INDEXER_BASE_URL}/Rosters?environmentOwned=${true}`);
-  return pveEnemies;
+
+  const suiPveEnemies = await Promise.all(
+    pveEnemies.map(async (roster: { id_: any }) => {
+      const suiData = await client.getObject({ id: roster.id_, options: { showContent: true } });
+      // @ts-ignore
+      const content = suiData.data?.content.fields;
+
+      const suiRoster = {
+        id_: roster.id_,
+        coordinatesUpdatedAt: content.coordinates_updated_at,
+        updatedCoordinates: content.updated_coordinates.fields,
+        targetCoordinates: content.target_coordinates,
+        durationLeft: content.sail_duration,
+        shipIds: content.ship_ids,
+        shipsId: content.ships.fields.id.id,
+        shipsCount: Number(content.ships.fields.size),
+        energyVault: Number(content.energy_vault),
+        environmentOwned: content.environment_owned,
+        speed: Number(content.speed),
+        status: Number(content.status),
+      };
+
+      return suiRoster;
+    })
+  );
+
+  return suiPveEnemies;
 }

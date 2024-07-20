@@ -13,7 +13,6 @@ export interface ICollidedRoaster {
   responderRosterId: string;
 }
 
-
 type GameContextType = {
   sailDestinationCoordinate: ICoordinate | null;
   setSailDestinationCoordinate: React.Dispatch<React.SetStateAction<ICoordinate | null>>;
@@ -32,14 +31,15 @@ export function useGameContext(): GameContextType {
 
 export default function GameContextProvider({ children }: { children: React.ReactNode }) {
   const [sailDestinationCoordinate, setSailDestinationCoordinate] = useState<ICoordinate | null>(null);
-  const [collidedRosters, setCollidedRosters] = useState<ICollidedRoaster | null>(null)
+  const [collidedRosters, setCollidedRosters] = useState<ICollidedRoaster | null>(null);
+
   return (
     <GameContext.Provider
       value={{
         sailDestinationCoordinate,
         setSailDestinationCoordinate,
         collidedRosters,
-        setCollidedRosters
+        setCollidedRosters,
       }}
     >
       {children}
