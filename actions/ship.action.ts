@@ -105,3 +105,8 @@ export async function getPveEnemies() {
 
   return suiPveEnemies;
 }
+
+export async function getAllRosterIds() {
+  const { data: allRosterIds } = await axios.get(`${INDEXER_BASE_URL}/rosterExtends/allRosterIds`);
+  return allRosterIds;
+}
