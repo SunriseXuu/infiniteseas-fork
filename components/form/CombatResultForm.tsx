@@ -49,7 +49,7 @@ export default function CombatResultForm({
     }
 
     getCombatResults();
-  }, []);
+  }, [combatId]);
 
   // Choice 0 means cancel collect, 1 means collect
   async function collectCaptureAction(choice: 0 | 1) {

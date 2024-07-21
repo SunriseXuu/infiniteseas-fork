@@ -8,6 +8,7 @@ import Countdown from "@/components/ui/Countdown";
 import { getSailDurationAndCost } from "@/actions/ship.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { calculateTimeLeftInSec } from "@/utils/tools";
+import { IRoster } from "@/app/page";
 
 export default function ActionQueue() {
   const [productQueue, setProductQueue] = useState<any[]>([]);
@@ -53,17 +54,17 @@ export default function ActionQueue() {
   useEffect(() => {
     async function rosterWatcher() {
       const queue = await Promise.all(
-        playerRosters.map(async (roster, index) => {
+        playerRosters.map(async (roster: IRoster, index) => {
           const action = "Sailing";
           const resource = `Roster ${index}`;
 
-          const { durationLeft } = await getSailDurationAndCost({
-            distance: 500, // TODO
-            rosterSpeed: roster.speed,
-            shipsCount: roster.shipsCount,
-          });
+          // const { durationLeft } = await getSailDurationAndCost({
+          //   distance: 500, // TODO
+          //   rosterSpeed: roster.speed,
+          //   shipsCount: roster.shipsCount,
+          // });
 
-          const timeLeft = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, durationLeft);
+          const timeLeft = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
 
           return {
             ...roster,

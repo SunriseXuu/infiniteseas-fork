@@ -12,6 +12,8 @@ import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { useGameContext } from "@/context/GameContext";
+import { MainGame } from "@/game/scenes/MainGame";
 
 export default function TransferResourceForm({
   rosterId,
@@ -31,6 +33,7 @@ export default function TransferResourceForm({
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { currentPlayerId, refetchPlayer } = useGlobalContext();
+  const { gameRef } = useGameContext();
 
   // This action can transfer resouces among ships.
   // Only ships belong to one roster can execute this action.
@@ -97,6 +100,7 @@ export default function TransferResourceForm({
 
       const resources = bcs.vector(bcs.u32()).serialize([301, 200, 102]).toBytes();
       const quantities = bcs.vector(bcs.u32()).serialize([shipCopper, shipLog, shipCotton]).toBytes();
+      const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition('ship', rosterId)
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_aggregate::${functionName}`,
@@ -107,9 +111,8 @@ export default function TransferResourceForm({
           tx.object(shipId),
           tx.pure(resources),
           tx.pure(quantities),
-          // TODO: provide roster by rosterId current coordinates here
-          tx.pure.u32(0),
-          tx.pure.u32(0),
+          tx.pure.u32(rosterPosition.x),
+          tx.pure.u32(rosterPosition.y),
         ],
       });
 

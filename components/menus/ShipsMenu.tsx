@@ -36,6 +36,7 @@ interface IShip {
   defense: any;
   speed: any;
   hp: any;
+  rosterId: string;
   inventory: any;
   iconUrl: string;
   name: string;
@@ -103,7 +104,7 @@ export default function ShipsMenu({
   };
 
   function startToSail() {
-    EventBus.emit(GameEventType.StartSailing, "0x1");
+    EventBus.emit(GameEventType.StartSailing, rosterToRender()[0].rosterId);
     setIsSailing(true);
     toast("Right click to select your destination!");
   }
@@ -136,7 +137,7 @@ export default function ShipsMenu({
 
     return resources.map((value, index) => ({ ...value, index: index }));
   }, [rosterToRender, ownedIsland]);
-
+  
   // Use context to render different rosters in real-time
   useEffect(() => {
     async function initRosters() {
@@ -151,11 +152,13 @@ export default function ShipsMenu({
           });
 
           ships.push({
+            rosterId: playerRosters[i].id_,
             iconUrl: "/frontend/resource/boat-sm.png",
             name: `R-${i}, SHIP-${j}`,
             ...shipInfo,
           });
           allShips.push({
+            rosterId: playerRosters[i].id_,
             iconUrl: "/frontend/resource/boat-sm.png",
             name: `R-${i}, SHIP-${j}`,
             ...shipInfo,
@@ -175,6 +178,11 @@ export default function ShipsMenu({
     initRosters();
   }, [playerRosters]);
 
+  useEffect(() => {
+    EventBus.emit(GameEventType.ToggleInteraction, false)
+    return () => { EventBus.emit(GameEventType.ToggleInteraction, true)}
+  }, [])
+  
   return (
     <>
       {!isSailing ? (

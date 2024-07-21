@@ -1,5 +1,6 @@
 "use client";
 
+import { IRefPhaserGame } from "@/game/PhaserGame";
 import { createContext, useState, useContext } from "react";
 
 interface ICoordinate {
@@ -18,6 +19,8 @@ type GameContextType = {
   setSailDestinationCoordinate: React.Dispatch<React.SetStateAction<ICoordinate | null>>;
   collidedRosters: ICollidedRoaster | null;
   setCollidedRosters: React.Dispatch<React.SetStateAction<ICollidedRoaster | null>>;
+  gameRef: IRefPhaserGame | null;
+  setGameRef: React.Dispatch<React.SetStateAction<IRefPhaserGame | null>>;
 };
 
 const GameContext = createContext<GameContextType | undefined>(undefined);
@@ -32,6 +35,7 @@ export function useGameContext(): GameContextType {
 export default function GameContextProvider({ children }: { children: React.ReactNode }) {
   const [sailDestinationCoordinate, setSailDestinationCoordinate] = useState<ICoordinate | null>(null);
   const [collidedRosters, setCollidedRosters] = useState<ICollidedRoaster | null>(null);
+  const [gameRef, setGameRef] = useState<IRefPhaserGame | null>(null);
 
   return (
     <GameContext.Provider
@@ -40,6 +44,8 @@ export default function GameContextProvider({ children }: { children: React.Reac
         setSailDestinationCoordinate,
         collidedRosters,
         setCollidedRosters,
+        gameRef, 
+        setGameRef
       }}
     >
       {children}

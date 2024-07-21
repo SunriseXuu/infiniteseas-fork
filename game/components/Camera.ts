@@ -15,4 +15,6 @@ export const createCamera = (worldScene: MainGame) => {
 
   worldScene.cameras.main.startFollow(worldScene.cameraDolly);
   worldScene.cameras.main.setZoom();
+
+  worldScene.cameras.main.shakeEffect
 };

@@ -64,7 +64,7 @@ export class PathFinding {
       if (drawOnMap) {
         this.overlay = this.world.add
           .graphics()
-          .setDepth(3)
+          .setDepth(4)
           .fillStyle(0x000000, 0.2)
           .fillRect(0, 0, this.world.size, this.world.size)
           .setBlendMode(Phaser.BlendModes.MULTIPLY);
@@ -72,7 +72,7 @@ export class PathFinding {
         const maskShape = this.world.make.graphics({ x: 0, y: 0 });
         occupiedTiles.forEach((value) => {
           maskShape
-            .setDepth(3)
+            .setDepth(4)
             .fillStyle(0xffffff, 0.8)
             .beginPath()
             .fillRect(value.x, value.y, 50, 50)
@@ -125,7 +125,8 @@ export class PathFinding {
           x * PATHFINDING_GRID_SIZE,
           y * PATHFINDING_GRID_SIZE,
         ]);
-        curve.createSplineCurve(actualPath, displacement);
+        actualPath.unshift([startX, startY])
+        curve.createSplineCurve(actualPath, displacement);        
         curve.setVisibility(showCurve)
         EventBus.emit(GameEventType.CallToConfirmSailing, {x: endX, y: endY}, curve.getDistance());
       }

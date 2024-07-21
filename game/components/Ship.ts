@@ -8,7 +8,6 @@ declare global {
         x: number,
         y: number,
         texture: string,
-        owner: string,
         id: string,
         frame?: string | number
       ): Ship;
@@ -17,7 +16,6 @@ declare global {
 }
 
 export default class Ship extends Phaser.Physics.Arcade.Sprite {
-  owner: string;
   shipColor = "red-ship";
   prevX;
   prevY;
@@ -32,14 +30,12 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
     x: number,
     y: number,
     texture: string,
-    owner: string,
     id: string,
     frame?: string | number
   ) {
     super(scene, x, y, texture, frame);
     this.prevX = x;
     this.prevY = y;
-    this.owner = owner;
     this.id = id;
     this.curve = new Curves(this.scene as MainGame);
   }
@@ -116,7 +112,6 @@ Phaser.GameObjects.GameObjectFactory.register(
     x: number,
     y: number,
     texture: string,
-    owner: string,
     id: string,
     frame?: string | number
   ) {
@@ -125,10 +120,11 @@ Phaser.GameObjects.GameObjectFactory.register(
       x,
       y,
       texture,
-      owner,
       id,
       frame
-    ).setDepth(2);
+    ).setDepth(3);
+    
+    sprite.postFX?.addShadow(0,0, 0.05, 1, 0x000, 3, 1);
 
     this.displayList.add(sprite);
     this.updateList.add(sprite);
