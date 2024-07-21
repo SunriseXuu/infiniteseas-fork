@@ -92,7 +92,7 @@ export default function EnergyFaucetForm() {
           </button>
 
           <button
-            className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-sm px-4 py-1 -mt-1.5 gap-2 z-0"
+            className="w-36 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center text-sm py-1 -mt-1.5 gap-2 z-0"
             type="button"
           >
             {timeLeftInSec === 0 ? "Available now" : `Available in ${formatTimeFromSec(timeLeftInSec)}`}
