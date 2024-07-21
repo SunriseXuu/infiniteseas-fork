@@ -10,22 +10,25 @@ import toast from "react-hot-toast";
 import { waitForReceipt } from "@/actions/system.action";
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { useGameContext } from "@/context/GameContext";
+import { MainGame } from "@/game/scenes/MainGame";
 
 export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { currentPlayerId, refetchPlayer } = useGlobalContext();
+  const { gameRef } = useGameContext();
 
   async function updateRosterAction() {
     if (!currentPlayerId) return;
 
     try {
       const tx = new Transaction();
+      const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition('ship', rosterId)
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_aggregate::update_location`,
-        // TODO: provide roster by rosterId current coordinates here
-        arguments: [tx.object(rosterId), tx.object("0x6"), tx.pure.u32(0), tx.pure.u32(0)],
+        arguments: [tx.object(rosterId), tx.object("0x6"), tx.pure.u32(rosterPosition.x), tx.pure.u32(rosterPosition.y)],
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });

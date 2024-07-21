@@ -41,6 +41,8 @@ Phaser.GameObjects.GameObjectFactory.register(
   ) {
     const sprite = new Island(this.scene, x, y, texture, frame).setDepth(2)
 
+    sprite.postFX?.addShadow(0,0, 0.05, 1, 0x000, 3, 1);
+
     this.displayList.add(sprite);
     this.updateList.add(sprite);
     (this.scene as MainGame).islandsGroup.add(sprite);

@@ -25,8 +25,8 @@ export default function Leaderboard() {
       </div>
 
       <div className="flex flex-col items-center min-h-[240px] max-h-[260px] overflow-y-auto scrollbar-hidden font-medium">
-        {rankings.map((rank) => (
-          <div className="w-full flex justify-between items-center border-b-[1px] border-b-yellow-600 px-9 py-1.5">
+        {rankings.map((rank, index) => (
+          <div key={index} className="w-full flex justify-between items-center border-b-[1px] border-b-yellow-600 px-9 py-1.5">
             <p>{rank.ranking}</p>
             <p>{rank.playerName}</p>
             <p>{rank.points}</p>

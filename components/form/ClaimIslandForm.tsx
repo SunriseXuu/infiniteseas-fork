@@ -1,9 +1,11 @@
 "use client";
 
+import { useTransition } from 'react';
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
 import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
@@ -11,6 +13,7 @@ import TxToast from "@/components/shared/TxToast";
 import { revalidateGame, waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID, MAP, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
+import { getLocalCoordinate } from "@/game/utils/math";
 
 export default function ClaimIslandForm({
   coordinateX,
@@ -21,9 +24,13 @@ export default function ClaimIslandForm({
   coordinateY: number;
   handleCloseModal: () => void;
 }) {
+  const router = useRouter();
+  const [isPending, startTransition] = useTransition();
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { currentPlayerId, refetchPlayer } = useGlobalContext();
+
+  const {x, y} = getLocalCoordinate(coordinateX, coordinateY)
 
   async function claimIslandAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -54,7 +61,11 @@ export default function ClaimIslandForm({
       if (status === "success") {
         await refetchPlayer();
         await revalidateGame();
-
+        startTransition(() => {
+          // Refresh the current route and fetch new data from the server without
+          // losing client-side browser or React state.
+          router.refresh();
+        });
         toast.custom(<TxToast title="Island claimed successfully!" digest={digest} />);
       } else toast.error(`Failed to claim island: ${error}`);
     } catch (error: any) {
@@ -71,7 +82,7 @@ export default function ClaimIslandForm({
           <p>Are you sure to</p>
           <p>claim this island?</p>
           <p>
-            X: {(coordinateX - 2147483647) / 10}, Y: {(coordinateY - 2147483647) / 10}
+            X: {x}, Y: {y}
           </p>
         </div>
 

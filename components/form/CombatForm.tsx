@@ -16,12 +16,13 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
 import { MAIN_PACKAGE_ID } from "@/constant";
+import { MainGame } from "@/game/scenes/MainGame";
 
 export default function CombatForm({ handleCloseModal }: { handleCloseModal: () => void }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, playerRosters, refetchPlayer } = useGlobalContext();
-  const { collidedRosters, setCollidedRosters } = useGameContext();
+  const { currentPlayerId, refetchPlayer } = useGlobalContext();
+  const { collidedRosters, setCollidedRosters, gameRef } = useGameContext();
 
   async function combatAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -32,6 +33,9 @@ export default function CombatForm({ handleCloseModal }: { handleCloseModal: () 
       if (!collidedRosters?.initiatorRosterId || !collidedRosters?.responderRosterId) return;
       const tx = new Transaction();
 
+      const initiatorRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition('ship', collidedRosters.initiatorRosterId)
+      const responderRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition('ship', collidedRosters.responderRosterId)
+
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::ship_battle_service::initiate_battle_and_auto_play_till_end`,
         arguments: [
@@ -39,11 +43,10 @@ export default function CombatForm({ handleCloseModal }: { handleCloseModal: () 
           tx.object(collidedRosters?.initiatorRosterId),
           tx.object(collidedRosters?.responderRosterId),
           tx.object("0x6"),
-          // TODO: provide initiatorRoster and responderRoster coordinates here
-          tx.pure.u32(0), // initiatorRoster x
-          tx.pure.u32(0), // initiatorRoster y
-          tx.pure.u32(0), // responderRoster x
-          tx.pure.u32(0), // responderRoster y
+          tx.pure.u32(initiatorRosterPosition.x),
+          tx.pure.u32(initiatorRosterPosition.y),
+          tx.pure.u32(responderRosterPosition.x),
+          tx.pure.u32(responderRosterPosition.y),
         ],
       });
 
@@ -54,6 +57,7 @@ export default function CombatForm({ handleCloseModal }: { handleCloseModal: () 
 
       if (status === "success") {
         await refetchPlayer();
+        EventBus.emit(GameEventType.ConfirmCombat);
         toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
       } else toast.error(`Failed to execute combat: ${error}`);
     } catch (error: any) {
@@ -62,12 +66,9 @@ export default function CombatForm({ handleCloseModal }: { handleCloseModal: () 
   }
 
   // Check if any of the roster belongs to me or not
-  const currentRosterIds = playerRosters.map((roster) => roster.id_);
   if (
     !collidedRosters?.initiatorRosterId ||
-    !collidedRosters?.responderRosterId ||
-    !currentRosterIds.includes(collidedRosters?.initiatorRosterId) ||
-    !currentRosterIds.includes(collidedRosters?.responderRosterId)
+    !collidedRosters?.responderRosterId
   ) {
     handleCloseModal();
     return null;

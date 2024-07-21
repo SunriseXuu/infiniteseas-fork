@@ -51,3 +51,8 @@ export function truncateString(input: string): string {
   // Combine the parts with '...' in the middle
   return `${start}...${end}`;
 }
+
+
+export const sleep = async (ms: number): Promise<void> => {
+  return new Promise(resolve => setTimeout(resolve, ms));
+};

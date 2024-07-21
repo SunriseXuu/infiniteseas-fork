@@ -49,7 +49,7 @@ export class Curves {
 
   //   this.graphic.fillStyle(0xffffff, 1);
 
-  //   this.graphic.setDepth(5);
+  //   this.graphic.setDepth(6);
 
   //   for (let i = 0; i < points.length; i++) {
   //     this.graphic.fillCircle(points[i].x, points[i].y, 2);
@@ -63,7 +63,7 @@ export class Curves {
     this.path = { t: 0, vec: new Phaser.Math.Vector2() };
     this.iframeShip = this.world.add
       .ship(0, 0, "red-ship", '0x0', '0x0')
-      .setDepth(5)
+      .setDepth(6)
       .setAlpha(0.5);
 
     const numberOfPoints =
@@ -77,7 +77,7 @@ export class Curves {
 
     this.graphic.fillStyle(0x000, 1);
 
-    this.graphic.setDepth(5);
+    this.graphic.setDepth(6);
     this.updateSailingObject();
   }
 
@@ -97,8 +97,8 @@ export class Curves {
 
   updateSailingObject(
     object = this.iframeShip,
-    totalDuration = 5000,
-    remainingDuration = 5000,
+    totalDuration = 5,
+    remainingDuration = 5,
     loopOnce = false,
   ) {
     
@@ -109,7 +109,7 @@ export class Curves {
           targets: this.path,
           t: 1,
           ease: "Sine.easeInOut",
-          duration: remainingDuration,
+          duration: remainingDuration * 1000,
           repeat: loopOnce ? 0 : -1,
         });
 
@@ -122,6 +122,7 @@ export class Curves {
   update() {
     if (this.curve && this.path && this.objectToSail) {
       this.curve.getPoint(this.path.t, this.path.vec);
+      // console.log(`sailing path for ${this.objectToSail.id} : ${this.path.vec.x}, ${this.path.vec.y}`)
       this.objectToSail.setPosition(this.path.vec.x, this.path.vec.y);
     }
   }

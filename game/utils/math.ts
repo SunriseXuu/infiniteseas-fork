@@ -49,5 +49,9 @@ export function getLocalCoordinate(x: number, y: number) {
 }
 
 export function getWorldCoordinate(x: number, y: number) {
-  return { x: (x + 2147483647 - (WORLD_SIZE * 0.5))/SCALING_FACTOR, y: (y + 2147483647 -  (WORLD_SIZE * 0.5))/SCALING_FACTOR};
+  return { x: (x * SCALING_FACTOR) + (2147483647 - (WORLD_SIZE * 0.5)), y: (y * SCALING_FACTOR) + (2147483647 -  (WORLD_SIZE * 0.5))};
+}
+
+export function getWorldDistance(distance: number) {
+  return distance * SCALING_FACTOR 
 }
