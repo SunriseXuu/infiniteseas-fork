@@ -9,6 +9,7 @@ import toast from "react-hot-toast";
 
 import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
+import { MainGame } from "@/game/scenes/MainGame";
 
 import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
@@ -21,30 +22,30 @@ import { useGameContext } from "@/context/GameContext";
 
 import { formatSui } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
-
-interface ISailCost {
-  durationLeft: number;
-  energyCost: number;
-}
+import { ISailCost } from "@/interface";
 
 export default function SailingForm({ roster, endSail }: { roster: any; endSail: (closeShipsMenu?: boolean) => void }) {
   const [sailingCost, setSailingCost] = useState<ISailCost>({ durationLeft: 0, energyCost: 0 });
-
+  const [isLoading, setIsLoading] = useState(false);
+  
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { currentPlayerId, energyObjectIds, refetchPlayer, refetchEnergy } = useGlobalContext();
-  const { sailDestinationCoordinate, setSailDestinationCoordinate } = useGameContext();
+  const { sailDestinationCoordinate, setSailDestinationCoordinate, gameRef } = useGameContext();
 
   useEffect(() => {
+    if (!sailDestinationCoordinate) return;
     // Calculate sail Costing
     (async () => {
+      setIsLoading(true);
       const durationAndCost = await getSailDurationAndCost({
-        distance: 500, // TODO
+        distance: sailDestinationCoordinate.distance,
         rosterSpeed: roster.speed,
         shipsCount: roster.shipsCount,
       });
 
       setSailingCost(durationAndCost);
+      setIsLoading(false);
     })();
   }, [
     roster.shipsCount,
@@ -59,11 +60,16 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
 
     toast.loading("Starting sailing, it may take a while...");
 
+    const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", roster.id_);
+
     try {
       if (!sailDestinationCoordinate || !sailingCost) return;
+
       const tx = new Transaction();
 
       if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
+
+      tx.setGasBudget(11000000);
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_service::set_sail`,
@@ -76,9 +82,8 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
           tx.object(energyObjectIds[0]),
           tx.pure.u64(sailingCost.energyCost),
           tx.pure.u64(sailingCost.durationLeft),
-          // TODO: provide roster by rosterId current coordinates here
-          tx.pure.u32(0),
-          tx.pure.u32(0),
+          tx.pure.u32(rosterPosition.x),
+          tx.pure.u32(rosterPosition.y),
         ],
       });
 
@@ -92,7 +97,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
         await refetchEnergy();
 
         // Start Game Sailing animation
-        EventBus.emit(GameEventType.ConfirmedSailing);
+        // EventBus.emit(GameEventType.ConfirmedSailing);
         toast.custom(<TxToast title="Sailing started successfully!" digest={digest} />);
         endSail(true);
       } else {
@@ -112,32 +117,38 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
   return (
     <AppModal frame="bg-frame-prod">
       <div className="w-96 flex flex-col items-center text-2xl text-white">
-        <div className="flex flex-col items-center pt-8 pb-5 gap-2">
-          <p>
-            Destination (X: {sailDestinationCoordinate?.x}, Y: {sailDestinationCoordinate?.y})
-          </p>
-          <p>Costs {formatSui(sailingCost.energyCost.toString())} energy token</p>
-          <p>{sailingCost?.durationLeft} seconds duration</p>
-        </div>
+        {isLoading ? (
+          <p>Loading ...</p>
+        ) : (
+          <>
+            <div className="flex flex-col items-center pt-8 pb-5 gap-2">
+              <p>
+                Destination (X: {sailDestinationCoordinate?.x}, Y: {sailDestinationCoordinate?.y})
+              </p>
+              <p>Costs {formatSui(sailingCost.energyCost.toString())} energy token</p>
+              <p>{sailingCost?.durationLeft} seconds duration</p>
+            </div>
 
-        <div className="flex w-full items-center">
-          <div
-            className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
-            onClick={sailAction}
-          >
-            Yes
-          </div>
+            <div className="flex w-full items-center">
+              <div
+                className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
+                onClick={sailAction}
+              >
+                Yes
+              </div>
 
-          <div
-            className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
-            onClick={() => {
-              EventBus.emit(GameEventType.CallToDiscardSailing);
-              setSailDestinationCoordinate(null);
-            }}
-          >
-            No
-          </div>
-        </div>
+              <div
+                className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
+                onClick={() => {
+                  EventBus.emit(GameEventType.CallToDiscardSailing);
+                  setSailDestinationCoordinate(null);
+                }}
+              >
+                No
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </AppModal>
   );

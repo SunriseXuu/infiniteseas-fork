@@ -4,42 +4,30 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
 import { EventBus } from "@/game/EventBus";
-import { getWorldCoordinate } from "@/game/utils/math";
+import { getWorldCoordinate, getWorldDistance } from "@/game/utils/math";
 import { GameEventType } from "@/game/constant";
 
 import Game from "@/components/game/Game";
 import NavItems from "@/components/shared/NavItems";
 import IslandTopbar from "@/components/shared/IslandTopbar";
-import ActionButtons from "@/components/shared/ActionButtons";
 import ActionQueue from "@/components/shared/ActionQueue";
-import IslandProductMenu from "@/components/menus/IslandProductMenu";
+import IslandMenu from "@/components/menus/IslandMenu";
 import ShipsMenu from "@/components/menus/ShipsMenu";
-import InventoryMenu from "@/components/menus/InventoryMenu";
-import CraftMenu from "@/components/menus/CraftMenu";
+import CombatHistoryMenu from "@/components/menus/CombatHistoryMenu";
+import DailyQuestMenu from "@/components/menus/DailyQuest";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 import CombatForm from "@/components/form/CombatForm";
 import CombatResultForm from "@/components/form/CombatResultForm";
-import CombatHistoryMenu from "@/components/menus/CombatHistoryMenu";
-
-import { suiPlayerInfo } from "@/actions/player.action";
-import { getRostersByStatus, getPveEnemies } from "@/actions/ship.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
+import { suiPlayerInfo } from "@/actions/player.action";
 import { formatResource } from "@/utils/resources";
-import DailyQuestMenu from "../menus/DailyQuest";
+import { IIsland, IRoster } from "@/interface";
 
-export default function GameWindow({
-  islandsInfo,
-}: {
-  islandsInfo: {
-    occupiedBy: string;
-    coordinates: { x: number; y: number };
-    resources: any[];
-  }[];
-}) {
+export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsland[]; rosters: IRoster[] }) {
   // Selected island's info
   const [islandOwnerName, setIslandOwnerName] = useState<string>("");
   const [islandOwnerExp, setIslandOwnerExp] = useState<number>(0);
@@ -61,32 +49,16 @@ export default function GameWindow({
   const [islandFreeFlag, setIslandFreeFlag] = useState<boolean>(false);
   const [islandTopbarFlag, setIslandTopbarFlag] = useState<boolean>(false);
   const [islandMenuFlag, setIslandMenuFlag] = useState<boolean>(false);
-  const [islandProductMenuFlag, setIslandProductMenuFlag] = useState<boolean>(false);
-  const [inventoryMenuFlag, setInventoryMenuFlag] = useState<boolean>(false);
-  const [craftMenuFlag, setCraftMenuFlag] = useState<boolean>(false);
   const [shipsMenuFlag, setShipsMenuFlag] = useState<boolean>(false);
   const [combatFormFlag, setCombatFormFlag] = useState<boolean>(false);
   const [combatResultFlag, setCombatResultFlag] = useState<boolean>(false);
   const [combatHistoryFlag, setCombatHistoryFlag] = useState<boolean>(false);
   const [dailyQuestFlag, setDailyQuestFlag] = useState<boolean>(false);
 
-  // Other things that needs to be synchronized
-  const [productType, setProductType] = useState<string>("ore");
-
   // Contexts
-  const { currentPlayerId, currentPlayerInfo, skillProcesses } = useGlobalContext();
+  const { currentPlayerId, currentPlayerInfo, skillProcesses, playerRosters } = useGlobalContext();
   const { setSailDestinationCoordinate, setCollidedRosters } = useGameContext();
-
-  // Get rosters of all different type of status
-  useEffect(() => {
-    async function initAllRosters() {
-      const staticRosters = await getRostersByStatus({ status: 0 });
-      const sailingRosters = await getRostersByStatus({ status: 1 });
-      const pveRosters = await getPveEnemies();
-    }
-
-    initAllRosters();
-  }, []);
+  const currentRosterIds = playerRosters.map((roster) => roster.id_);
 
   // Rerender menus related to the current player's info
   useEffect(() => {
@@ -108,12 +80,17 @@ export default function GameWindow({
 
   // Register all the event here in order to capture all game event otherwise it may miss the event
   useEffect(() => {
-    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: any) => {
+    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: number) => {
       const { x, y } = getWorldCoordinate(destination.x, destination.y);
-      setSailDestinationCoordinate({ x: Math.round(x), y: Math.round(y), distance: Math.round(distance) });
+      setSailDestinationCoordinate({
+        x: Math.round(x),
+        y: Math.round(y),
+        distance: Math.round(getWorldDistance(distance)),
+      });
     });
 
     EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
+      if (!currentRosterIds.includes(initiatorRosterId) || !currentRosterIds.includes(responderRosterId)) return;
       setCombatFormFlag(true);
       setCollidedRosters({ initiatorRosterId, responderRosterId });
     });
@@ -169,6 +146,12 @@ export default function GameWindow({
     if (!currentPlayerId) return toast.error("Please login first!");
     if (!currentPlayerInfo.claimed_island) return toast.error("Please select an island and claim it first!");
 
+    EventBus.emit(
+      GameEventType.SetCameraPosition,
+      currentPlayerInfo.claimed_island.fields.x,
+      currentPlayerInfo.claimed_island.fields.y
+    );
+
     setIslandMenuFlag((prev) => !prev);
     setIslandTopbarFlag(false);
     setShipsMenuFlag(false);
@@ -187,34 +170,6 @@ export default function GameWindow({
     setShipsMenuFlag((prev) => !prev);
     setIslandMenuFlag(false);
     setIslandTopbarFlag(false);
-  }
-
-  // Click action buttons
-  function handleActionClick(flag: string) {
-    // Product buttons
-    if (["ore", "wood", "seed"].includes(flag)) {
-      setProductType(flag);
-
-      if (flag === productType) setIslandProductMenuFlag((prev) => !prev);
-      else setIslandProductMenuFlag(true);
-
-      setInventoryMenuFlag(false);
-      setCraftMenuFlag(false);
-    }
-
-    // Inventory button
-    else if (flag === "inventory") {
-      setInventoryMenuFlag((prev) => !prev);
-      setIslandProductMenuFlag(false);
-      setCraftMenuFlag(false);
-    }
-
-    // Craft button
-    else if (flag === "craft") {
-      setCraftMenuFlag((prev) => !prev);
-      setIslandProductMenuFlag(false);
-      setInventoryMenuFlag(false);
-    }
   }
 
   function setCurrentPlayerResources() {
@@ -267,30 +222,22 @@ export default function GameWindow({
 
           {/* Island Menu */}
           {islandMenuFlag && (
-            <>
-              {islandProductMenuFlag && (
-                <IslandProductMenu
-                  productType={productType}
-                  oreLeft={oreLeft}
-                  woodLeft={woodLeft}
-                  seedsLeft={seedsLeft}
-                />
-              )}
-
-              {inventoryMenuFlag && <InventoryMenu copperLeft={copperLeft} logLeft={logLeft} cottonLeft={cottonLeft} />}
-
-              {craftMenuFlag && <CraftMenu copperLeft={copperLeft} logLeft={logLeft} cottonLeft={cottonLeft} />}
-
-              <ActionButtons handleActionClick={handleActionClick} />
-            </>
+            <IslandMenu
+              oreLeft={oreLeft}
+              woodLeft={woodLeft}
+              seedsLeft={seedsLeft}
+              copperLeft={copperLeft}
+              logLeft={logLeft}
+              cottonLeft={cottonLeft}
+            />
           )}
 
           {actionQueueFlag && <ActionQueue />}
 
           {shipsMenuFlag && (
             <ShipsMenu
-              closeShipsMenu={() => setShipsMenuFlag(false)}
               ownedIsland={islandsInfo.filter(({ occupiedBy }) => occupiedBy === currentPlayerId)}
+              closeShipsMenu={() => setShipsMenuFlag(false)}
             />
           )}
 
@@ -314,14 +261,15 @@ export default function GameWindow({
       )}
 
       <Game
+        rosters={rosters}
         isPlayerConnected={Boolean(currentPlayerId)}
         islandsInfo={islandsInfo}
-        islandClickedFlag={islandMenuFlag}
-        currentPlayerIsland={
-          currentPlayerInfo && currentPlayerInfo.claimed_island
-            ? currentPlayerInfo.claimed_island.fields
-            : { x: 0, y: 0 }
-        }
+        // islandClickedFlag={islandMenuFlag}
+        // currentPlayerIsland={
+        //   currentPlayerInfo && currentPlayerInfo.claimed_island
+        //     ? currentPlayerInfo.claimed_island.fields
+        //     : null
+        // }
         getIslandClicked={handleIslandClicked}
       />
     </>

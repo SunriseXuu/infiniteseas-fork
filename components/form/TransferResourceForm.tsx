@@ -8,10 +8,13 @@ import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import { bcs } from "@mysten/bcs";
 import toast from "react-hot-toast";
 
+import { MainGame } from "@/game/scenes/MainGame";
 import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { MAIN_PACKAGE_ID } from "@/constant";
+
 import { useGlobalContext } from "@/context/GlobalContext";
+import { useGameContext } from "@/context/GameContext";
 
 export default function TransferResourceForm({
   rosterId,
@@ -31,6 +34,7 @@ export default function TransferResourceForm({
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { currentPlayerId, refetchPlayer } = useGlobalContext();
+  const { gameRef } = useGameContext();
 
   // This action can transfer resouces among ships.
   // Only ships belong to one roster can execute this action.
@@ -64,7 +68,6 @@ export default function TransferResourceForm({
 
       if (status === "success") {
         await refetchPlayer();
-
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
       } else toast.error(`Failed to transfer resources: ${error}`);
     } catch (error: any) {
@@ -92,6 +95,8 @@ export default function TransferResourceForm({
 
     toast.loading("Resources transferring, it may take a while...");
 
+    const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
+
     try {
       const tx = new Transaction();
 
@@ -107,9 +112,8 @@ export default function TransferResourceForm({
           tx.object(shipId),
           tx.pure(resources),
           tx.pure(quantities),
-          // TODO: provide roster by rosterId current coordinates here
-          tx.pure.u32(0),
-          tx.pure.u32(0),
+          tx.pure.u32(rosterPosition.x),
+          tx.pure.u32(rosterPosition.y),
         ],
       });
 

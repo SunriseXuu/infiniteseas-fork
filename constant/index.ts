@@ -3,6 +3,7 @@ export const SUI_TESTNET_JSON_RPC = "https://fullnode.testnet.sui.io/";
 // export const SUI_TESTNET_JSON_RPC = "https://sui-testnet-endpoint.blockvision.org/";
 export const MOVEMENT_M2_DEVNET_JSON_RPC = "https://sui.devnet.m2.movementlabs.xyz:443";
 export const INDEXER_BASE_URL = "http://47.96.81.197:8809/api";
+export const QUEST_BASE_URL = "http://34.83.252.6:3000/";
 
 export const MAIN_PACKAGE_ID = "0xc9f413f735d30a56dfa06277c379cc7c8f946267e53053159743344cee1819e3";
 export const COIN_PACKAGE_ID = "0xff3e37cae38a011e2bef24ce3c023865096b6e61cc3e6756f30af3f394a88eb4";

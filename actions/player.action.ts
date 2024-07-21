@@ -3,6 +3,7 @@
 import { SuiClient } from "@mysten/sui/client";
 import axios from "axios";
 
+import { suiRosterInfo } from "@/actions/ship.action";
 import { INDEXER_BASE_URL, SUI_TESTNET_JSON_RPC } from "@/constant";
 
 const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
@@ -50,33 +51,7 @@ export async function suiPlayerSkillProcesses({ playerId }: { playerId: string }
 
 export async function suiPlayerRosters({ playerId }: { playerId: string }) {
   const { data: rosters } = await axios.get(`${INDEXER_BASE_URL}/Rosters?rosterId.playerId=${playerId}`);
-
-  const suiRosters = await Promise.all(
-    rosters.map(async (roster: { id_: any }) => {
-      const suiData = await client.getObject({ id: roster.id_, options: { showContent: true } });
-      // @ts-ignore
-      const content = suiData.data?.content.fields;
-
-      const suiRoster = {
-        id_: roster.id_,
-        coordinatesUpdatedAt: content.coordinates_updated_at,
-        updatedCoordinates: content.updated_coordinates.fields,
-        targetCoordinates: content.target_coordinates,
-        durationLeft: content.sail_duration,
-        shipIds: content.ship_ids,
-        shipsId: content.ships.fields.id.id,
-        shipsCount: Number(content.ships.fields.size),
-        energyVault: Number(content.energy_vault),
-        environmentOwned: content.environment_owned,
-        speed: Number(content.speed),
-        status: Number(content.status),
-      };
-
-      return suiRoster;
-    })
-  );
-
-  return suiRosters;
+  return await Promise.all(rosters.map(async ({ id_ }: { id_: any }) => await suiRosterInfo(id_)));
 }
 
 export async function getPlayerCombatResult({ playerId }: { playerId: string }) {

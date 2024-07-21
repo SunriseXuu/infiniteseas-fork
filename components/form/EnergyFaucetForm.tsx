@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
 import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
@@ -24,22 +24,7 @@ export default function EnergyFaucetForm() {
 
   const { currentPlayerId, refetchEnergy } = useGlobalContext();
 
-  useEffect(() => {
-    initTimeLeft();
-  }, []);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeftInSec((prev) => {
-        if (prev <= 0) return 0;
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [timeLeftInSec, startedAt]);
-
-  async function initTimeLeft() {
+  const initTimeLeft = useCallback(async() => {
     if (!currentAccount) return;
 
     const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: currentAccount.address });
@@ -47,7 +32,7 @@ export default function EnergyFaucetForm() {
 
     setStartedAt(grantedAt);
     setTimeLeftInSec(timeInSec);
-  }
+  }, [currentAccount])
 
   async function faucetAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -78,7 +63,20 @@ export default function EnergyFaucetForm() {
       toast.error(`Failed to use the faucet: ${error.message}!`);
     }
   }
+  useEffect(() => {
+    initTimeLeft();
+  }, [initTimeLeft]);
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeftInSec((prev) => {
+        if (prev <= 0) return 0;
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeftInSec, startedAt]);
   return (
     <>
       {currentPlayerId && (
@@ -92,7 +90,7 @@ export default function EnergyFaucetForm() {
           </button>
 
           <button
-            className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-sm px-4 py-1 -mt-1.5 gap-2 z-0"
+            className="w-36 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center text-sm py-1 -mt-1.5 gap-2 z-0"
             type="button"
           >
             {timeLeftInSec === 0 ? "Available now" : `Available in ${formatTimeFromSec(timeLeftInSec)}`}

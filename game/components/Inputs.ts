@@ -18,7 +18,7 @@ export const createInputs = (worldScene: MainGame) => {
     ) => {
       const zoomAmount = deltaY * ZOOM_SPEED;
       const newZoom = worldScene.cameras.main.zoom + zoomAmount;
-      worldScene.cameras.main.startFollow(worldScene.cameraDolly);
+      // worldScene.cameras.main.startFollow(worldScene.cameraDolly);
 
       // Clamp zoom within reasonable limits
       worldScene.cameras.main.setZoom(Phaser.Math.Clamp(newZoom, MIN_ZOOM, MAX_ZOOM)); // Adjust min and max zoom levels
@@ -42,15 +42,17 @@ export const createInputs = (worldScene: MainGame) => {
 
       // Update camera scroll based on drag vector magnitude, applying appropriate clamping
       camera.scrollX = Phaser.Math.Clamp(
-        camera.scrollX + dragVec.x * Math.abs(dragX) * DRAG_SENSITIVITY,
+        camera.scrollX - dragVec.x * Math.abs(dragX) * DRAG_SENSITIVITY,
         0,
         worldScene.map.displayWidth - camera.width
       );
       camera.scrollY = Phaser.Math.Clamp(
-        camera.scrollY + dragVec.y * Math.abs(dragY) * DRAG_SENSITIVITY,
+        camera.scrollY - dragVec.y * Math.abs(dragY) * DRAG_SENSITIVITY,
         0,
         worldScene.map.displayHeight - camera.height
       );
+
+      worldScene.cameraDolly.setTo(worldScene.cameras.main.x, worldScene.cameras.main.y)
     }
   );
 };
