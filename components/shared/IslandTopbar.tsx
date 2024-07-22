@@ -36,7 +36,7 @@ export default function IslandTopbar({
     { id: 1, title: "Ore", count: oreLeft, iconUrl: "/frontend/resource/ore.png" },
     { id: 0, title: "Wood", count: woodLeft, iconUrl: "/frontend/resource/wood.png" },
     { id: 2, title: "Seeds", count: seedsLeft, iconUrl: "/frontend/resource/seeds.png" },
-    { id: 3, title: "Boats", count: shipsCount, iconUrl: "/frontend/resource/boat.png" },
+    { id: 3, title: "Ships", count: shipsCount, iconUrl: "/frontend/resource/boat.png" },
   ];
 
   return (

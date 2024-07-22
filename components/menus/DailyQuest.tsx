@@ -1,15 +1,38 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useCurrentAccount } from "@mysten/dapp-kit";
+
+import { getAllQuests } from "@/actions/quest.action";
 
 export default function DailyQuestMenu({ handleCloseMenu }: { handleCloseMenu: () => void }) {
-  const quests = [
-    { id: 0, checked: true, content: "Craft 4 ships", rewards: 5 },
-    { id: 1, checked: true, content: "Sail for 600 miles", rewards: 10 },
-    { id: 2, checked: false, content: "Combat and win over 3 PvE ship rosters", rewards: 15 },
-    { id: 4, checked: false, content: "Combat and win over 1 PvP ship roster", rewards: 20 },
-    { id: 4, checked: true, content: "Claim energy token from faucet", rewards: 3 },
-  ];
+  const [questList, setQuestList] = useState<any[]>([]);
+
+  const currentAccount = useCurrentAccount();
+
+  useEffect(() => {
+    async function initQuest() {
+      if (!currentAccount) return;
+
+      const quests = await getAllQuests({ playerAddr: currentAccount.address });
+
+      const formatQuests = quests.map(({ questName, completedToday, totalRewardPoints }: any) => {
+        let questContent;
+
+        if (questName === "craft_ships") questContent = "Craft 4 ships";
+        else if (questName === "battle_pve") questContent = "Combat and win over 3 PvE ship rosters";
+        else if (questName === "battle_pvp") questContent = "Combat and win over 1 PvP ship roster";
+        else if (questName === "claim_energy") questContent = "Claim energy token from faucet";
+
+        return { questName, questContent, completedToday, totalRewardPoints };
+      });
+
+      setQuestList(formatQuests);
+    }
+
+    initQuest();
+  }, []);
 
   return (
     <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[666px] z-40 bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] text-white p-12 gap-6">
@@ -29,11 +52,11 @@ export default function DailyQuestMenu({ handleCloseMenu }: { handleCloseMenu: (
         </div>
 
         <div className="flex flex-col items-center overflow-y-auto px-8 pt-8 pb-11 gap-4">
-          {quests.map((quest) => (
-            <div key={quest.id} className="w-full flex justify-between items-center cursor-pointer">
+          {questList.map((quest) => (
+            <div key={quest.questName} className="w-full flex justify-between items-center cursor-pointer">
               <div className="flex items-center gap-2">
                 <div className="relative w-8 h-8">
-                  {quest.checked && (
+                  {quest.completedToday && (
                     <Image
                       className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40"
                       src="/frontend/icon/checked.png"
@@ -53,10 +76,10 @@ export default function DailyQuestMenu({ handleCloseMenu }: { handleCloseMenu: (
                   />
                 </div>
 
-                <p className="text-xl">{quest.content}</p>
+                <p className="text-xl">{quest.questContent}</p>
               </div>
 
-              <p className="text-xl">+{quest.rewards} points</p>
+              <p className="text-xl">+{quest.totalRewardPoints} points</p>
             </div>
           ))}
         </div>

@@ -22,14 +22,12 @@ export default function TransferShipForm({
   toRosterId,
   toPosition,
   actionFlag,
-  fromRosterShipsCount,
 }: {
   fromRosterId: string;
   shipId: string;
   toRosterId: string;
   toPosition: number;
   actionFlag: boolean; // true for adding, false for reomveing
-  fromRosterShipsCount: number;
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
@@ -38,7 +36,9 @@ export default function TransferShipForm({
   async function transferAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
 
-    if (actionFlag && fromRosterShipsCount >= 4) return toast.error("A roster can only contain 4 ships!");
+    // Validation when the action is adding
+    if (actionFlag && toPosition >= 4) return toast.error("A roster can only contain 4 ships!");
+    else if (actionFlag && !shipId) return toast.error("No ship is available from your Unassigned Roster!");
 
     toast.loading("Ship transferring, it may take a while...");
 

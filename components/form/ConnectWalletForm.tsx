@@ -6,7 +6,10 @@ import { useConnectWallet, useCurrentAccount, useWallets } from "@mysten/dapp-ki
 import toast from "react-hot-toast";
 
 import CreatePlayerForm from "@/components/form/CreatePlayerForm";
+
 import { getCurrentPlayerId } from "@/actions/player.action";
+import { addWalletToQuest, getPointsPairs } from "@/actions/quest.action";
+
 import { useGlobalContext } from "@/context/GlobalContext";
 
 export default function ConnectWalletForm() {
@@ -28,6 +31,11 @@ export default function ConnectWalletForm() {
       await refetchEnergy();
 
       toast.success("Wallet connected!");
+
+      // Register this wallet address to Quest database
+      const pairs = await getPointsPairs();
+      if (!pairs.some(({ _id }: { _id: string }) => _id === currentAccount.address))
+        await addWalletToQuest({ playerAddr: currentAccount.address });
     }
 
     refetchWhenAccountReady();
@@ -38,7 +46,7 @@ export default function ConnectWalletForm() {
   async function connectAction() {
     try {
       toast.loading("Connecting your wallet...");
-      
+
       const { accounts } = await connectAsync({ wallet: wallets[0] });
       // What after connection succeeds is refetchWhenAccountReady
 

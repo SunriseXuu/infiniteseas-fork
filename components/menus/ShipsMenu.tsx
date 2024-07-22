@@ -290,13 +290,13 @@ export default function ShipsMenu({
 
                                 <div className="w-1/6 h-full relative flex justify-center items-center text-white text-2xl cursor-pointer mr-2">
                                   {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
+                                    // Removing ships
                                     <TransferShipForm
                                       fromRosterId={playerRosters[currentTag].id_}
                                       shipId={rosterToRender().length > 0 ? rosterToRender()[0].id_ : ""}
                                       toRosterId={playerRosters[0].id_}
                                       toPosition={0}
                                       actionFlag={false}
-                                      fromRosterShipsCount={0}
                                     />
                                   )}
 
@@ -316,13 +316,13 @@ export default function ShipsMenu({
                 </DragDropContext>
 
                 {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
+                  // Adding ships
                   <TransferShipForm
                     fromRosterId={playerRosters[0].id_}
                     shipId={unassignedRoster.length > 0 ? unassignedRoster[0].id_ : ""}
                     toRosterId={playerRosters[currentTag].id_}
                     toPosition={rosterToRender().length}
                     actionFlag={true}
-                    fromRosterShipsCount={rosterToRender().length}
                   />
                 )}
               </div>
