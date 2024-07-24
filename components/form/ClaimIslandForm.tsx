@@ -2,16 +2,17 @@
 
 import { useTransition } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { Transaction } from "@mysten/sui/transactions";
 import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
-import { useRouter } from "next/navigation";
+
+import { getLocalCoordinate } from "@/game/utils/math";
 
 import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
-import { getLocalCoordinate } from "@/game/utils/math";
-import { revalidateGame, waitForReceipt } from "@/actions/system.action";
+import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID, MAP, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
 
@@ -24,8 +25,9 @@ export default function ClaimIslandForm({
   coordinateY: number;
   handleCloseModal: () => void;
 }) {
+  const [, startTransition] = useTransition();
   const router = useRouter();
-  const [isPending, startTransition] = useTransition();
+
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { currentPlayerId, refetchPlayer } = useGlobalContext();
@@ -60,7 +62,6 @@ export default function ClaimIslandForm({
 
       if (status === "success") {
         await refetchPlayer();
-        await revalidateGame();
 
         // Refresh the current route and fetch new data from the server without
         // losing client-side browser or React state.

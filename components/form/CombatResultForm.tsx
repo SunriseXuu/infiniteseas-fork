@@ -106,7 +106,7 @@ export default function CombatResultForm({
                 >
                   <Image
                     className="w-1/2"
-                    src="/frontend/resource/boat-sm.png"
+                    src="/frontend/resource/ship-sm.png"
                     alt="ship"
                     width={40}
                     height={40}
@@ -130,7 +130,7 @@ export default function CombatResultForm({
 
                   <Image
                     className="w-1/2"
-                    src="/frontend/resource/boat-sm.png"
+                    src="/frontend/resource/ship-sm.png"
                     alt="ship"
                     width={40}
                     height={40}
@@ -190,7 +190,7 @@ export default function CombatResultForm({
 
                   <Image
                     className="w-1/2"
-                    src="/frontend/resource/boat-sm.png"
+                    src="/frontend/resource/ship-sm.png"
                     alt="ship"
                     width={60}
                     height={60}
@@ -214,7 +214,7 @@ export default function CombatResultForm({
 
                   <Image
                     className="w-1/2"
-                    src="/frontend/resource/boat-sm.png"
+                    src="/frontend/resource/ship-sm.png"
                     alt="ship"
                     width={40}
                     height={40}

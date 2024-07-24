@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 import { EventBus } from "@/game/EventBus";
@@ -24,7 +24,7 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
 import { suiPlayerInfo } from "@/actions/player.action";
-import { formatResource } from "@/utils/resources";
+import { formatResource } from "@/utils/tools";
 import { IIsland, IRoster } from "@/interface";
 
 export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsland[]; rosters: IRoster[] }) {
@@ -45,7 +45,6 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
   // Menu flags
   const [actionQueueFlag, setActionQueueFlag] = useState<boolean>(true);
-  const [rankListFlag, setRankListFlag] = useState<boolean>(true);
   const [islandFreeFlag, setIslandFreeFlag] = useState<boolean>(false);
   const [islandTopbarFlag, setIslandTopbarFlag] = useState<boolean>(false);
   const [islandMenuFlag, setIslandMenuFlag] = useState<boolean>(false);
@@ -58,24 +57,30 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   // Contexts
   const { currentPlayerId, currentPlayerInfo, skillProcesses, playerRosters } = useGlobalContext();
   const { setSailDestinationCoordinate, setCollidedRosters } = useGameContext();
-  const currentRosterIds = playerRosters.map((roster) => roster.id_);
 
-  // Rerender menus related to the current player's info
+  // Use useRef to store the latest data that we need
+  const islandsInfoRef = useRef<any[]>([]);
+  const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
+
+  // Watcher to keep some latest data
+  useEffect(() => {
+    islandsInfoRef.current = islandsInfo;
+    currentPlayerInfoRef.current = currentPlayerInfo;
+
+    console.log(islandsInfo.filter((info) => !!info.occupiedBy).length);
+    console.log(currentPlayerInfo);
+  }, [islandsInfo, currentPlayerInfo]);
+
+  // Skill processes watcher
   useEffect(() => {
     setCurrentPlayerResources();
-
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skillProcesses]);
 
-  // Action queue and leader board toggle
+  // Action queue toggler
   useEffect(() => {
-    if (!islandMenuFlag && !shipsMenuFlag) {
-      setActionQueueFlag(true);
-      setRankListFlag(true);
-    } else {
-      setActionQueueFlag(false);
-      setRankListFlag(false);
-    }
+    if (!islandMenuFlag && !shipsMenuFlag) setActionQueueFlag(true);
+    else setActionQueueFlag(false);
   }, [islandMenuFlag, shipsMenuFlag]);
 
   // Register all the event here in order to capture all game event otherwise it may miss the event
@@ -89,6 +94,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       });
     });
 
+    const currentRosterIds = playerRosters.map((roster) => roster.id_);
     EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
       if (!currentRosterIds.includes(initiatorRosterId) || !currentRosterIds.includes(responderRosterId)) return;
       setCombatFormFlag(true);
@@ -98,14 +104,14 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     return () => {
       EventBus.removeListener(GameEventType.CallToConfirmSailing);
     };
-  });
+  }, []);
 
   // Click island on the game canvas only display the topbar
   async function handleIslandClicked(x: number, y: number) {
     setIslandTopbarFlag(true);
     setIslandMenuFlag(false);
 
-    const islands = islandsInfo.filter((info) => info.coordinates.x === x && info.coordinates.y === y);
+    const islands = islandsInfoRef.current.filter((info) => info.coordinates.x === x && info.coordinates.y === y);
 
     setIslandCoordinateX(islands[0].coordinates.x);
     setIslandCoordinateY(islands[0].coordinates.y);
@@ -136,29 +142,29 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       setIslandOwnerExp(0);
       setIslandOwnerLevel(0);
 
-      if (!currentPlayerInfo) setIslandFreeFlag(false);
-      else if (!currentPlayerInfo.claimed_island) setIslandFreeFlag(true);
+      if (!currentPlayerInfoRef.current) setIslandFreeFlag(false);
+      else if (!currentPlayerInfoRef.current.claimed_island) setIslandFreeFlag(true);
     }
   }
 
   // Click island card can display not only topbar but also other menus of the current player
   function handleIslandCardClicked() {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (!currentPlayerInfo.claimed_island) return toast.error("Please select an island and claim it first!");
+    if (!currentPlayerInfoRef.current.claimed_island) return toast.error("Please select an island and claim it first!");
 
     EventBus.emit(
       GameEventType.SetCameraPosition,
-      currentPlayerInfo.claimed_island.fields.x,
-      currentPlayerInfo.claimed_island.fields.y
+      currentPlayerInfoRef.current.claimed_island.fields.x,
+      currentPlayerInfoRef.current.claimed_island.fields.y
     );
 
     setIslandMenuFlag((prev) => !prev);
     setIslandTopbarFlag(false);
     setShipsMenuFlag(false);
 
-    setIslandOwnerName(currentPlayerInfo.name);
-    setIslandOwnerExp(currentPlayerInfo.experience);
-    setIslandOwnerLevel(currentPlayerInfo.level);
+    setIslandOwnerName(currentPlayerInfoRef.current.name);
+    setIslandOwnerExp(currentPlayerInfoRef.current.experience);
+    setIslandOwnerLevel(currentPlayerInfoRef.current.level);
 
     setCurrentPlayerResources();
   }
@@ -173,9 +179,9 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   }
 
   function setCurrentPlayerResources() {
-    if (!currentPlayerInfo) return;
+    if (!currentPlayerInfoRef.current) return;
 
-    currentPlayerInfo.inventory.forEach((inv: any) => {
+    currentPlayerInfoRef.current.inventory.forEach((inv: any) => {
       if (inv.fields.item_id === 2000000003) setOreLeft(inv.fields.quantity);
       else if (inv.fields.item_id === 2000000001) setWoodLeft(inv.fields.quantity);
       else if (inv.fields.item_id === 2) setSeedsLeft(inv.fields.quantity);
@@ -234,12 +240,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
           {actionQueueFlag && <ActionQueue />}
 
-          {shipsMenuFlag && (
-            <ShipsMenu
-              ownedIsland={islandsInfo.filter(({ occupiedBy }) => occupiedBy === currentPlayerId)}
-              closeShipsMenu={() => setShipsMenuFlag(false)}
-            />
-          )}
+          {shipsMenuFlag && <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />}
 
           {combatFormFlag && <CombatForm handleCloseModal={() => setCombatFormFlag(false)} />}
           {combatResultFlag && (
@@ -263,13 +264,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       <Game
         rosters={rosters}
         isPlayerConnected={Boolean(currentPlayerId)}
-        islandsInfo={islandsInfo}
-        // islandClickedFlag={islandMenuFlag}
-        // currentPlayerIsland={
-        //   currentPlayerInfo && currentPlayerInfo.claimed_island
-        //     ? currentPlayerInfo.claimed_island.fields
-        //     : null
-        // }
+        islandsInfo={islandsInfoRef.current}
         getIslandClicked={handleIslandClicked}
       />
     </>

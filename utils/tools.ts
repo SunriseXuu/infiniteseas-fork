@@ -8,6 +8,40 @@ export function formatSui(amount: string): number {
   return Number(formattedAmount.toFixed(2));
 }
 
+export function formatTimeFromSec(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const secs = seconds % 60;
+
+  const pad = (num: number) => num.toString().padStart(2, "0");
+
+  return `${pad(hours)}:${pad(minutes)}:${pad(secs)}`;
+}
+
+export function formatResource(resources: any[]) {
+  const result = { ore: 0, wood: 0, seed: 0 };
+
+  resources.forEach((resource) => {
+    if (resource.fields.item_id === 2000000003) result.ore = resource.fields.quantity;
+    else if (resource.fields.item_id === 2000000001) result.wood = resource.fields.quantity;
+    else if (resource.fields.item_id === 2) result.seed = resource.fields.quantity;
+  });
+
+  return result;
+}
+
+export function formatInventories(inventories: any[]) {
+  const result = { copper: 0, tree: 0, cotton: 0 };
+
+  inventories.forEach((inv: any) => {
+    if (inv.fields.item_id === 301) result.copper = inv.fields.quantity;
+    else if (inv.fields.item_id === 200) result.tree = inv.fields.quantity;
+    else if (inv.fields.item_id === 102) result.cotton = inv.fields.quantity;
+  });
+
+  return result;
+}
+
 export function calculateTimeLeftInSec(start: string, duration: string): number {
   let startTimestamp = Number(start);
   const durationInNumber = Number(duration);
@@ -28,16 +62,6 @@ export function calculateTimeLeftInSec(start: string, duration: string): number 
   return remainingTimeInSec > 0 ? remainingTimeInSec : 0;
 }
 
-export function formatTimeFromSec(seconds: number): string {
-  const hours = Math.floor(seconds / 3600);
-  const minutes = Math.floor((seconds % 3600) / 60);
-  const secs = seconds % 60;
-
-  const pad = (num: number) => num.toString().padStart(2, "0");
-
-  return `${pad(hours)}:${pad(minutes)}:${pad(secs)}`;
-}
-
 export function truncateString(input: string): string {
   // Check if the input string is longer than 8 characters
   if (input.length <= 8) return input;
@@ -52,6 +76,6 @@ export function truncateString(input: string): string {
   return `${start}...${end}`;
 }
 
-export const sleep = async (ms: number): Promise<void> => {
+export async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
-};
+}

@@ -114,7 +114,7 @@ export default function CraftMenu({
       <div className="flex-1 h-full flex flex-col items-center bg-center bg-no-repeat bg-paper-row bg-[length:100%_100%] gap-6 py-6 px-10">
         <div className="w-full flex justify-between items-center gap-2">
           <div className="w-[150px] h-[95%] bg-center bg-no-repeat bg-frame-normal bg-[length:100%_100%] flex justify-center items-center">
-            <Image src="/frontend/resource/boat-sm.png" alt="small-boat" width={60} height={100} priority />
+            <Image src="/frontend/resource/ship-sm.png" alt="small-ship" width={60} height={100} priority />
           </div>
 
           <div className="flex-1 flex justify-between items-center bg-center bg-no-repeat bg-frame-width bg-[length:100%_100%] text-white px-10 py-6">
@@ -148,21 +148,21 @@ export default function CraftMenu({
             onClick={removeCopper}
           >
             <Image src="/frontend/resource/copper.png" alt="copper-icon" width={60} height={60} priority />
-            <span className="absolute bottom-2 right-5">{shipCopper}</span>
+            <span className="absolute bottom-2.5 right-5">{shipCopper}</span>
           </div>
           <div
             className="w-full aspect-[7/6] relative flex justify-center items-center bg-center bg-no-repeat bg-frame-normal bg-[length:100%_100%] cursor-pointer"
             onClick={removeLog}
           >
             <Image src="/frontend/resource/tree.png" alt="tree-icon" width={45} height={45} priority />
-            <span className="absolute bottom-2 right-5">{shipLog}</span>
+            <span className="absolute bottom-2.5 right-5">{shipLog}</span>
           </div>
           <div
             className="w-full aspect-[7/6] relative flex justify-center items-center bg-center bg-no-repeat bg-frame-normal bg-[length:100%_100%] cursor-pointer"
             onClick={removeCotton}
           >
             <Image src="/frontend/resource/cotton.png" alt="cotton-icon" width={60} height={60} priority />
-            <span className="absolute bottom-2 right-5">{shipCotton}</span>
+            <span className="absolute bottom-2.5 right-5">{shipCotton}</span>
           </div>
           {[0, 1, 2, 3, 4, 5, 6].map((id) => (
             <div
@@ -208,25 +208,22 @@ export default function CraftMenu({
             onClick={addCooper}
           >
             <Image src="/frontend/resource/copper.png" alt="copper-icon" width={40} height={40} priority />
-            <span className="absolute bottom-1 right-3">{inventoryCopper}</span>
+            <span className="absolute bottom-1.5 right-3">{inventoryCopper}</span>
           </div>
-
           <div
             className="w-full aspect-[1] relative flex justify-center items-center bg-center bg-no-repeat bg-frame-normal bg-[length:100%_100%] border-2 border-transparent rounded-md text-white cursor-pointer"
             onClick={addLog}
           >
             <Image src="/frontend/resource/tree.png" alt="tree-icon" width={30} height={30} priority />
-            <span className="absolute bottom-1 right-3">{inventoryLog}</span>
+            <span className="absolute bottom-1.5 right-3">{inventoryLog}</span>
           </div>
-
           <div
             className="w-full aspect-[1] relative flex justify-center items-center bg-center bg-no-repeat bg-frame-normal bg-[length:100%_100%] border-2 border-transparent rounded-md text-white cursor-pointer"
             onClick={addCotton}
           >
             <Image src="/frontend/resource/cotton.png" alt="cotton-icon" width={40} height={40} priority />
-            <span className="absolute bottom-1 right-3">{inventoryCotton}</span>
+            <span className="absolute bottom-1.5 right-3">{inventoryCotton}</span>
           </div>
-
           {[0, 1, 2, 3, 4].map((id) => (
             <div
               key={id}
