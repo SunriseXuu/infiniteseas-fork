@@ -1,6 +1,6 @@
 import { SCALING_FACTOR, WORLD_SIZE } from "../constant";
 
-function between(x: number, min: number, max: number) {
+export function between(x: number, min: number, max: number) {
   return x >= min && x <= max;
 }
 
@@ -21,16 +21,8 @@ export function generateislandPoints(gridSize: number, count: number) {
 
       const point = {
         coordinates: {
-          x: Math.floor(
-            xCenter +
-              ((Math.floor(Math.random() * (30 + 30 + 1)) - 30) / 100) *
-                roomSize
-          ),
-          y: Math.floor(
-            yCenter +
-              ((Math.floor(Math.random() * (30 + 30 + 1)) - 30) / 100) *
-                roomSize
-          ),
+          x: Math.floor(xCenter + ((Math.floor(Math.random() * (30 + 30 + 1)) - 30) / 100) * roomSize),
+          y: Math.floor(yCenter + ((Math.floor(Math.random() * (30 + 30 + 1)) - 30) / 100) * roomSize),
         },
       };
       points.push(point);
@@ -45,13 +37,23 @@ export function generateislandPoints(gridSize: number, count: number) {
  * center point is (2,147,483,647, 2,147,483,647)
  */
 export function getLocalCoordinate(x: number, y: number) {
-  return { x: (x - 2147483647 + (WORLD_SIZE * 0.5))/SCALING_FACTOR, y: (y - 2147483647  + (WORLD_SIZE * 0.5))/SCALING_FACTOR };
+  return {
+    x: (x - 2147483647 + WORLD_SIZE * 0.5) / SCALING_FACTOR,
+    y: (y - 2147483647 + WORLD_SIZE * 0.5) / SCALING_FACTOR,
+  };
 }
 
 export function getWorldCoordinate(x: number, y: number) {
-  return { x: (x * SCALING_FACTOR) + (2147483647 - (WORLD_SIZE * 0.5)), y: (y * SCALING_FACTOR) + (2147483647 -  (WORLD_SIZE * 0.5))};
+  return {
+    x: x * SCALING_FACTOR + (2147483647 - WORLD_SIZE * 0.5),
+    y: y * SCALING_FACTOR + (2147483647 - WORLD_SIZE * 0.5),
+  };
 }
 
 export function getWorldDistance(distance: number) {
-  return distance * SCALING_FACTOR 
+  return distance * SCALING_FACTOR;
+}
+
+export function getUniqueId(id1: string, id2: string) {
+  return [id1, id2].sort().join("");
 }

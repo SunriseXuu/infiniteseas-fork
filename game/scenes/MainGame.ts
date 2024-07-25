@@ -16,7 +16,7 @@ import { createInputs } from "../components/Inputs";
 import Sail from "../components/Sail";
 import { PathFinding } from "../components/Path";
 import { GameEventType, SCALING_FACTOR, WORLD_SIZE } from "../constant";
-import { getLocalCoordinate, getWorldCoordinate } from "../utils/math";
+import { getLocalCoordinate, getUniqueId, getWorldCoordinate } from "../utils/math";
 
 export class MainGame extends Phaser.Scene {
   size = WORLD_SIZE / (SCALING_FACTOR || 1);
@@ -26,26 +26,22 @@ export class MainGame extends Phaser.Scene {
   clouds!: Clouds;
   waves!: Waves;
   cameraDolly!: Phaser.Geom.Point;
-  currentTrack!:
-    | Phaser.Sound.NoAudioSound
-    | Phaser.Sound.HTML5AudioSound
-    | Phaser.Sound.WebAudioSound;
+  currentTrack!: Phaser.Sound.NoAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound;
   sail!: Sail;
   pathfinding!: PathFinding;
-  shipsGroup!: Phaser.GameObjects.Group
+  shipsGroup!: Phaser.GameObjects.Group;
   islandsGroup!: Phaser.GameObjects.Group;
+  explosionMapping: Map<string, Phaser.GameObjects.Particles.ParticleEmitter> = new Map();
 
-  isColliding = false
+  isColliding: Map<string, boolean> = new Map();
 
   constructor() {
     super("MainGame");
   }
 
-  init ()
-  {
-
-    const canvasWidth = this.sys.game.canvas.width
-    const canvasHeight = this.sys.game.canvas.height
+  init() {
+    const canvasWidth = this.sys.game.canvas.width;
+    const canvasHeight = this.sys.game.canvas.height;
     //  A simple progress bar. This is the outline of the bar.
     const progress = this.add
       .rectangle(512, 384, 468, 32)
@@ -53,9 +49,7 @@ export class MainGame extends Phaser.Scene {
       .setStrokeStyle(1, 0xffffff);
 
     //  This is the progress bar itself. It will increase in size from the left based on the % of progress.
-    const bar = this.add
-      .rectangle(512, 384, 4, 28, 0xffffff)
-      .setPosition(canvasWidth / 2 - 230, canvasHeight / 2);
+    const bar = this.add.rectangle(512, 384, 4, 28, 0xffffff).setPosition(canvasWidth / 2 - 230, canvasHeight / 2);
 
     //  Use the 'progress' event emitted by the LoaderPlugin to update the loading bar
     this.load.on("progress", (progress: number) => {
@@ -66,27 +60,18 @@ export class MainGame extends Phaser.Scene {
     this.load.on("complete", () => {
       progress.destroy();
       bar.destroy();
-      
+
       this.cameras.main.fadeIn(100);
-      const fxCamera = this.cameras.main.postFX.addPixelate(40);
-      this.add.tween({
-        targets: fxCamera,
-        duration: 700,
-        amount: -1,
-      });
+      this.createPixelateTransitionEffect(40, -1);
     });
   }
 
   preload() {
     this.load.image("island", "assets/images/island.png");
-    this.load.spritesheet(
-      "fullscreen-button",
-      "assets/images/fullscreen-button.png",
-      {
-        frameWidth: 34,
-        frameHeight: 34,
-      }
-    );
+    this.load.spritesheet("fullscreen-button", "assets/images/fullscreen-button.png", {
+      frameWidth: 34,
+      frameHeight: 34,
+    });
     this.load.spritesheet("audio-button", "assets/images/audio-button.png", {
       frameWidth: 34,
       frameHeight: 34,
@@ -103,14 +88,10 @@ export class MainGame extends Phaser.Scene {
       frameHeight: 65,
     });
 
-    this.load.spritesheet(
-      "yellow-ship",
-      "assets/images/ships/yellow-ship.png",
-      {
-        frameWidth: 66,
-        frameHeight: 65,
-      }
-    );
+    this.load.spritesheet("yellow-ship", "assets/images/ships/yellow-ship.png", {
+      frameWidth: 66,
+      frameHeight: 65,
+    });
     //waves animation
     this.load.spritesheet("wave-1", "assets/images/waves/wave-1.png", {
       frameWidth: 48,
@@ -138,16 +119,20 @@ export class MainGame extends Phaser.Scene {
     });
 
     //Explosion
-    this.load.image('explosion', 'assets/images/explosions/explosion.png');
+    this.load.image("explosion", "assets/images/explosions/explosion.png");
   }
 
   create() {
-    this.shipsGroup = this.add.group()
-    this.islandsGroup = this.add.group()
+    this.shipsGroup = this.add.group();
+    this.islandsGroup = this.add.group();
     this.createSceneElements();
     EventBus.on(GameEventType.ToggleInteraction, (value: boolean) => this.toggleInteraction(value));
-    EventBus.on(GameEventType.ConfirmCombat, () => this.createPixelateTransitionEffect());
-    EventBus.on(GameEventType.SetCameraPosition, (worldX: number, worldY: number) => this.setCamerPosition(worldX, worldY));
+    EventBus.on(GameEventType.ConfirmCombat, () =>
+      this.createPixelateTransitionEffect(-1, 40, () => this.createPixelateTransitionEffect(40, -1))
+    );
+    EventBus.on(GameEventType.SetCameraPosition, (worldX: number, worldY: number) =>
+      this.setCamerPosition(worldX, worldY)
+    );
     EventBus.emit(GameEventType.SceneReady, this);
   }
 
@@ -177,67 +162,102 @@ export class MainGame extends Phaser.Scene {
     // createAudio(this);
 
     //add collision
-    this.physics.add.collider(this.shipsGroup, this.islandsGroup, this.handleShipToIslandCollision)
-    this.physics.add.collider(this.shipsGroup, this.shipsGroup, (Object1, Object2) => this.handleShipToShipCollision(Object1, Object2))
+    this.physics.add.collider(this.shipsGroup, this.islandsGroup, this.handleShipToIslandCollision);
+    this.physics.add.collider(this.shipsGroup, this.shipsGroup, (Object1, Object2) =>
+      this.handleShipToShipCollision(Object1 as Ship, Object2 as Ship)
+    );
 
     // Force game resize event to fix clicking on Safari mobile devices
     this.scale.resize(this.scale.gameSize.width, this.scale.gameSize.height);
   }
 
-  handleShipToIslandCollision(ship: any, island: any) {
+  handleShipToIslandCollision(obj1: any, obj2: any) {
+    let ship: Ship;
+    if (obj1.name === "ship") ship = obj1 as Ship;
+    else ship = obj2 as Ship;
+
     /**
-     * move the ship local coordinate by 2 unit so that it get out of the island position
+     * move the ship local coordinate by a unit so that it get out of the island position
      */
-    (ship as Ship).x -= 1;
-    (ship as Ship).y -= 1;
+    const dirX = obj2.x - obj1.x;
+    const dirY = obj2.y - obj1.y;
+    const maxPenetration = 1;
+    const len = Math.sqrt(dirX * dirX + dirY * dirY);
+
+    const nx = dirX / len;
+    const ny = dirY / len;
+
+    (ship as Ship).x -= maxPenetration * nx;
+    (ship as Ship).y -= maxPenetration * ny;
+    // (ship as Ship).x -= 1;
+    // (ship as Ship).y -= 1;
   }
 
-  handleShipToShipCollision(ship1: any, ship2: any) {
-    // console.log(ship1.id, ship2.id);
-    
-    if( ship1.id === ship2.id) return;
-    if(!this.isColliding){
-      // console.log("Ship 1 Id", ship1.id, "Ship 2 Id :", ship2.id);
-      this.isColliding = true;
+  handleShipToShipCollision(ship1: Ship, ship2: Ship) {
+    //For displacement of Environment ship out of the other Environment ship collision
+
+    if (ship1.isEnvironmentShip && ship1.isEnvironmentShip) {
+      const dirX = ship2.x - ship1.x;
+      const dirY = ship2.y - ship1.y;
+      const maxPenetration = 1;
+      const len = Math.sqrt(dirX * dirX + dirY * dirY);
+
+      const nx = dirX / len;
+      const ny = dirY / len;
+
+      (ship1 as Ship).x -= maxPenetration * nx;
+      (ship1 as Ship).y -= maxPenetration * ny;
+      (ship2 as Ship).x += maxPenetration * nx;
+      (ship2 as Ship).y += maxPenetration * ny;
+      return;
+    }
+
+    //For battle trigger in Frontend
+    if (ship1.id === ship2.id) return;
+    const id = getUniqueId(ship1.id, ship2.id);
+    if (!this.isColliding.get(id)) {
+      this.isColliding.set(id, true);
       //Play collision effect
-      this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5);
+      this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5, id);
       (ship1 as Ship).pauseSailing();
       (ship2 as Ship).pauseSailing();
-      EventBus.emit(GameEventType.CallToCombat, ship1.id, ship2.id)
+      EventBus.emit(GameEventType.CallToCombat, ship1.id, ship2.id);
     }
   }
 
-
-  createShip(id: string, x: number, y: number, width: number, height: number, type: string) {
-    let ship = this.shipsGroup.children.get('id', id as any) as Ship
-
-    if(!ship) ship = this.add
-      .ship(x, y, type, id)
-      // .setOrigin(-0.5)
-      .setSize(width / SCALING_FACTOR, height / SCALING_FACTOR)
-      .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
-      .setOffset(7, 38)
-      // .setDrag(100)
-      .setName("ship")
-      .setInteractive({ useHandCursor: true })
-      .on("pointerdown", (pointer: any) => {
-        if (pointer.leftButtonDown()) console.log("Clicked Roseter Id:", id);
-      });;
-    return ship;
-  }
-
-  createIsland(
+  createShip(
+    id: string,
     x: number,
     y: number,
     width: number,
     height: number,
-    onClick: () => void
+    type: string,
+    isEnvironmentShip: boolean
   ) {
+    let ship = this.shipsGroup.children.get("id", id as any) as Ship;
+
+    if (!ship)
+      ship = this.add
+        .ship(x, y, type, id, isEnvironmentShip)
+        // .setOrigin(-0.5)
+        .setSize((width * 2.75) / SCALING_FACTOR, (height * 2.75) / SCALING_FACTOR)
+        .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
+        .setOffset(2, 2)
+        // .setDrag(100)
+        .setName("ship")
+        .setInteractive({ useHandCursor: true })
+        .on("pointerdown", (pointer: any) => {
+          if (pointer.leftButtonDown()) console.log("Clicked Roseter Id:", id);
+        });
+    return ship;
+  }
+
+  createIsland(x: number, y: number, width: number, height: number, onClick: () => void) {
     const island = this.add
       .island(x, y, "island")
       .setSize(width / SCALING_FACTOR, height / SCALING_FACTOR)
       .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
-      .setName("island")
+
       .setInteractive({ useHandCursor: true })
       .on("pointerdown", (pointer: any) => {
         if (pointer.leftButtonDown()) onClick();
@@ -247,71 +267,71 @@ export class MainGame extends Phaser.Scene {
     return island;
   }
 
-  getSpriteWorldPosition(object : 'ship' | 'island', id: string){
-    if(object === 'ship'){
-    const ship = this.shipsGroup.children.get('id', id as any) as Ship
-      if(ship) return getWorldCoordinate(ship.x, ship.y)
+  getSpriteWorldPosition(object: "ship" | "island", id: string) {
+    if (object === "ship") {
+      const ship = this.shipsGroup.children.get("id", id as any) as Ship;
+      if (ship) return getWorldCoordinate(ship.x, ship.y);
+    } else if (object === "island") {
+      const island = this.islandsGroup.children.get("id", id as any) as Island;
+      if (island) return getWorldCoordinate(island.x, island.y);
     }
-    else if(object === 'island'){
-      const island = this.islandsGroup.children.get('id', id as any) as Island
-        if(island) return getWorldCoordinate(island.x, island.y)
-      }
-    throw Error(`No data found for ${object}: ${id}`)
+    throw Error(`No data found for ${object}: ${id}`);
   }
 
-  createPixelateTransitionEffect(){
-     // FX
-        const pixelated = this.cameras.main.postFX.addPixelate(-1);
-        this.add.tween({
-          targets: pixelated,
-          duration: 700,
-          amount: 40,
-          onComplete: () => {
-              this.cameras.main.fadeOut(100);
-            //can start other battle scene
-          }
-      })
+  createPixelateTransitionEffect(initial: number, final: number, onComplete = () => {}) {
+    // FX
+    const pixelated = this.cameras.main.postFX.addPixelate(initial);
+    this.add.tween({
+      targets: pixelated,
+      duration: 700,
+      amount: final,
+      onComplete,
+    });
   }
 
-  createExplosionEffect(x: number ,y: number){
-    this.add.particles(x, y, 'explosion', {
-      alpha: { start: 1, end: 0, ease: 'Cubic.easeIn' },
+  createExplosionEffect(x: number, y: number, id: string) {
+    const explosion = this.add.particles(x, y, "explosion", {
+      alpha: { start: 1, end: 0, ease: "Cubic.easeIn" },
       blendMode: Phaser.BlendModes.SCREEN,
-      frequency: 1000000,
-      lifespan: 500,
+      frequency: 1000,
+      lifespan: 1000,
       radial: false,
-      scale: { start: 1, end: 5, ease: 'Cubic.easeOut' }
-  }).emitParticleAt();
+      duration: 0,
+      scale: { start: 1, end: 5, ease: "Cubic.easeOut" },
+    });
+    if (explosion) this.explosionMapping.set(id, explosion);
+    explosion.emitParticleAt();
   }
 
-  toggleInteraction(value: boolean){
-    if(value){
-      this.islandsGroup.getChildren().forEach(obj => obj.setInteractive())
-      this.shipsGroup.getChildren().forEach(obj => obj.setInteractive())
+  toggleInteraction(value: boolean) {
+    if (value) {
+      this.islandsGroup.getChildren().forEach((obj) => obj.setInteractive());
+      this.shipsGroup.getChildren().forEach((obj) => obj.setInteractive());
       // this.map.setInteractive()
-    }
-    else{
-      this.islandsGroup.getChildren().forEach(obj => obj.disableInteractive())
-      this.shipsGroup.getChildren().forEach(obj => obj.disableInteractive())
+    } else {
+      this.islandsGroup.getChildren().forEach((obj) => obj.disableInteractive());
+      this.shipsGroup.getChildren().forEach((obj) => obj.disableInteractive());
       // this.map.disableInteractive()
     }
   }
 
-  setCamerPosition(worldX: number, worldY: number){
-    const {x, y} = getLocalCoordinate(worldX, worldY)
+  setCamerPosition(worldX: number, worldY: number) {
+    const { x, y } = getLocalCoordinate(worldX, worldY);
     this.cameras.main.startFollow(this.cameraDolly);
     this.tweens.add({
       targets: this.cameraDolly,
-      x: x, 
-      y: y, 
-      duration: 1000, 
-      ease: 'Sine.easeInOut',
+      x: x,
+      y: y,
+      duration: 1000,
+      ease: "Sine.easeInOut",
     });
-    this.cameras.main.setZoom(3)
+    this.cameras.main.setZoom(3);
   }
 
   update(_t: number, _dt: number) {
-    this.shipsGroup.children.iterate((ship: any) => ship.update())
+    console.log("fps", this.game.loop.actualFps);
+
+    this.shipsGroup.children.iterate((ship: any) => ship.update());
 
     //CLOUDS FLY
     this.clouds.update();

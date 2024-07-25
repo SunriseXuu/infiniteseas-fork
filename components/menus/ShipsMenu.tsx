@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import toast from "react-hot-toast";
 
@@ -13,7 +13,7 @@ import SailingForm from "@/components/form/SailingForm";
 
 import { suiShipInfo } from "@/actions/ship.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { formatInventories, formatResource, truncateString } from "@/utils/tools";
+import { formatInventories, truncateString } from "@/utils/tools";
 
 // Interfaces
 interface IShip {
@@ -68,7 +68,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
   const { currentPlayerInfo, playerRosters } = useGlobalContext();
 
-  // Mounted
+  // Event listener
   useEffect(() => {
     EventBus.emit(GameEventType.ToggleInteraction, false);
 
@@ -198,7 +198,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   function startToSail() {
     EventBus.emit(GameEventType.StartSailing, rosterToRender()[0].rosterId);
     setSailingFlag(true);
-    toast("Right click to select your destination!");
+    toast("Double click to select your destination!");
   }
 
   function endSail(closeShipsMenuFlag = false) {

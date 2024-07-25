@@ -1,14 +1,15 @@
 import * as Phaser from "phaser";
 import { MainGame } from "../scenes/MainGame";
 import Ship from "./Ship";
+import { SCALING_FACTOR, SHIP_HEIGHT, SHIP_WIDTH } from "../constant";
 
 export class Curves {
   graphic!: Phaser.GameObjects.Graphics;
   curve!: Phaser.Curves.Spline;
   path = { t: 0, vec: new Phaser.Math.Vector2() };
-  iframeShip!: Ship;
+  iframeShip!: Phaser.GameObjects.Sprite;
   tween!: Phaser.Tweens.Tween;
-  objectToSail!: Ship;
+  objectToSail!: Ship | Phaser.GameObjects.Sprite;
 
   constructor(private world: MainGame) {}
 
@@ -62,12 +63,12 @@ export class Curves {
     this.curve = new Phaser.Curves.Spline(points);
     this.path = { t: 0, vec: new Phaser.Math.Vector2() };
     this.iframeShip = this.world.add
-      .ship(0, 0, "red-ship", '0x0', '0x0')
+      .sprite(0, 0, "yellow-ship")
+      .setDisplaySize(SHIP_WIDTH / SCALING_FACTOR, SHIP_HEIGHT / SCALING_FACTOR)
       .setDepth(6)
       .setAlpha(0.5);
 
-    const numberOfPoints =
-      displacement > 2500 ? 256 : displacement > 1000 ? 128 : displacement > 500 ? 64 : 32;
+    const numberOfPoints = displacement > 2500 ? 256 : displacement > 1000 ? 128 : displacement > 500 ? 64 : 32;
 
     this.graphic.clear();
 
@@ -90,39 +91,33 @@ export class Curves {
     return this.curve?.getLength();
   }
 
-  setVisibility(visibility: boolean){
-    this.graphic?.setVisible(visibility)
-    this.iframeShip?.setVisible(visibility)
+  setVisibility(visibility: boolean) {
+    this.graphic?.setVisible(visibility);
+    this.iframeShip?.setVisible(visibility);
   }
 
-  updateSailingObject(
-    object = this.iframeShip,
-    totalDuration = 5,
-    remainingDuration = 5,
-    loopOnce = false,
-  ) {
-    
+  updateSailingObject(object = this.iframeShip, totalDuration = 5, remainingDuration = 5, loopOnce = false) {
     this.tween?.destroy();
     this.objectToSail = object;
-    this.path.t = (totalDuration - remainingDuration)/ totalDuration
+    this.path.t = (totalDuration - remainingDuration) / totalDuration;
     this.tween = this.world.tweens.add({
-          targets: this.path,
-          t: 1,
-          ease: "Sine.easeInOut",
-          duration: remainingDuration * 1000,
-          repeat: loopOnce ? 0 : -1,
-        });
+      targets: this.path,
+      t: 1,
+      ease: "Sine.easeInOut",
+      duration: remainingDuration * 1000,
+      repeat: loopOnce ? 0 : -1,
+    });
 
     this.tween.on("complete", () => {
       // console.log('complete', this.world.ship.x, this.world.ship.y)
-      this.destroy()
+      this.destroy();
     });
   }
 
   update() {
     if (this.curve && this.path && this.objectToSail) {
       this.curve.getPoint(this.path.t, this.path.vec);
-      // console.log(`sailing path for ${this.objectToSail.id} : ${this.path.vec.x}, ${this.path.vec.y}`)
+      // console.log(`sailing path : ${this.path.vec.x}, ${this.path.vec.y}`);
       this.objectToSail.setPosition(this.path.vec.x, this.path.vec.y);
     }
   }

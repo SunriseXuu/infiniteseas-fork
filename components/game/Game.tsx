@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { PhaserGame } from "@/game/PhaserGame";
 import { MainGame } from "@/game/scenes/MainGame";
 import { EventBus } from "@/game/EventBus";
-import { getLocalCoordinate } from "@/game/utils/math";
-import { GameEventType, ISLAND_HEIGHT, ISLAND_WIDTH } from "@/game/constant";
+
+import { between, getLocalCoordinate } from "@/game/utils/math";
+import { GameEventType, ISLAND_HEIGHT, ISLAND_WIDTH, SHIP_VISIBILITY_ZONE } from "@/game/constant";
 import { IRoster } from "@/interface";
+
 import { calculateTimeLeftInSec } from "@/utils/tools";
 import SuiClientService from "@/utils/sui.client";
 import { MAIN_PACKAGE_ID } from "@/constant";
@@ -22,6 +24,9 @@ export default function Game({
   isPlayerConnected,
   islandsInfo,
   rosters,
+
+  currentRosterIds,
+
   // islandClickedFlag,
   // currentPlayerIsland,
   getIslandClicked,
@@ -32,6 +37,8 @@ export default function Game({
     coordinates: { x: number; y: number };
   }[];
   rosters: IRoster[];
+  currentRosterIds: string[];
+
   // islandClickedFlag: boolean;
   // currentPlayerIsland: { x: number; y: number };
   getIslandClicked: (x: number, y: number) => void;
@@ -63,6 +70,7 @@ export default function Game({
       //       SHIP_WIDTH,
       //       SHIP_HEIGHT,
       //       environmentOwned ? SHIPS.RED_SHIP : SHIPS.YELLOW_SHIP,
+      //       environmentOwned,
       //     );
       //   });
       setHasMapLoaded(true);
@@ -86,6 +94,7 @@ export default function Game({
         GameEventType.SailShip,
         id_,
         environmentOwned ? SHIPS.RED_SHIP : SHIPS.YELLOW_SHIP,
+        environmentOwned,
         {
           x: Math.round(shipOriginPosition.x),
           y: Math.round(shipOriginPosition.y),
@@ -98,10 +107,16 @@ export default function Game({
         }
       );
     } else {
-      EventBus.emit(GameEventType.SailShip, id_, environmentOwned ? SHIPS.RED_SHIP : SHIPS.YELLOW_SHIP, {
-        x: Math.round(shipDestinationPosition.x),
-        y: Math.round(shipDestinationPosition.y),
-      });
+      EventBus.emit(
+        GameEventType.SailShip,
+        id_,
+        environmentOwned ? SHIPS.RED_SHIP : SHIPS.YELLOW_SHIP,
+        environmentOwned,
+        {
+          x: Math.round(shipDestinationPosition.x),
+          y: Math.round(shipDestinationPosition.y),
+        }
+      );
     }
   };
 
@@ -113,11 +128,27 @@ export default function Game({
   useEffect(() => {
     if (hasMapLoaded) {
       //Render the ships
-
       rosters.forEach((roster) => {
         const { id_, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, coordinatesUpdatedAt } =
           roster;
         const shipOriginPosition = getLocalCoordinate(updatedCoordinates.x, updatedCoordinates.y);
+        for (let i = 0; i < currentRosterIds.length; i++) {
+          const rosterCoordinate = rosters.find(({ id_ }) => id_ === currentRosterIds[i]);
+          if (!rosterCoordinate?.updatedCoordinates) return;
+          if (
+            !between(
+              updatedCoordinates.x,
+              rosterCoordinate.updatedCoordinates.x - SHIP_VISIBILITY_ZONE,
+              rosterCoordinate.updatedCoordinates.x + SHIP_VISIBILITY_ZONE
+            ) ||
+            !between(
+              updatedCoordinates.y,
+              rosterCoordinate.updatedCoordinates.y - SHIP_VISIBILITY_ZONE,
+              rosterCoordinate.updatedCoordinates.y + SHIP_VISIBILITY_ZONE
+            )
+          )
+            return;
+        }
         // if(environmentOwned) return
         if (targetCoordinates) {
           makeShipSail(
@@ -129,10 +160,16 @@ export default function Game({
             shipOriginPosition
           );
         } else {
-          EventBus.emit(GameEventType.SailShip, id_, environmentOwned ? SHIPS.RED_SHIP : SHIPS.YELLOW_SHIP, {
-            x: Math.round(shipOriginPosition.x),
-            y: Math.round(shipOriginPosition.y),
-          });
+          EventBus.emit(
+            GameEventType.SailShip,
+            id_,
+            environmentOwned ? SHIPS.RED_SHIP : SHIPS.YELLOW_SHIP,
+            environmentOwned,
+            {
+              x: Math.round(shipOriginPosition.x),
+              y: Math.round(shipOriginPosition.y),
+            }
+          );
         }
       });
 
@@ -175,20 +212,8 @@ export default function Game({
           }),
         1000
       );
-
-      setInterval(
-        () =>
-          SuiClient.fetchEvents(
-            `${MAIN_PACKAGE_ID}::ship_battle_service::initiate_battle_and_auto_play_till_end`,
-            async () => {
-              //Todo: get data for battling of the ship, event can be 2 rosterId
-              //call getRosterId from ship.action
-            }
-          ),
-        5000
-      );
     }
-  }, [hasMapLoaded, rosters]);
+  }, [currentRosterIds, hasMapLoaded, rosters]);
 
   return <PhaserGame onSceneActive={onSceneActive} />;
 }

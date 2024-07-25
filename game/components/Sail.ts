@@ -5,6 +5,7 @@ import { EventBus } from "../EventBus";
 import { GameEventType, SHIP_HEIGHT, SHIP_WIDTH } from "../constant";
 import Ship from "./Ship";
 import { ICollidedRoaster } from "@/context/GameContext";
+import { getUniqueId } from "../utils/math";
 
 export default class Sail {
   overlay!: Phaser.GameObjects.Graphics;
@@ -35,14 +36,7 @@ export default class Sail {
       .setDepth(4)
       .fillStyle(0xffffff, 0.6)
       .beginPath()
-      .arc(
-        this.sailDestination!.x,
-        this.sailDestination!.y,
-        radius,
-        0,
-        Math.PI * 2,
-        false
-      )
+      .arc(this.sailDestination!.x, this.sailDestination!.y, radius, 0, Math.PI * 2, false)
       .fillPath();
 
     // Apply the mask to the overlay (inverse the mask)
@@ -58,16 +52,15 @@ export default class Sail {
     this.world.input.mouse!.disableContextMenu();
 
     // Capture Events
+    let lastTime = 0;
     this.world.input.on("pointerdown", (pointer: any, gameObjects: any) => {
-      if (pointer.rightButtonDown() && this.canSail) {
-        this.sailDestination = new Phaser.Math.Vector2(
-          pointer.worldX,
-          pointer.worldY
-        );
+      let clickDelay = this.world.time.now - lastTime;
+      lastTime = this.world.time.now;
+      if (clickDelay < 350 && this.canSail) {
+        this.sailDestination = new Phaser.Math.Vector2(pointer.worldX, pointer.worldY);
         this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
           obj.setDepth(3).postFX.clear();
         });
-        
 
         gameObjects.forEach((obj: Phaser.GameObjects.Sprite) => {
           if (obj.name === "map") {
@@ -98,22 +91,21 @@ export default class Sail {
         //   this.sailDestination,
         //   distance
         // );
-        while(!this.ship.curve){}
-        this.ship.createPathToSail(this.sailDestination, true)
+        while (!this.ship.curve) {}
+        this.ship.createPathToSail(this.sailDestination, true);
       }
     });
 
     //Events
     EventBus.on(GameEventType.StartSailing, (roasterId: string) => {
-      
-      const ship = this.world.shipsGroup.children.get('id', roasterId as any) as Ship
-      if(!ship){
-        console.error('Ship not found on the game');
-        return
+      const ship = this.world.shipsGroup.children.get("id", roasterId as any) as Ship;
+      if (!ship) {
+        console.error("Ship not found on the game");
+        return;
       }
 
       this.canSail = true;
-      this.ship = ship
+      this.ship = ship;
       this.overlay.setVisible(true);
     });
 
@@ -152,22 +144,40 @@ export default class Sail {
     });
 
     //Realtime Sailing of Ship
-    EventBus.on(GameEventType.SailShip, (roasterId: string, type: string, origin: { x: number; y: number; }, destination?: { x: number, y: number, totalDuration: number, durationLeft: number}) => {
-     const ship = this.world.createShip(roasterId, origin.x, origin.y, SHIP_WIDTH, SHIP_HEIGHT, type);
-     if(!destination) return
-     ship.createPathToSail({x: destination.x, y: destination.y})
-     ship.startSailing( destination.totalDuration, destination.durationLeft)
-    })
+    EventBus.on(
+      GameEventType.SailShip,
+      (
+        roasterId: string,
+        type: string,
+        isEnvironmentShip: boolean,
+        origin: { x: number; y: number },
+        destination?: { x: number; y: number; totalDuration: number; durationLeft: number }
+      ) => {
+        const ship = this.world.createShip(
+          roasterId,
+          origin.x,
+          origin.y,
+          SHIP_WIDTH,
+          SHIP_HEIGHT,
+          type,
+          isEnvironmentShip
+        );
+        if (!destination) return;
+        ship.createPathToSail({ x: destination.x, y: destination.y });
+        ship.startSailing(destination.totalDuration, destination.durationLeft);
+      }
+    );
 
-    EventBus.on(GameEventType.ResumeShipSailing, (collidedRosters: ICollidedRoaster) =>{
-      let firstShip = this.world.shipsGroup.children.get('id', collidedRosters.initiatorRosterId as any) as Ship
-      let secondShip = this.world.shipsGroup.children.get('id', collidedRosters.responderRosterId as any) as Ship
+    EventBus.on(GameEventType.ResumeShipSailing, (collidedRosters: ICollidedRoaster) => {
+      let firstShip = this.world.shipsGroup.children.get("id", collidedRosters.initiatorRosterId as any) as Ship;
+      let secondShip = this.world.shipsGroup.children.get("id", collidedRosters.responderRosterId as any) as Ship;
 
-      firstShip.resumeSailing()
-      secondShip.resumeSailing()
-      this.world.isColliding = false
-    })
-
+      firstShip.resumeSailing();
+      secondShip.resumeSailing();
+      this.world.isColliding.set(getUniqueId(firstShip.id, secondShip.id), false);
+      this.world.explosionMapping.get(getUniqueId(firstShip.id, secondShip.id))?.destroy();
+      this.world.explosionMapping.delete(getUniqueId(firstShip.id, secondShip.id));
+    });
   }
 
   destroy() {
@@ -179,4 +189,3 @@ export default class Sail {
     EventBus.removeListener(GameEventType.SailShip);
   }
 }
-

@@ -30,6 +30,14 @@ export default function IslandMenu({
 
   const [productType, setProductType] = useState<string>("ore");
 
+  useEffect(() => {
+    EventBus.emit(GameEventType.ToggleInteraction, false);
+
+    return () => {
+      EventBus.emit(GameEventType.ToggleInteraction, true);
+    };
+  }, []);
+
   // Click action buttons
   function handleActionClick(flag: string) {
     // Product buttons
@@ -57,14 +65,6 @@ export default function IslandMenu({
       setInventoryMenuFlag(false);
     }
   }
-
-  useEffect(() => {
-    EventBus.emit(GameEventType.ToggleInteraction, false);
-
-    return () => {
-      EventBus.emit(GameEventType.ToggleInteraction, true);
-    };
-  }, []);
 
   return (
     <>

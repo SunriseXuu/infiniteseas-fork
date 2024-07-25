@@ -28,7 +28,7 @@ const config: Phaser.Types.Core.GameConfig = {
     forceSetTimeOut: false,
     panicMax: 0,
     smoothStep: true,
-    target: 60,
+    target: 120,
   },
   antialias: false,
 };

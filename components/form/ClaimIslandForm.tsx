@@ -26,6 +26,7 @@ export default function ClaimIslandForm({
   handleCloseModal: () => void;
 }) {
   const [, startTransition] = useTransition();
+  
   const router = useRouter();
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();

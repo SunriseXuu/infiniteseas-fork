@@ -24,3 +24,10 @@ export const ITEM_PRODUCTION_CRAFTING = "0xde51834ed32e9ab835cbc48749db81294a919
 export const GOOGLE_OAUTH_CLIENT_ID = "381498403868-qs7anfokufs993ei4ur0ed8iiee3u1qp.apps.googleusercontent.com";
 export const ENOKI_PUBLIC_API_KEY = "enoki_public_302d5b323504ef6b5914e69d835d0e6e";
 export const REDIRECT_URL = "https://game.infiniteseas.io/";
+
+export const ROSTER_STATUS = {
+    'STOP': 1,
+    'SAILING': 2,
+    'BATTLING': 3,
+    'DESTROYED': 4
+} as const;

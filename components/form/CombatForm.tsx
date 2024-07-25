@@ -41,6 +41,12 @@ export default function CombatForm({ handleCloseModal }: { handleCloseModal: () 
     try {
       const tx = new Transaction();
 
+      // const displacement = Math.sqrt(
+      //   Math.pow(Phaser.Math.Difference(initiatorRosterPosition.x, responderRosterPosition.x), 2) +
+      //     Math.pow(Phaser.Math.Difference(initiatorRosterPosition.y, responderRosterPosition.y), 2)
+      // );
+      // console.log({displacement});
+
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::ship_battle_service::initiate_battle_and_auto_play_till_end`,
         arguments: [
@@ -58,6 +64,7 @@ export default function CombatForm({ handleCloseModal }: { handleCloseModal: () 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("The transaction is sent to the blockchain, checking the result...");
 
+      // TODO? Get the events initiating a battle from combatForm to get result and show the animation
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
@@ -72,6 +79,7 @@ export default function CombatForm({ handleCloseModal }: { handleCloseModal: () 
   }
 
   // Check if any of the roster belongs to me or not
+
   if (!collidedRosters?.initiatorRosterId || !collidedRosters?.responderRosterId) {
     handleCloseModal();
     return null;

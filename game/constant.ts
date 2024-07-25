@@ -1,10 +1,11 @@
-export const WORLD_SIZE = 150000
-export const SCALING_FACTOR = 10
-export const PATHFINDING_GRID_SIZE = 50
-export const MIN_ZOOM = 0.5
-export const MAX_ZOOM = 5
+export const WORLD_SIZE = 150000;
+export const SCALING_FACTOR = 10;
+export const PATHFINDING_GRID_SIZE = 50;
+export const MIN_ZOOM = 0.5;
+export const MAX_ZOOM = 5;
 export const DRAG_SENSITIVITY = 0.05;
 export const ZOOM_SPEED = 0.001;
+export const SHIP_VISIBILITY_ZONE = 10000;
 
 export const SHIP_WIDTH = 260;
 export const SHIP_HEIGHT = 200;
@@ -24,5 +25,5 @@ export enum GameEventType {
   SailShip = "sail-ship",
   ResumeShipSailing = "resume-ship-sailing",
   ToggleInteraction = "toggle-interaction",
-  SetCameraPosition = "set-camera-position"
+  SetCameraPosition = "set-camera-position",
 }

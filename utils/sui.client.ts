@@ -9,9 +9,7 @@ export class SuiClientService {
 
   constructor() {
     this.rateLimitDelay = 333; // how long to sleep between RPC requests, in milliseconds
-    this.client = new SuiClient({
-      url: SUI_TESTNET_JSON_RPC,
-    });
+    this.client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
   }
 
   /**
@@ -43,9 +41,8 @@ export class SuiClientService {
     handler(suiEvents);
 
     // update cursor
-    if (!suiEvents.nextCursor) {
-      console.error(`[SuiEventFetcher/${eventType.split("::")[2]}] unexpected missing cursor`);
-    } else {
+    if (!suiEvents.nextCursor) console.error(`[SuiEventFetcher/${eventType.split("::")[2]}] unexpected missing cursor`);
+    else {
       this.eventCursor.set(eventType, suiEvents.nextCursor);
       this.fetchEventsFromCursor(eventType, handler);
     }

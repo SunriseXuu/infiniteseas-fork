@@ -45,15 +45,11 @@ export class PathFinding {
 
   lazyInitialization(drawOnMap = false) {
     if (!this.initialized) {
-      let grid = Array.from(Array(this.gridCount), () =>
-        new Array(this.gridCount).fill(0)
-      );
+      let grid = Array.from(Array(this.gridCount), () => new Array(this.gridCount).fill(0));
 
       const occupiedTiles = this.getOccupiedTile();
       occupiedTiles.forEach((value) => {
-        grid[value.y / PATHFINDING_GRID_SIZE][
-          value.x / PATHFINDING_GRID_SIZE
-        ] = 1;
+        grid[value.y / PATHFINDING_GRID_SIZE][value.x / PATHFINDING_GRID_SIZE] = 1;
       });
 
       this.easystar.setGrid(grid);
@@ -71,12 +67,7 @@ export class PathFinding {
 
         const maskShape = this.world.make.graphics({ x: 0, y: 0 });
         occupiedTiles.forEach((value) => {
-          maskShape
-            .setDepth(4)
-            .fillStyle(0xffffff, 0.8)
-            .beginPath()
-            .fillRect(value.x, value.y, 50, 50)
-            .fillPath();
+          maskShape.setDepth(4).fillStyle(0xffffff, 0.8).beginPath().fillRect(value.x, value.y, 50, 50).fillPath();
         });
 
         this.overlay.setMask(maskShape.createGeometryMask().setInvertAlpha());
@@ -93,7 +84,6 @@ export class PathFinding {
     curve: Curves,
     showCurve = false
   ) {
-    
     this.easystar.findPath(
       Math.round(startX / PATHFINDING_GRID_SIZE),
       Math.round(startY / PATHFINDING_GRID_SIZE),
@@ -112,23 +102,19 @@ export class PathFinding {
             endX - direction.x * 10,
             endY - direction.y * 10,
             Math.sqrt(
-              Math.pow(Phaser.Math.Difference(startX, endX), 2) +
-                Math.pow(Phaser.Math.Difference(startY, endY), 2)
+              Math.pow(Phaser.Math.Difference(startX, endX), 2) + Math.pow(Phaser.Math.Difference(startY, endY), 2)
             ),
             curve,
             showCurve
           );
-          return
+          return;
         }
-        
-        const actualPath = path.map(({ x, y }) => [
-          x * PATHFINDING_GRID_SIZE,
-          y * PATHFINDING_GRID_SIZE,
-        ]);
-        actualPath.unshift([startX, startY])
-        curve.createSplineCurve(actualPath, displacement);        
-        curve.setVisibility(showCurve)
-        EventBus.emit(GameEventType.CallToConfirmSailing, {x: endX, y: endY}, curve.getDistance());
+
+        const actualPath = path.map(({ x, y }) => [x * PATHFINDING_GRID_SIZE, y * PATHFINDING_GRID_SIZE]);
+        actualPath.unshift([startX, startY]);
+        curve.createSplineCurve(actualPath, displacement);
+        curve.setVisibility(showCurve);
+        EventBus.emit(GameEventType.CallToConfirmSailing, { x: endX, y: endY }, curve.getDistance());
       }
     );
     return this.easystar.calculate();

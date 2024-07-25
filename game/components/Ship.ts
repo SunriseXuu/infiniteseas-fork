@@ -9,6 +9,7 @@ declare global {
         y: number,
         texture: string,
         id: string,
+        isEnvironmentShip: boolean,
         frame?: string | number
       ): Ship;
     }
@@ -16,7 +17,7 @@ declare global {
 }
 
 export default class Ship extends Phaser.Physics.Arcade.Sprite {
-  shipColor = "red-ship";
+  shipType;
   prevX;
   prevY;
   id: string;
@@ -24,6 +25,7 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
   shouldStartSailing = false;
   totalDuration = 0;
   durationLeft = 0;
+  isEnvironmentShip;
 
   constructor(
     scene: Phaser.Scene,
@@ -31,13 +33,16 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
     y: number,
     texture: string,
     id: string,
+    isEnvironmentShip: boolean,
     frame?: string | number
   ) {
     super(scene, x, y, texture, frame);
     this.prevX = x;
     this.prevY = y;
     this.id = id;
+    this.shipType = texture;
     this.curve = new Curves(this.scene as MainGame);
+    this.isEnvironmentShip = isEnvironmentShip
   }
 
   createPathToSail(destination: { x: number; y: number }, showCurve = false) {
@@ -89,9 +94,9 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
     if (newX !== this.prevX || newY !== this.prevY) {
       // Check direction based on position change
       if (newX > this.prevX) {
-        this.play(this.shipColor + "-AnimRight", true);
+        this.play(this.shipType + "-AnimRight", true);
       } else if (newX < this.prevX) {
-        this.play(this.shipColor + "-AnimLeft", true);
+        this.play(this.shipType + "-AnimLeft", true);
       } else if (newY > this.prevY) {
         // play down animation
       } else if (newY < this.prevY) {
@@ -113,6 +118,7 @@ Phaser.GameObjects.GameObjectFactory.register(
     y: number,
     texture: string,
     id: string,
+    isEnvironmentShip: boolean,
     frame?: string | number
   ) {
     const sprite = new Ship(
@@ -121,8 +127,9 @@ Phaser.GameObjects.GameObjectFactory.register(
       y,
       texture,
       id,
+      isEnvironmentShip,
       frame
-    ).setDepth(3);
+    ).setDepth(3).setName("ship");
     
     sprite.postFX?.addShadow(0,0, 0.05, 1, 0x000, 3, 1);
 
@@ -134,7 +141,7 @@ Phaser.GameObjects.GameObjectFactory.register(
       Phaser.Physics.Arcade.DYNAMIC_BODY
     );
 
-    sprite.body?.setSize(sprite.width * 0.5, sprite.height * 0.5);
+    // sprite.body?.setSize(sprite.width * 1.5, sprite.height * 1.5);
 
     //Ship colliding with the world
     sprite.setCollideWorldBounds(true);

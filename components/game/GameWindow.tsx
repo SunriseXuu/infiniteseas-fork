@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 
 import { EventBus } from "@/game/EventBus";
@@ -25,6 +25,7 @@ import { useGameContext } from "@/context/GameContext";
 
 import { suiPlayerInfo } from "@/actions/player.action";
 import { formatResource } from "@/utils/tools";
+import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
 
 export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsland[]; rosters: IRoster[] }) {
@@ -58,9 +59,21 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const { currentPlayerId, currentPlayerInfo, skillProcesses, playerRosters } = useGlobalContext();
   const { setSailDestinationCoordinate, setCollidedRosters } = useGameContext();
 
+  // Check if any of the rosters ship is damaged or not
+  const isDamaged = useCallback(
+    (rostersArr: string[]) => {
+      return rosters
+        .filter(({ id_ }) => rostersArr.includes(id_))
+        .some(({ status }) => status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED);
+    },
+    [rosters]
+  );
+
   // Use useRef to store the latest data that we need
   const islandsInfoRef = useRef<any[]>([]);
   const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
+
+  const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
 
   // Watcher to keep some latest data
   useEffect(() => {
@@ -85,6 +98,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
   // Register all the event here in order to capture all game event otherwise it may miss the event
   useEffect(() => {
+    // Add sailing listeners
     EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: number) => {
       const { x, y } = getWorldCoordinate(destination.x, destination.y);
       setSailDestinationCoordinate({
@@ -94,17 +108,30 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       });
     });
 
-    const currentRosterIds = playerRosters.map((roster) => roster.id_);
-    EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
-      if (!currentRosterIds.includes(initiatorRosterId) || !currentRosterIds.includes(responderRosterId)) return;
-      setCombatFormFlag(true);
-      setCollidedRosters({ initiatorRosterId, responderRosterId });
-    });
-
     return () => {
       EventBus.removeListener(GameEventType.CallToConfirmSailing);
     };
   }, []);
+
+  useEffect(() => {
+    // Remove listener if any
+    EventBus.removeListener(GameEventType.CallToCombat);
+    
+    EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
+      if (currentRosterIds.includes(initiatorRosterId) || currentRosterIds.includes(responderRosterId)) {
+        if (isDamaged([initiatorRosterId, responderRosterId])) {
+          EventBus.emit(GameEventType.ResumeShipSailing, { initiatorRosterId, responderRosterId });
+          return;
+        }
+        setCombatFormFlag(true);
+        setCollidedRosters({ initiatorRosterId, responderRosterId });
+      }
+    });
+
+    return () => {
+      EventBus.removeListener(GameEventType.CallToCombat);
+    };
+  }, [currentRosterIds, isDamaged, setCollidedRosters]);
 
   // Click island on the game canvas only display the topbar
   async function handleIslandClicked(x: number, y: number) {
@@ -264,6 +291,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       <Game
         rosters={rosters}
         isPlayerConnected={Boolean(currentPlayerId)}
+        currentRosterIds={currentRosterIds}
         islandsInfo={islandsInfoRef.current}
         getIslandClicked={handleIslandClicked}
       />

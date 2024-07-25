@@ -39,7 +39,9 @@ Phaser.GameObjects.GameObjectFactory.register(
     texture: string,
     frame?: string | number
   ) {
-    const sprite = new Island(this.scene, x, y, texture, frame).setDepth(2)
+    const sprite = new Island(this.scene, x, y, texture, frame).setDepth(2).setName("island")
+
+    sprite.postFX?.addShadow(0,0, 0.05, 1, 0x000, 3, 1);
 
     sprite.postFX?.addShadow(0,0, 0.05, 1, 0x000, 3, 1);
 

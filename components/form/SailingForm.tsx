@@ -27,7 +27,7 @@ import { ISailCost } from "@/interface";
 export default function SailingForm({ roster, endSail }: { roster: any; endSail: (closeShipsMenu?: boolean) => void }) {
   const [sailingCost, setSailingCost] = useState<ISailCost>({ durationLeft: 0, energyCost: 0 });
   const [isLoading, setIsLoading] = useState(false);
-  
+
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { currentPlayerId, energyObjectIds, refetchPlayer, refetchEnergy } = useGlobalContext();
@@ -35,9 +35,11 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
 
   useEffect(() => {
     if (!sailDestinationCoordinate) return;
+
     // Calculate sail Costing
     (async () => {
       setIsLoading(true);
+
       const durationAndCost = await getSailDurationAndCost({
         distance: sailDestinationCoordinate.distance,
         rosterSpeed: roster.speed,
