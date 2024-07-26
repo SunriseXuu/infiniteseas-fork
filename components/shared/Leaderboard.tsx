@@ -1,43 +1,63 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Image from "next/image";
 import { useCurrentAccount } from "@mysten/dapp-kit";
 
 import { getPointsPairs } from "@/actions/quest.action";
 import { getCurrentPlayerId, suiPlayerInfo } from "@/actions/player.action";
 
-export default function Leaderboard() {
+export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () => void }) {
   const [rankList, setRankList] = useState<any[]>([]);
   const [currentPlayerRank, setCurrentPlayerRank] = useState<any>();
+
+  const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
 
   useEffect(() => {
     async function initRankList() {
+      setPending(true);
+
       const pairs = await getPointsPairs();
       const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
 
-      const rankings = await Promise.all(
-        sortedPairs.map(async ({ _id, totalRewardPoints }: any) => {
-          const playerId = await getCurrentPlayerId({ owner: _id });
-          const { name } = await suiPlayerInfo({ playerId });
+      const rankings = (
+        await Promise.all(
+          sortedPairs.map(async ({ _id: owner, totalRewardPoints: points }: any) => {
+            const playerId = await getCurrentPlayerId({ owner });
+            if (!playerId) return { playerName: null, points: null };
 
-          return { playerName: name, points: totalRewardPoints };
-        })
-      );
+            const { name: playerName } = await suiPlayerInfo({ playerId });
+            return { playerName, points };
+          })
+        )
+      ).filter(({ playerName, points }) => playerName !== null && points !== null);
       setRankList(rankings);
 
-      const cpRank = sortedPairs.findIndex(({ _id }: { _id: string }) => _id === currentAccount?.address) + 1;
+      const cpRank = sortedPairs.findIndex(({ _id }: { _id: string }) => _id === currentAccount?.address);
       const cpPoints = sortedPairs.filter(({ _id }: { _id: string }) => _id === currentAccount?.address)[0]
         .totalRewardPoints;
       setCurrentPlayerRank({ rank: cpRank, points: cpPoints });
+
+      setPending(false);
     }
 
     initRankList();
   }, []);
 
   return (
-    <div className="fixed top-1/2 right-4 -translate-y-1/2 w-[240px] bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-white z-30">
+    <div className="relative w-[240px] bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-white z-30">
+      <Image
+        className="absolute top-4 right-3 cursor-pointer z-40"
+        src="/frontend/icon/x-mark.png"
+        alt="x-icon"
+        width={24}
+        height={24}
+        priority
+        onClick={handleCloseMenu}
+      />
+
       <div className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%]">
         <h1 className="text-center text-2xl py-3">Leaderboard</h1>
       </div>

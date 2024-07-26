@@ -10,15 +10,15 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { PLAY_NORMAL_CLICK } from "./audio";
 
 export default function NavItems({
-  getIslandClicked,
-  getShipsClicked,
   getCombatHistoryClicked,
   getDailyQuestClicked,
+  getIslandClicked,
+  getShipsClicked,
 }: {
-  getIslandClicked: () => void;
-  getShipsClicked: () => void;
   getCombatHistoryClicked: () => void;
   getDailyQuestClicked: () => void;
+  getIslandClicked: () => void;
+  getShipsClicked: () => void;
 }) {
   const [leaderboardFlag, setLeaderBoardFlag] = useState<boolean>(false);
 
@@ -52,7 +52,7 @@ export default function NavItems({
           width={50}
           height={50}
           priority
-          onClick={() => setLeaderBoardFlag(prev => !prev)}
+          onClick={() => setLeaderBoardFlag(true)}
         />
         <Image
           className="cursor-pointer"
@@ -74,24 +74,27 @@ export default function NavItems({
         />
       </div>
 
-      {/* Energy bar */}
-      <div className="fixed top-4 right-4 cursor-pointer z-40">
-        <Image
-          src="/frontend/home/energy-bar.png"
-          alt="energy-bar"
-          width={240}
-          height={120}
-          priority
-          onClick={handleEnergyBar}
-        />
-        <p className="absolute left-[95px] w-[52px] bottom-[23px] text-white text-center text-lg">{energyBalance}</p>
+      {/* Top-right items */}
+      <div className="fixed top-4 right-4 flex flex-col items-center gap-3 z-40">
+        {/* Energy bar */}
+        <div className="relative">
+          <Image
+            src="/frontend/home/energy-bar.png"
+            alt="energy-bar"
+            width={240}
+            height={120}
+            priority
+            onClick={handleEnergyBar}
+          />
+          <p className="absolute left-[95px] w-[52px] bottom-[23px] text-white text-center text-lg">{energyBalance}</p>
+        </div>
+
+        {/* Faucet */}
+        <EnergyFaucetForm />
+
+        {/* Leaderboard */}
+        {leaderboardFlag && <Leaderboard handleCloseMenu={() => setLeaderBoardFlag(false)} />}
       </div>
-
-      {/* Faucet */}
-      <EnergyFaucetForm />
-
-      {/* Leaderboard */}
-      {leaderboardFlag && <Leaderboard />}
 
       {/* Bottom-right cards */}
       <div className="flex items-center fixed bottom-2 right-6 gap-1 z-40">

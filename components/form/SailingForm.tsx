@@ -10,6 +10,7 @@ import toast from "react-hot-toast";
 import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
 import { MainGame } from "@/game/scenes/MainGame";
+import { getLocalCoordinate } from "@/game/utils/math";
 
 import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
@@ -32,6 +33,8 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
 
   const { currentPlayerId, energyObjectIds, refetchPlayer, refetchEnergy } = useGlobalContext();
   const { sailDestinationCoordinate, setSailDestinationCoordinate, gameRef } = useGameContext();
+
+  const { x, y } = getLocalCoordinate(sailDestinationCoordinate?.x, sailDestinationCoordinate?.y);
 
   useEffect(() => {
     if (!sailDestinationCoordinate) return;
@@ -125,7 +128,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
           <>
             <div className="flex flex-col items-center pt-8 pb-5 gap-2">
               <p>
-                Destination (X: {sailDestinationCoordinate?.x}, Y: {sailDestinationCoordinate?.y})
+                Destination: (X: {x}, Y: {y})
               </p>
               <p>Costs {formatSui(sailingCost.energyCost.toString())} energy token</p>
               <p>{sailingCost?.durationLeft} seconds duration</p>

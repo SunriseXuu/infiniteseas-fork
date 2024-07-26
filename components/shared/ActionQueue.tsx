@@ -86,11 +86,11 @@ export default function ActionQueue() {
   return (
     <>
       {productQueue.length > 0 && (
-        <div className="fixed top-1/2 left-2 -translate-y-1/2 w-[256px] flex flex-col items-center gap-4 bg-center bg-no-repeat bg-frame-lg bg-[length:100%_100%] px-4 py-6 z-30">
+        <div className="fixed top-1/2 left-2 -translate-y-1/2 w-[236px] flex flex-col items-center gap-4 bg-center bg-no-repeat bg-frame-lg bg-[length:100%_100%] px-4 py-6 z-30">
           <h1 className="text-xl text-white font-bold">Action Queue</h1>
 
           {productQueue.map((data) => (
-            <div key={data.id_} className="w-full flex justify-between items-center text-sm gap-1.5">
+            <div key={data.id_} className="w-full flex justify-between items-center text-sm">
               <span className="text-zinc-400 line-clamp-1">{data.action}</span>
               <span className="text-white">{data.batchSize}</span>
               <span className="text-zinc-400 line-clamp-1">{data.resource}</span>
@@ -106,7 +106,7 @@ export default function ActionQueue() {
           ))}
 
           {sailingQueue.map((data) => (
-            <div key={data.id_} className="w-full flex justify-between items-center text-sm gap-1.5">
+            <div key={data.id_} className="w-full flex justify-between items-center text-sm">
               <span className="text-zinc-400 line-clamp-1">Sailing</span>
               <span className="text-white line-clamp-1">{data.resource}</span>
               <Countdown initialCount={data.timeLeft} startedAt={data.coordinatesUpdatedAt} />

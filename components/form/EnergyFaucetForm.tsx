@@ -24,7 +24,7 @@ export default function EnergyFaucetForm() {
 
   const { currentPlayerId, refetchEnergy } = useGlobalContext();
 
-  const initTimeLeft = useCallback(async() => {
+  const initTimeLeft = useCallback(async () => {
     if (!currentAccount) return;
 
     const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: currentAccount.address });
@@ -32,7 +32,22 @@ export default function EnergyFaucetForm() {
 
     setStartedAt(grantedAt);
     setTimeLeftInSec(timeInSec);
-  }, [currentAccount])
+  }, [currentAccount]);
+
+  useEffect(() => {
+    initTimeLeft();
+  }, [initTimeLeft]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeftInSec((prev) => {
+        if (prev <= 0) return 0;
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeftInSec, startedAt]);
 
   async function faucetAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -63,24 +78,11 @@ export default function EnergyFaucetForm() {
       toast.error(`Failed to use the faucet: ${error.message}!`);
     }
   }
-  useEffect(() => {
-    initTimeLeft();
-  }, [initTimeLeft]);
 
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeftInSec((prev) => {
-        if (prev <= 0) return 0;
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [timeLeftInSec, startedAt]);
   return (
     <>
       {currentPlayerId && (
-        <div className="absolute top-36 right-14 text-white flex flex-col items-center z-40" onClick={faucetAction}>
+        <div className="text-white flex flex-col items-center z-40" onClick={faucetAction}>
           <button
             className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-lg px-4 py-2 gap-2 z-10"
             type="button"

@@ -1,12 +1,13 @@
 "use client";
 
-import { createContext, useState, useContext } from "react";
+import { createContext, useState, useContext, useEffect } from "react";
 import { useCurrentAccount } from "@mysten/dapp-kit";
 
 import { getCurrentPlayerId, suiPlayerInfo, suiPlayerRosters, suiPlayerSkillProcesses } from "@/actions/player.action";
 import { suixEnergyCoins } from "@/actions/coin.action";
 
 import { formatSui } from "@/utils/tools";
+import { IIsland } from "@/interface";
 
 type GlobalContextType = {
   currentPlayerId: string;

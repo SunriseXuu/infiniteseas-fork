@@ -79,9 +79,6 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   useEffect(() => {
     islandsInfoRef.current = islandsInfo;
     currentPlayerInfoRef.current = currentPlayerInfo;
-
-    console.log(islandsInfo.filter((info) => !!info.occupiedBy).length);
-    console.log(currentPlayerInfo);
   }, [islandsInfo, currentPlayerInfo]);
 
   // Skill processes watcher
@@ -90,7 +87,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [skillProcesses]);
 
-  // Action queue toggler
+  // Menus toggler
   useEffect(() => {
     if (!islandMenuFlag && !shipsMenuFlag) setActionQueueFlag(true);
     else setActionQueueFlag(false);
@@ -116,7 +113,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   useEffect(() => {
     // Remove listener if any
     EventBus.removeListener(GameEventType.CallToCombat);
-    
+
     EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
       if (currentRosterIds.includes(initiatorRosterId) || currentRosterIds.includes(responderRosterId)) {
         if (isDamaged([initiatorRosterId, responderRosterId])) {
@@ -185,13 +182,13 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       currentPlayerInfoRef.current.claimed_island.fields.y
     );
 
-    setIslandMenuFlag((prev) => !prev);
-    setIslandTopbarFlag(false);
-    setShipsMenuFlag(false);
-
     setIslandOwnerName(currentPlayerInfoRef.current.name);
     setIslandOwnerExp(currentPlayerInfoRef.current.experience);
     setIslandOwnerLevel(currentPlayerInfoRef.current.level);
+
+    setIslandMenuFlag((prev) => !prev);
+    setIslandTopbarFlag(false);
+    setShipsMenuFlag(false);
 
     setCurrentPlayerResources();
   }
@@ -200,9 +197,21 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   function handleShipsClicked() {
     if (!currentPlayerId) return toast.error("Please login first!");
 
-    setShipsMenuFlag((prev) => !prev);
+    setShipsMenuFlag(true);
     setIslandMenuFlag(false);
     setIslandTopbarFlag(false);
+  }
+
+  // Click combat history button
+  function handleCombatHistoryClicked() {
+    if (dailyQuestFlag) return;
+    setCombatHistoryFlag(true);
+  }
+
+  // Click daily quest button
+  function HandleDailyQuestClicked() {
+    if (combatHistoryFlag) return;
+    setDailyQuestFlag(true);
   }
 
   function setCurrentPlayerResources() {
@@ -227,10 +236,10 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       ) : (
         <>
           <NavItems
+            getCombatHistoryClicked={handleCombatHistoryClicked}
+            getDailyQuestClicked={HandleDailyQuestClicked}
             getIslandClicked={handleIslandCardClicked}
             getShipsClicked={handleShipsClicked}
-            getCombatHistoryClicked={() => setCombatHistoryFlag(true)}
-            getDailyQuestClicked={() => setDailyQuestFlag(true)}
           />
 
           {islandFreeFlag && (

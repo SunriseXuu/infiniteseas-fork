@@ -54,7 +54,7 @@ export async function suiPlayerRosters({ playerId }: { playerId: string }) {
   return await Promise.all(rosters.map(async ({ id_ }: { id_: any }) => await suiRosterInfo(id_)));
 }
 
-export async function getPlayerCombatResult({ playerId }: { playerId: string }) {
-  const { data: combatResult } = await axios.get(`${INDEXER_BASE_URL}/ShipBattleHistories?playerId=${playerId}`);
-  return combatResult;
+export async function getPlayerCombatResults({ playerId }: { playerId: string }) {
+  const { data: combatResults } = await axios.get(`${INDEXER_BASE_URL}/ShipBattleHistories?playerId=${playerId}`);
+  return combatResults;
 }

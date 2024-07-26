@@ -1,6 +1,10 @@
 "use client";
 
+import { useEffect } from "react";
 import Image from "next/image";
+
+import { getPlayerCombatResults } from "@/actions/player.action";
+import { useGlobalContext } from "@/context/GlobalContext";
 
 export default function CombatHistoryMenu({
   handleCloseMenu,
@@ -9,6 +13,17 @@ export default function CombatHistoryMenu({
   handleCloseMenu: () => void;
   getCombatTx: () => void;
 }) {
+  const { currentPlayerId } = useGlobalContext();
+
+  useEffect(() => {
+    async function init() {
+      if (!currentPlayerId) return;
+      await getPlayerCombatResults({ playerId: currentPlayerId });
+    }
+
+    init();
+  }, [currentPlayerId]);
+
   const histories = [
     { id: 0, enemyType: "PVP", enemyName: "Kevin", combatResultFlag: true },
     { id: 1, enemyType: "PVP", enemyName: "Mich", combatResultFlag: false },

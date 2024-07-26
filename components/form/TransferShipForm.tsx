@@ -86,11 +86,11 @@ export default function TransferShipForm({
         </div>
       ) : (
         <Image
-          className="absolute top-2 right-1 cursor-pointer"
+          className="absolute top-2 right-2.5 cursor-pointer"
           src="/frontend/icon/x-mark.png"
           alt="x-icon"
-          width={32}
-          height={32}
+          width={28}
+          height={28}
           priority
           onClick={transferAction}
         />

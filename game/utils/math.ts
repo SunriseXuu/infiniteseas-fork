@@ -36,7 +36,9 @@ export function generateislandPoints(gridSize: number, count: number) {
  * Coordinates in the contract/backend are represented as u32 with a maximum value of 4294967295
  * center point is (2,147,483,647, 2,147,483,647)
  */
-export function getLocalCoordinate(x: number, y: number) {
+export function getLocalCoordinate(x?: number, y?: number) {
+  if (!x || !y) return { x: 0, y: 0 };
+
   return {
     x: (x - 2147483647 + WORLD_SIZE * 0.5) / SCALING_FACTOR,
     y: (y - 2147483647 + WORLD_SIZE * 0.5) / SCALING_FACTOR,

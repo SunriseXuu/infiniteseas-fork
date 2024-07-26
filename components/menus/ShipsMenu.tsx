@@ -213,13 +213,13 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
         <div className="w-2/3 fixed left-1/2 -translate-x-1/2 flex justify-center items-center h-full z-40">
           {!shipInventoryFlag ? (
             // Rosters menu
-            <div className="w-full relative flex flex-col bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] p-12 gap-4">
+            <div className="w-full relative flex flex-col bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] px-12 pt-20 pb-16 gap-4">
               <Image
-                className="absolute top-4 right-5 cursor-pointer"
+                className="absolute top-6 right-8 cursor-pointer"
                 src="/frontend/icon/x-mark.png"
                 alt="x-icon"
-                width={36}
-                height={36}
+                width={42}
+                height={42}
                 priority
                 onClick={closeShipsMenu}
               />
@@ -239,7 +239,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
               {/* Rosters */}
               <div className="w-full min-h-96 max-h-[400px] flex flex-col overflow-y-auto gap-4 scrollbar pr-2">
-                <div className="flex flex-col mr-2 gap-2">
+                <div className="flex flex-col gap-2">
                   {rosterToRender().map((ship, index) => (
                     <div
                       key={ship.id_}
@@ -268,13 +268,13 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                       />
 
                       <div className="flex-1 flex justify-between items-center text-white px-6 py-1">
-                        <div className="flex flex-col justify-center items-start gap-1">
+                        <div className="flex-1 flex flex-col justify-center items-start gap-1">
                           <p className="text-xl line-clamp-1">Name: {ship.name}</p>
                           <p>ID: {truncateString(ship.id_)}</p>
                           <p>HP: {ship.hp}</p>
                         </div>
 
-                        <div className="min-w-96 flex justify-between items-center">
+                        <div className="flex-1 flex justify-between items-center">
                           {[
                             {
                               count: ship.attack,
@@ -306,7 +306,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                         priority
                       />
 
-                      <div className="w-1/6 h-full relative flex justify-center items-center text-white text-2xl cursor-pointer mr-2">
+                      <div className="w-1/6 h-full relative flex justify-center items-center text-white text-2xl cursor-pointer">
                         {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
                           // Removing ships
                           <TransferShipForm

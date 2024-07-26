@@ -26,7 +26,7 @@ export default function ClaimIslandForm({
   handleCloseModal: () => void;
 }) {
   const [, startTransition] = useTransition();
-  
+
   const router = useRouter();
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
@@ -86,7 +86,7 @@ export default function ClaimIslandForm({
           <p>Are you sure to</p>
           <p>claim this island?</p>
           <p>
-            X: {x}, Y: {y}
+            (X: {x}, Y: {y})
           </p>
         </div>
 
