@@ -1,9 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import Image from "next/image";
-
-import { useGlobalContext } from "@/context/GlobalContext";
 
 export default function IslandTopbar({
   islandOwnerName,
@@ -12,6 +9,7 @@ export default function IslandTopbar({
   oreLeft,
   woodLeft,
   seedsLeft,
+  shipsCount,
 }: {
   islandOwnerName: string;
   islandOwnerExp: number;
@@ -19,17 +17,8 @@ export default function IslandTopbar({
   oreLeft: number;
   woodLeft: number;
   seedsLeft: number;
+  shipsCount: number;
 }) {
-  const [shipsCount, setShipsCount] = useState<number>(0);
-
-  const { playerRosters } = useGlobalContext();
-
-  useEffect(() => {
-    let count = 0;
-    playerRosters.forEach((roster) => (count += roster.shipsCount));
-    setShipsCount(count);
-  }, [playerRosters]);
-
   const resources = [
     { id: 1, title: "Ore", count: oreLeft, iconUrl: "/frontend/resource/ore.png" },
     { id: 0, title: "Wood", count: woodLeft, iconUrl: "/frontend/resource/wood.png" },

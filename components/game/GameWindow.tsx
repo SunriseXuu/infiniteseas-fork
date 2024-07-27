@@ -23,7 +23,7 @@ import CombatResultForm from "@/components/form/CombatResultForm";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
-import { suiPlayerInfo } from "@/actions/player.action";
+import { suiPlayerInfo, suiPlayerRosters } from "@/actions/player.action";
 import { formatResource } from "@/utils/tools";
 import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
@@ -33,6 +33,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const [islandOwnerName, setIslandOwnerName] = useState<string>("");
   const [islandOwnerExp, setIslandOwnerExp] = useState<number>(0);
   const [islandOwnerLevel, setIslandOwnerLevel] = useState<number>(0);
+  const [islandShipsCount, setIslandShipsCount] = useState<number>(0);
   const [islandCoordinateX, setIslandCoordinateX] = useState<number>(0);
   const [islandCoordinateY, setIslandCoordinateY] = useState<number>(0);
 
@@ -70,7 +71,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   );
 
   // Use useRef to store the latest data that we need
-  const islandsInfoRef = useRef<any[]>([]);
+  const islandsInfoRef = useRef<IIsland[]>([]);
   const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
 
   const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
@@ -140,13 +141,8 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     setIslandCoordinateX(islands[0].coordinates.x);
     setIslandCoordinateY(islands[0].coordinates.y);
 
-    // Get island resources
-    if (islands[0].resources.length > 0) {
-      const { ore, wood, seed } = formatResource(islands[0].resources);
-      setOreLeft(ore);
-      setWoodLeft(wood);
-      setSeedsLeft(seed);
-    } else if (islands[0].occupiedBy) {
+    // Render based on it was occupied or not
+    if (islands[0].occupiedBy) {
       const player = await suiPlayerInfo({ playerId: islands[0].occupiedBy });
 
       const { ore, wood, seed } = formatResource(player.inventory);
@@ -154,14 +150,24 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       setWoodLeft(wood);
       setSeedsLeft(seed);
 
+      let count = 0;
+      const rosters = await suiPlayerRosters({ playerId: islands[0].occupiedBy });
+      rosters.forEach((roster) => (count += roster.shipsCount));
+      setIslandShipsCount(count);
+
       setIslandOwnerName(player.name);
       setIslandOwnerExp(player.experience);
       setIslandOwnerLevel(player.level);
 
       setIslandFreeFlag(false);
-    }
+    } else {
+      const { ore, wood, seed } = formatResource(islands[0].resources);
+      setOreLeft(ore);
+      setWoodLeft(wood);
+      setSeedsLeft(seed);
 
-    if (!islands[0].occupiedBy) {
+      setIslandShipsCount(0);
+
       setIslandOwnerName("");
       setIslandOwnerExp(0);
       setIslandOwnerLevel(0);
@@ -214,6 +220,17 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     setDailyQuestFlag(true);
   }
 
+  // A temporary way to rerender owner after an island is claimed
+  function handleClaimSucceeded(coordinateX: number, coordinateY: number) {
+    islandsInfoRef.current = islandsInfoRef.current.map((island) =>
+      island.coordinates.x === coordinateX && island.coordinates.y === coordinateY
+        ? { ...island, occupiedBy: currentPlayerId }
+        : island
+    );
+
+    handleIslandClicked(coordinateX, coordinateY);
+  }
+
   function setCurrentPlayerResources() {
     if (!currentPlayerInfoRef.current) return;
 
@@ -246,6 +263,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
             <ClaimIslandForm
               coordinateX={islandCoordinateX}
               coordinateY={islandCoordinateY}
+              handleClaimSucceeded={handleClaimSucceeded}
               handleCloseModal={() => setIslandFreeFlag(false)}
             />
           )}
@@ -259,6 +277,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
               oreLeft={oreLeft}
               woodLeft={woodLeft}
               seedsLeft={seedsLeft}
+              shipsCount={islandShipsCount}
             />
           )}
 

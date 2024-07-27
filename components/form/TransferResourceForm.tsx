@@ -11,7 +11,7 @@ import toast from "react-hot-toast";
 import { MainGame } from "@/game/scenes/MainGame";
 import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
-import { MAIN_PACKAGE_ID } from "@/constant";
+import { MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
@@ -46,7 +46,7 @@ export default function TransferResourceForm({
     try {
       const tx = new Transaction();
 
-      const resources = bcs.vector(bcs.u32()).serialize([301, 200, 102]).toBytes();
+      const resources = bcs.vector(bcs.u32()).serialize(ITEM_CODE_LIST).toBytes();
       const quantities = bcs.vector(bcs.u32()).serialize([shipCopper, shipLog, shipCotton]).toBytes();
 
       tx.moveCall({
@@ -100,7 +100,7 @@ export default function TransferResourceForm({
     try {
       const tx = new Transaction();
 
-      const resources = bcs.vector(bcs.u32()).serialize([301, 200, 102]).toBytes();
+      const resources = bcs.vector(bcs.u32()).serialize(ITEM_CODE_LIST).toBytes();
       const quantities = bcs.vector(bcs.u32()).serialize([shipCopper, shipLog, shipCotton]).toBytes();
 
       tx.moveCall({

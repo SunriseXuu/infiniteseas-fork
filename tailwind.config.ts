@@ -20,7 +20,6 @@ const config: Config = {
         "frame-roster": "url('/frontend/frame/roster-frame.png')",
         "frame-ship": "url('/frontend/frame/ship-frame.png')",
         "frame-player": "url('/frontend/frame/player-frame.png')",
-        "frame-claim": "url('/frontend/frame/claim-frame.png')",
         "frame-btn": "url('/frontend/frame/btn-frame.png')",
         "frame-prod": "url('/frontend/frame/prod-frame.png')",
       },

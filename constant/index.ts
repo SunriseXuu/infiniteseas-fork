@@ -2,7 +2,7 @@ export const SUI_TESTNET_JSON_RPC = "https://fullnode.testnet.sui.io/";
 // export const SUI_TESTNET_JSON_RPC = "https://rpc.ankr.com/sui_testnet";
 // export const SUI_TESTNET_JSON_RPC = "https://sui-testnet-endpoint.blockvision.org/";
 export const MOVEMENT_M2_DEVNET_JSON_RPC = "https://sui.devnet.m2.movementlabs.xyz:443";
-export const INDEXER_BASE_URL = "http://ec2-34-222-163-11.us-west-2.compute.amazonaws.com:8090/api"
+export const INDEXER_BASE_URL = "http://ec2-34-222-163-11.us-west-2.compute.amazonaws.com:8090/api";
 export const QUEST_BASE_URL = "http://34.83.252.6:3000";
 
 export const MAIN_PACKAGE_ID = "0xd95a23bf63c51250c136ac6f2443c37644834977303dfe985ac73442324e925b";
@@ -25,9 +25,10 @@ export const GOOGLE_OAUTH_CLIENT_ID = "381498403868-qs7anfokufs993ei4ur0ed8iiee3
 export const ENOKI_PUBLIC_API_KEY = "enoki_public_302d5b323504ef6b5914e69d835d0e6e";
 export const REDIRECT_URL = "https://game.infiniteseas.io/";
 
+export const ITEM_CODE_LIST = [301, 200, 102];
 export const ROSTER_STATUS = {
-    'STOP': 1,
-    'SAILING': 2,
-    'BATTLING': 3,
-    'DESTROYED': 4
+  STOP: 1,
+  SAILING: 2,
+  BATTLING: 3,
+  DESTROYED: 4,
 } as const;

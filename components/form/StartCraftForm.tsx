@@ -9,8 +9,8 @@ import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
-import { ITEM_PRODUCTION_CRAFTING, MAIN_PACKAGE_ID } from "@/constant";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { ITEM_PRODUCTION_CRAFTING, MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
 export default function StartCraftForm({
   shipCopper,
@@ -57,7 +57,7 @@ export default function StartCraftForm({
 
       if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
 
-      const resources = bcs.vector(bcs.u32()).serialize([301, 200, 102]).toBytes();
+      const resources = bcs.vector(bcs.u32()).serialize(ITEM_CODE_LIST).toBytes();
       const quantities = bcs.vector(bcs.u32()).serialize([shipCopper, shipLog, shipCotton]).toBytes();
 
       tx.moveCall({

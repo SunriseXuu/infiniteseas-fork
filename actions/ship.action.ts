@@ -24,6 +24,29 @@ export async function suiShipInfo({ shipId }: { shipId: string }) {
   };
 }
 
+export async function suiRosterInfo(rosterId: string) {
+  const suiData = await client.getObject({ id: rosterId, options: { showContent: true } });
+  // @ts-ignore
+  const content = suiData.data?.content.fields;
+
+  const suiRoster = {
+    id_: rosterId,
+    coordinatesUpdatedAt: content.coordinates_updated_at,
+    updatedCoordinates: content.updated_coordinates.fields,
+    targetCoordinates: content.target_coordinates,
+    durationLeft: content.sail_duration,
+    shipIds: content.ship_ids,
+    shipsId: content.ships.fields.id.id,
+    shipsCount: Number(content.ships.fields.size),
+    energyVault: Number(content.energy_vault),
+    environmentOwned: content.environment_owned,
+    speed: Number(content.speed),
+    status: Number(content.status),
+  };
+
+  return suiRoster;
+}
+
 export async function getSailDurationAndCost({
   distance,
   rosterSpeed,
@@ -58,27 +81,4 @@ export async function getRostersByStatus({ status }: { status: number }) {
 export async function getPveEnemies() {
   const { data: pveEnemies } = await axios.get(`${INDEXER_BASE_URL}/Rosters?environmentOwned=${true}`);
   return await Promise.all(pveEnemies.map(async ({ id_ }: { id_: string }) => await suiRosterInfo(id_)));
-}
-
-export async function suiRosterInfo(rosterId: string) {
-  const suiData = await client.getObject({ id: rosterId, options: { showContent: true } });
-  // @ts-ignore
-  const content = suiData.data?.content.fields;
-
-  const suiRoster = {
-    id_: rosterId,
-    coordinatesUpdatedAt: content.coordinates_updated_at,
-    updatedCoordinates: content.updated_coordinates.fields,
-    targetCoordinates: content.target_coordinates,
-    durationLeft: content.sail_duration,
-    shipIds: content.ship_ids,
-    shipsId: content.ships.fields.id.id,
-    shipsCount: Number(content.ships.fields.size),
-    energyVault: Number(content.energy_vault),
-    environmentOwned: content.environment_owned,
-    speed: Number(content.speed),
-    status: Number(content.status),
-  };
-
-  return suiRoster;
 }

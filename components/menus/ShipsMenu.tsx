@@ -12,8 +12,9 @@ import SortRosterForm from "@/components/form/SortRosterForm";
 import SailingForm from "@/components/form/SailingForm";
 
 import { suiShipInfo } from "@/actions/ship.action";
-import { useGlobalContext } from "@/context/GlobalContext";
 import { formatInventories, truncateString } from "@/utils/tools";
+import { useGlobalContext } from "@/context/GlobalContext";
+import { ITEM_CODE_LIST } from "@/constant";
 
 // Interfaces
 interface IShip {
@@ -61,6 +62,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   const [col2IconUrl, setCol2IconUrl] = useState<string>("");
   const [col2Name, setCol2Name] = useState<string>("");
   const [col2Inventory, setCol2Inventory] = useState<any[]>([]);
+  const [colInventoryPath, setColInventoryPath] = useState<any[]>([]);
 
   // Flags
   const [shipInventoryFlag, setShipInventoryFlag] = useState<boolean>(false);
@@ -145,12 +147,11 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
     // For col1
     const col1Ship = roster.filter((ship) => ship.id_ === col1ShipId)[0];
     const { copper: col1Copper, tree: col1Tree, cotton: col1Cotton } = formatInventories(col1Ship.inventory);
-    const col1Intentory = [301, 200, 102].map((itemId) => {
-      if (itemId === 301) return { iconUrl: "/frontend/resource/copper.png", quantity: col1Copper };
-      else if (itemId === 200) return { iconUrl: "/frontend/resource/tree.png", quantity: col1Tree };
-      else if (itemId === 102) return { iconUrl: "/frontend/resource/cotton.png", quantity: col1Cotton };
+    const col1Intentory = ITEM_CODE_LIST.map((itemId) => {
+      if (itemId === 301) return { itemId, iconUrl: "/frontend/resource/copper.png", quantity: col1Copper };
+      else if (itemId === 200) return { itemId, iconUrl: "/frontend/resource/tree.png", quantity: col1Tree };
+      else if (itemId === 102) return { itemId, iconUrl: "/frontend/resource/cotton.png", quantity: col1Cotton };
     });
-
     setCol1IconUrl(col1Ship.iconUrl);
     setCol1Name(col1Ship.name);
     setCol1Inventory(col1Intentory);
@@ -186,13 +187,48 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
       setCol2IconUrl(col2Ship.iconUrl);
     }
 
-    const col2Intentory = [301, 200, 102].map((itemId) => {
-      if (itemId === 301) return { iconUrl: "/frontend/resource/copper.png", quantity: col2Copper };
-      else if (itemId === 200) return { iconUrl: "/frontend/resource/tree.png", quantity: col2Tree };
-      else if (itemId === 102) return { iconUrl: "/frontend/resource/cotton.png", quantity: col2Cotton };
+    const col2Intentory = ITEM_CODE_LIST.map((itemId) => {
+      if (itemId === 301) return { itemId, iconUrl: "/frontend/resource/copper.png", quantity: col2Copper };
+      else if (itemId === 200) return { itemId, iconUrl: "/frontend/resource/tree.png", quantity: col2Tree };
+      else if (itemId === 102) return { itemId, iconUrl: "/frontend/resource/cotton.png", quantity: col2Cotton };
     });
-
     setCol2Inventory(col2Intentory);
+
+    // Init col inventory quantites path
+    const path = ITEM_CODE_LIST.map((itemId) => {
+      return { itemId, quantity: 0 };
+    });
+    setColInventoryPath(path);
+  }
+
+  function handleInventoryResource(col: number, itemId: number) {
+    if (col === 1) {
+      if (col1Inventory.some((inv) => itemId === inv.itemId && inv.quantity < 1)) return;
+
+      setCol1Inventory((prev) =>
+        prev.map((inv) => (itemId === inv.itemId ? { ...inv, quantity: inv.quantity - 1 } : inv))
+      );
+      setCol2Inventory((prev) =>
+        prev.map((inv) => (itemId === inv.itemId ? { ...inv, quantity: inv.quantity + 1 } : inv))
+      );
+      setColInventoryPath((prev) =>
+        prev.map((path) => (itemId === path.itemId ? { ...path, quantity: path.quantity + 1 } : path))
+      );
+    } else if (col === 2) {
+      if (col2Inventory.some((inv) => itemId === inv.itemId && inv.quantity < 1)) return;
+
+      setCol1Inventory((prev) =>
+        prev.map((inv) => (itemId === inv.itemId ? { ...inv, quantity: inv.quantity + 1 } : inv))
+      );
+      setCol2Inventory((prev) =>
+        prev.map((inv) => (itemId === inv.itemId ? { ...inv, quantity: inv.quantity - 1 } : inv))
+      );
+      setColInventoryPath((prev) =>
+        prev.map((path) => (itemId === path.itemId ? { ...path, quantity: path.quantity - 1 } : path))
+      );
+    }
+
+    console.log(colInventoryPath);
   }
 
   function startToSail() {
@@ -394,6 +430,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                             )}
                           </div>
 
+                          {/* Select-option */}
                           <div className="relative">
                             <select
                               className="relative w-[160px] flex justify-center items-center bg-transparent bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-white text-center leading-none appearance-none outline-none cursor-pointer py-4 gap-2"
@@ -433,25 +470,16 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                       </div>
 
                       <div className="w-full grid grid-cols-2 gap-2">
-                        {col === 1
-                          ? col1Inventory.map(({ iconUrl, quantity }) => (
-                              <div
-                                key={iconUrl}
-                                className="w-full aspect-[1] relative flex justify-center items-center bg-center bg-no-repeat bg-frame-normal bg-[length:100%_100%] border-2 border-transparent rounded-md text-white cursor-pointer"
-                              >
-                                <Image src={iconUrl} alt="tree-icon" width={30} height={30} priority />
-                                <span className="absolute bottom-1.5 right-4">{quantity}</span>
-                              </div>
-                            ))
-                          : col2Inventory.map(({ iconUrl, quantity }) => (
-                              <div
-                                key={iconUrl}
-                                className="w-full aspect-[1] relative flex justify-center items-center bg-center bg-no-repeat bg-frame-normal bg-[length:100%_100%] border-2 border-transparent rounded-md text-white cursor-pointer"
-                              >
-                                <Image src={iconUrl} alt="tree-icon" width={30} height={30} priority />
-                                <span className="absolute bottom-1.5 right-4">{quantity}</span>
-                              </div>
-                            ))}
+                        {(col === 1 ? col1Inventory : col2Inventory).map(({ itemId, iconUrl, quantity }) => (
+                          <div
+                            key={itemId}
+                            className="w-full aspect-[1] relative flex justify-center items-center bg-center bg-no-repeat bg-frame-normal bg-[length:100%_100%] border-2 border-transparent rounded-md text-white cursor-pointer"
+                            onClick={() => handleInventoryResource(col, itemId)}
+                          >
+                            <Image src={iconUrl} alt="tree-icon" width={30} height={30} priority />
+                            <span className="absolute bottom-1.5 right-4">{quantity}</span>
+                          </div>
+                        ))}
 
                         {[0, 1, 2, 3, 4].map((id) => (
                           <div

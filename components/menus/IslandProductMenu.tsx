@@ -19,7 +19,6 @@ export default function IslandProductMenu({
 }) {
   const [modalFlag, setModalFlag] = useState<boolean>(false);
 
-
   return (
     <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-3/5 h-3/5 z-40 grid grid-cols-4 gap-4">
       <div
