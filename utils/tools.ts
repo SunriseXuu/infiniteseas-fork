@@ -30,10 +30,10 @@ export function formatResource(resources: any[]) {
   return result;
 }
 
-export function formatInventories(inventories: any[]) {
+export function formatInventory(inventory: any[]) {
   const result = { copper: 0, tree: 0, cotton: 0 };
 
-  inventories.forEach((inv: any) => {
+  inventory.forEach((inv: any) => {
     if (inv.fields.item_id === 301) result.copper = inv.fields.quantity;
     else if (inv.fields.item_id === 200) result.tree = inv.fields.quantity;
     else if (inv.fields.item_id === 102) result.cotton = inv.fields.quantity;

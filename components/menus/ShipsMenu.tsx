@@ -10,9 +10,10 @@ import { GameEventType } from "@/game/constant";
 import TransferShipForm from "@/components/form/TransferShipForm";
 import SortRosterForm from "@/components/form/SortRosterForm";
 import SailingForm from "@/components/form/SailingForm";
+import TransferResourceForm from "@/components/form/TransferResourceForm";
 
 import { suiShipInfo } from "@/actions/ship.action";
-import { formatInventories, truncateString } from "@/utils/tools";
+import { formatInventory, truncateString } from "@/utils/tools";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ITEM_CODE_LIST } from "@/constant";
 
@@ -53,16 +54,17 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   const [shipIdsOrder, setShipIdsOrder] = useState<string[]>([]);
 
   // Inventory transferring
-  const [colRosterId, setColRosterId] = useState<string>("");
-  const [colShipId, setColShipId] = useState<string>("");
+  const [transferRosterId, setTransferRosterId] = useState<string>("");
+  const [col1ShipId, setCol1ShipId] = useState<string>("");
   const [col1IconUrl, setCol1IconUrl] = useState<string>("");
   const [col1Name, setCol1Name] = useState<string>("");
   const [col1Inventory, setCol1Inventory] = useState<any[]>([]);
+  const [col2ShipId, setCol2ShipId] = useState<string>("");
   const [col2Options, setCol2Options] = useState<string[]>([]);
   const [col2IconUrl, setCol2IconUrl] = useState<string>("");
   const [col2Name, setCol2Name] = useState<string>("");
   const [col2Inventory, setCol2Inventory] = useState<any[]>([]);
-  const [colInventoryPath, setColInventoryPath] = useState<any[]>([]);
+  const [transferPath, setTransferPath] = useState<any[]>([]);
 
   // Flags
   const [shipInventoryFlag, setShipInventoryFlag] = useState<boolean>(false);
@@ -95,13 +97,13 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
           ships.push({
             rosterId: playerRosters[i].id_,
             iconUrl: "/frontend/resource/ship-sm.png",
-            name: `R-${i}, Ship-${j}`,
+            name: `R-${i}, Ship-${j + 1}`,
             ...shipInfo,
           });
           allShips.push({
             rosterId: playerRosters[i].id_,
             iconUrl: "/frontend/resource/ship-sm.png",
-            name: `R-${i}, Ship-${j}`,
+            name: `R-${i}, Ship-${j + 1}`,
             ...shipInfo,
           });
         }
@@ -131,8 +133,8 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
   function handleShipInventory(ship: IShip) {
     setShipInventoryFlag(true);
-    setColRosterId(ship.rosterId);
-    setColShipId(ship.id_);
+    setTransferRosterId(ship.rosterId);
+    setCol1ShipId(ship.id_);
     prepareInventory(ship.rosterId, ship.id_, "INIT");
   }
 
@@ -146,7 +148,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
     // For col1
     const col1Ship = roster.filter((ship) => ship.id_ === col1ShipId)[0];
-    const { copper: col1Copper, tree: col1Tree, cotton: col1Cotton } = formatInventories(col1Ship.inventory);
+    const { copper: col1Copper, tree: col1Tree, cotton: col1Cotton } = formatInventory(col1Ship.inventory);
     const col1Intentory = ITEM_CODE_LIST.map((itemId) => {
       if (itemId === 301) return { itemId, iconUrl: "/frontend/resource/copper.png", quantity: col1Copper };
       else if (itemId === 200) return { itemId, iconUrl: "/frontend/resource/tree.png", quantity: col1Tree };
@@ -163,7 +165,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
     // If col2 is the player's island
     if (col2Code === "Your Island") {
-      const { copper, tree, cotton } = formatInventories(currentPlayerInfo.inventory);
+      const { copper, tree, cotton } = formatInventory(currentPlayerInfo.inventory);
       col2Copper = copper;
       col2Tree = tree;
       col2Cotton = cotton;
@@ -178,11 +180,12 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
           ? roster.filter((ship) => ship.name === options[0])[0]
           : roster.filter((ship) => ship.name === col2Code)[0];
 
-      const { copper, tree, cotton } = formatInventories(col2Ship.inventory);
+      const { copper, tree, cotton } = formatInventory(col2Ship.inventory);
       col2Copper = copper;
       col2Tree = tree;
       col2Cotton = cotton;
 
+      setCol2ShipId(col2Ship.id_);
       setCol2Name(col2Code === "INIT" ? col2Ship.name : col2Code);
       setCol2IconUrl(col2Ship.iconUrl);
     }
@@ -198,7 +201,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
     const path = ITEM_CODE_LIST.map((itemId) => {
       return { itemId, quantity: 0 };
     });
-    setColInventoryPath(path);
+    setTransferPath(path);
   }
 
   function handleInventoryResource(col: number, itemId: number) {
@@ -211,7 +214,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
       setCol2Inventory((prev) =>
         prev.map((inv) => (itemId === inv.itemId ? { ...inv, quantity: inv.quantity + 1 } : inv))
       );
-      setColInventoryPath((prev) =>
+      setTransferPath((prev) =>
         prev.map((path) => (itemId === path.itemId ? { ...path, quantity: path.quantity + 1 } : path))
       );
     } else if (col === 2) {
@@ -223,12 +226,10 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
       setCol2Inventory((prev) =>
         prev.map((inv) => (itemId === inv.itemId ? { ...inv, quantity: inv.quantity - 1 } : inv))
       );
-      setColInventoryPath((prev) =>
+      setTransferPath((prev) =>
         prev.map((path) => (itemId === path.itemId ? { ...path, quantity: path.quantity - 1 } : path))
       );
     }
-
-    console.log(colInventoryPath);
   }
 
   function startToSail() {
@@ -392,104 +393,112 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
           ) : (
             // Ships inventory menu
             <div className="flex flex-col items-center gap-6">
-              <div className="flex justify-between items-center gap-6">
-                {[1, 2].map((col) => (
-                  <div key={col} className="flex flex-col items-center gap-4">
-                    <div className="flex justify-between items-center gap-2">
-                      {col === 1 ? (
-                        <>
-                          <div className="w-[80px] aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]">
-                            {col1IconUrl && (
-                              <Image
-                                className="w-1/2"
-                                src={col1IconUrl}
-                                alt="ship-pic"
-                                width={80}
-                                height={80}
-                                priority
-                              />
-                            )}
+              <div className="flex justify-between items-center gap-2">
+                {[1, 0, 2].map((col) => (
+                  <>
+                    {col === 0 && (
+                      <Image src="/frontend/icon/exchange.png" alt="exchange-icon" width={128} height={128} priority />
+                    )}
+
+                    {[1, 2].includes(col) && (
+                      <div key={col} className="flex flex-col items-center gap-2">
+                        <div className="flex justify-between items-center gap-2">
+                          {col === 1 ? (
+                            <>
+                              <div className="w-[80px] aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]">
+                                {col1IconUrl && (
+                                  <Image
+                                    className="w-1/2"
+                                    src={col1IconUrl}
+                                    alt="ship-icon"
+                                    width={80}
+                                    height={80}
+                                    priority
+                                  />
+                                )}
+                              </div>
+
+                              <div className="w-[160px] flex justify-center items-center bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-white text-center leading-none py-4">
+                                {col1Name}
+                              </div>
+                            </>
+                          ) : (
+                            <>
+                              <div className="w-[80px] aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]">
+                                {col2IconUrl && (
+                                  <Image
+                                    className="w-1/2"
+                                    src={col2IconUrl}
+                                    alt="ship-icon"
+                                    width={80}
+                                    height={80}
+                                    priority
+                                  />
+                                )}
+                              </div>
+
+                              {/* Select-option */}
+                              <div className="relative">
+                                <select
+                                  className="relative w-[160px] flex justify-center items-center bg-transparent bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-white text-center leading-none appearance-none outline-none cursor-pointer py-4 gap-2"
+                                  onChange={(e) => prepareInventory(transferRosterId, col1ShipId, e.target.value)}
+                                >
+                                  {col2Options.map((option, index) => (
+                                    <option key={index} value={option}>
+                                      {option}
+                                    </option>
+                                  ))}
+                                </select>
+
+                                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-white">
+                                  <svg
+                                    className="w-4 h-4"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    viewBox="0 0 24 24"
+                                    xmlns="http://www.w3.org/2000/svg"
+                                  >
+                                    <path
+                                      strokeLinecap="round"
+                                      strokeLinejoin="round"
+                                      strokeWidth="2"
+                                      d="M19 9l-7 7-7-7"
+                                    ></path>
+                                  </svg>
+                                </div>
+                              </div>
+                            </>
+                          )}
+                        </div>
+
+                        <div className="w-[320px] min-h-[400px] flex flex-col items-center bg-paper-col bg-center bg-no-repeat bg-[length:100%_100%] px-12 py-8 gap-4">
+                          <div className="w-full text-lg text-white text-center bg-frame-text bg-center bg-no-repeat bg-[length:100%_100%] py-3">
+                            {col === 2 && col2Name === "Your Island" ? "Island Inventory" : "Ship Inventory"}
                           </div>
 
-                          <div className="w-[160px] flex justify-center items-center bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-white text-center leading-none py-4">
-                            {col1Name}
-                          </div>
-                        </>
-                      ) : (
-                        <>
-                          <div className="w-[80px] aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]">
-                            {col2IconUrl && (
-                              <Image
-                                className="w-1/2"
-                                src={col2IconUrl}
-                                alt="ship-pic"
-                                width={80}
-                                height={80}
-                                priority
-                              />
-                            )}
-                          </div>
-
-                          {/* Select-option */}
-                          <div className="relative">
-                            <select
-                              className="relative w-[160px] flex justify-center items-center bg-transparent bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-white text-center leading-none appearance-none outline-none cursor-pointer py-4 gap-2"
-                              onChange={(e) => prepareInventory(colRosterId, colShipId, e.target.value)}
-                            >
-                              {col2Options.map((option, index) => (
-                                <option key={index} value={option}>
-                                  {option}
-                                </option>
-                              ))}
-                            </select>
-
-                            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-white">
-                              <svg
-                                className="w-4 h-4"
-                                fill="none"
-                                stroke="currentColor"
-                                viewBox="0 0 24 24"
-                                xmlns="http://www.w3.org/2000/svg"
+                          <div className="w-full grid grid-cols-2 gap-2">
+                            {(col === 1 ? col1Inventory : col2Inventory).map(({ itemId, iconUrl, quantity }) => (
+                              <div
+                                key={itemId}
+                                className="w-full aspect-[1] relative flex justify-center items-center bg-center bg-no-repeat bg-frame-normal bg-[length:100%_100%] border-2 border-transparent rounded-md text-white cursor-pointer"
+                                onClick={() => handleInventoryResource(col, itemId)}
                               >
-                                <path
-                                  strokeLinecap="round"
-                                  strokeLinejoin="round"
-                                  strokeWidth="2"
-                                  d="M19 9l-7 7-7-7"
-                                ></path>
-                              </svg>
-                            </div>
+                                <Image src={iconUrl} alt="tree-icon" width={48} height={48} priority />
+                                <span className="absolute bottom-1.5 right-4">{quantity}</span>
+                              </div>
+                            ))}
+
+                            {[0, 1, 2, 3, 4].map((id) => (
+                              <div
+                                key={id}
+                                className="w-full aspect-[1] bg-center bg-no-repeat bg-frame-normal bg-[length:100%_100%] border-2 border-transparent rounded-md text-white cursor-pointer"
+                              />
+                            ))}
                           </div>
-                        </>
-                      )}
-                    </div>
-
-                    <div className="w-[320px] min-h-[400px] flex flex-col items-center bg-paper-col bg-center bg-no-repeat bg-[length:100%_100%] px-12 py-8 gap-4">
-                      <div className="w-full text-lg text-white text-center bg-frame-text bg-center bg-no-repeat bg-[length:100%_100%] py-3">
-                        {col === 2 && col2Name === "Your Island" ? "Island Inventory" : "Ship Inventory"}
+                        </div>
                       </div>
-
-                      <div className="w-full grid grid-cols-2 gap-2">
-                        {(col === 1 ? col1Inventory : col2Inventory).map(({ itemId, iconUrl, quantity }) => (
-                          <div
-                            key={itemId}
-                            className="w-full aspect-[1] relative flex justify-center items-center bg-center bg-no-repeat bg-frame-normal bg-[length:100%_100%] border-2 border-transparent rounded-md text-white cursor-pointer"
-                            onClick={() => handleInventoryResource(col, itemId)}
-                          >
-                            <Image src={iconUrl} alt="tree-icon" width={30} height={30} priority />
-                            <span className="absolute bottom-1.5 right-4">{quantity}</span>
-                          </div>
-                        ))}
-
-                        {[0, 1, 2, 3, 4].map((id) => (
-                          <div
-                            key={id}
-                            className="w-full aspect-[1] bg-center bg-no-repeat bg-frame-normal bg-[length:100%_100%] border-2 border-transparent rounded-md text-white cursor-pointer"
-                          />
-                        ))}
-                      </div>
-                    </div>
-                  </div>
+                    )}
+                  </>
                 ))}
               </div>
 
@@ -502,14 +511,13 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                   Back
                 </button>
 
-                <button
-                  className="h-12 text-white flex justify-center items-center cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] px-8 py-1"
-                  type="button"
-                  // TODO: integrate this with `TransferResourceForm.tsx`
-                  // onClick={}
-                >
-                  Save Changes
-                </button>
+                <TransferResourceForm
+                  rosterId={transferRosterId}
+                  col1ShipId={col1ShipId}
+                  col2ShipId={col2ShipId}
+                  col2IslandFlag={col2Name === "Your Island"}
+                  transferPath={transferPath}
+                />
               </div>
             </div>
           )}

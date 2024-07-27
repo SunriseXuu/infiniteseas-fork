@@ -1,5 +1,5 @@
-// This form can help players transfer their resources but only form themselves.
-// These is a transaction UI but there is no API for buying/selling resouces with other players.
+// This form can help players transfer their inventory but only form themselves.
+// These is a transaction UI but there is no API for buying/selling inventory with other players.
 
 "use client";
 
@@ -18,48 +18,69 @@ import { useGameContext } from "@/context/GameContext";
 
 export default function TransferResourceForm({
   rosterId,
-  fromShipId,
-  toShipId,
-  shipCopper,
-  shipLog,
-  shipCotton,
+  col1ShipId,
+  col2ShipId,
+  col2IslandFlag,
+  transferPath,
 }: {
   rosterId: string;
-  fromShipId: string;
-  toShipId: string;
-  shipCopper: number;
-  shipLog: number;
-  shipCotton: number;
+  col1ShipId: string;
+  col2ShipId: string;
+  col2IslandFlag: boolean;
+  transferPath: any[];
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { currentPlayerId, refetchPlayer } = useGlobalContext();
   const { gameRef } = useGameContext();
 
-  // This action can transfer resouces among ships.
+  // This action can transfer inventory among ships.
   // Only ships belong to one roster can execute this action.
-  async function transferAmongShipsAction() {
+  async function transferBetweenShipsAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
 
-    toast.loading("Resources transferring, it may take a while...");
+    if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
+    toast.loading("Inventory transferring, it may take a while...");
+
+    const forwardPath: number[] = transferPath.map((path) => (path.quantity > 0 ? path.quantity : 0));
+    const reversePath: number[] = transferPath.map((path) => (path.quantity < 0 ? Math.abs(path.quantity) : 0));
 
     try {
       const tx = new Transaction();
 
-      const resources = bcs.vector(bcs.u32()).serialize(ITEM_CODE_LIST).toBytes();
-      const quantities = bcs.vector(bcs.u32()).serialize([shipCopper, shipLog, shipCotton]).toBytes();
+      const inventory = bcs.vector(bcs.u32()).serialize(ITEM_CODE_LIST).toBytes();
 
-      tx.moveCall({
-        target: `${MAIN_PACKAGE_ID}::roster_aggregate::transfer_ship_inventory`,
-        arguments: [
-          tx.object(rosterId),
-          tx.object(currentPlayerId),
-          tx.object(fromShipId),
-          tx.object(toShipId),
-          tx.pure(resources),
-          tx.pure(quantities),
-        ],
-      });
+      if (forwardPath.some((quantity) => quantity !== 0)) {
+        const quantities = bcs.vector(bcs.u32()).serialize(forwardPath).toBytes();
+
+        tx.moveCall({
+          target: `${MAIN_PACKAGE_ID}::roster_aggregate::transfer_ship_inventory`,
+          arguments: [
+            tx.object(rosterId),
+            tx.object(currentPlayerId),
+            tx.object(col1ShipId),
+            tx.object(col2ShipId),
+            tx.pure(inventory),
+            tx.pure(quantities),
+          ],
+        });
+      }
+
+      if (reversePath.some((quantity) => quantity !== 0)) {
+        const quantities = bcs.vector(bcs.u32()).serialize(reversePath).toBytes();
+
+        tx.moveCall({
+          target: `${MAIN_PACKAGE_ID}::roster_aggregate::transfer_ship_inventory`,
+          arguments: [
+            tx.object(rosterId),
+            tx.object(currentPlayerId),
+            tx.object(col2ShipId),
+            tx.object(col1ShipId),
+            tx.pure(inventory),
+            tx.pure(quantities),
+          ],
+        });
+      }
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("The transaction is sent to the blockchain, checking the result...");
@@ -69,53 +90,65 @@ export default function TransferResourceForm({
       if (status === "success") {
         await refetchPlayer();
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
-      } else toast.error(`Failed to transfer resources: ${error}`);
+      } else toast.error(`Failed to transfer inventory: ${error}`);
     } catch (error: any) {
-      toast.error(`Failed to transfer resources: ${error.message}!`);
+      toast.error(`Failed to transfer inventory: ${error.message}!`);
     }
   }
 
-  // Resources on the player's own ships docked near their island can be transferred to their island.
-  // Similarly, players can transfer resources from their island to their ships docked nearby.
-  // Choice 0 means transfer from ships to the island;
-  // Choice 1 means transfer from the island to ships.
-  async function transferBetweenIslandAndShipsAction(choice: 0 | 1) {
+  // Inventory on the player's own ships docked near their island can be transferred to their island.
+  // Similarly, players can transfer inventory from their island to their ships docked nearby.
+  async function transferBetweenIslandAndShipsAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
 
-    let functionName = "";
-    let shipId = "";
+    if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
+    toast.loading("Inventory transferring, it may take a while...");
 
-    if (choice === 0) {
-      functionName = "take_out_ship_inventory";
-      shipId = fromShipId;
-    } else if (choice === 1) {
-      functionName = "put_in_ship_inventory";
-      shipId = toShipId;
-    }
-
-    toast.loading("Resources transferring, it may take a while...");
+    const forwardPath: number[] = transferPath.map((path) => (path.quantity > 0 ? path.quantity : 0));
+    const reversePath: number[] = transferPath.map((path) => (path.quantity < 0 ? Math.abs(path.quantity) : 0));
 
     const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
 
     try {
       const tx = new Transaction();
 
-      const resources = bcs.vector(bcs.u32()).serialize(ITEM_CODE_LIST).toBytes();
-      const quantities = bcs.vector(bcs.u32()).serialize([shipCopper, shipLog, shipCotton]).toBytes();
+      const inventory = bcs.vector(bcs.u32()).serialize(ITEM_CODE_LIST).toBytes();
 
-      tx.moveCall({
-        target: `${MAIN_PACKAGE_ID}::roster_aggregate::${functionName}`,
-        arguments: [
-          tx.object(rosterId),
-          tx.object(currentPlayerId),
-          tx.object("0x6"),
-          tx.object(shipId),
-          tx.pure(resources),
-          tx.pure(quantities),
-          tx.pure.u32(rosterPosition.x),
-          tx.pure.u32(rosterPosition.y),
-        ],
-      });
+      if (forwardPath.some((quantity) => quantity !== 0)) {
+        const quantities = bcs.vector(bcs.u32()).serialize(forwardPath).toBytes();
+
+        tx.moveCall({
+          target: `${MAIN_PACKAGE_ID}::roster_aggregate::take_out_ship_inventory`,
+          arguments: [
+            tx.object(rosterId),
+            tx.object(currentPlayerId),
+            tx.object("0x6"),
+            tx.object(col1ShipId),
+            tx.pure(inventory),
+            tx.pure(quantities),
+            tx.pure.u32(rosterPosition.x),
+            tx.pure.u32(rosterPosition.y),
+          ],
+        });
+      }
+
+      if (reversePath.some((quantity) => quantity !== 0)) {
+        const quantities = bcs.vector(bcs.u32()).serialize(reversePath).toBytes();
+
+        tx.moveCall({
+          target: `${MAIN_PACKAGE_ID}::roster_aggregate::put_in_ship_inventory`,
+          arguments: [
+            tx.object(rosterId),
+            tx.object(currentPlayerId),
+            tx.object("0x6"),
+            tx.object(col1ShipId),
+            tx.pure(inventory),
+            tx.pure(quantities),
+            tx.pure.u32(rosterPosition.x),
+            tx.pure.u32(rosterPosition.y),
+          ],
+        });
+      }
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("The transaction is sent to the blockchain, checking the result...");
@@ -126,18 +159,19 @@ export default function TransferResourceForm({
         await refetchPlayer();
 
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
-      } else toast.error(`Failed to transfer resources: ${error}`);
+      } else toast.error(`Failed to transfer inventory: ${error}`);
     } catch (error: any) {
-      toast.error(`Failed to transfer resources: ${error.message}!`);
+      toast.error(`Failed to transfer inventory: ${error.message}!`);
     }
   }
 
-  // TODO: integrate with other UI
   return (
-    <>
-      <div onClick={transferAmongShipsAction}>Transfer</div>
-      <div onClick={() => transferBetweenIslandAndShipsAction(0)}>Transfer from ship to island</div>
-      <div onClick={() => transferBetweenIslandAndShipsAction(1)}>Transfer from island to ship</div>
-    </>
+    <button
+      className="h-12 text-white flex justify-center items-center cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] px-8 py-1"
+      type="button"
+      onClick={col2IslandFlag ? transferBetweenIslandAndShipsAction : transferBetweenShipsAction}
+    >
+      Transfer
+    </button>
   );
 }
