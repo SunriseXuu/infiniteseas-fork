@@ -329,7 +329,7 @@ export class MainGame extends Phaser.Scene {
   }
 
   update(_t: number, _dt: number) {
-    console.log("fps", this.game.loop.actualFps);
+    // console.log("fps", this.game.loop.actualFps);
 
     this.shipsGroup.children.iterate((ship: any) => ship.update());
 

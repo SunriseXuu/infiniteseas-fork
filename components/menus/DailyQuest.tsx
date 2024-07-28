@@ -4,16 +4,19 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useCurrentAccount } from "@mysten/dapp-kit";
 
+import AppLoading from "@/components/ui/AppLoading";
 import { getAllQuests } from "@/actions/quest.action";
 
 export default function DailyQuestMenu({ handleCloseMenu }: { handleCloseMenu: () => void }) {
   const [questList, setQuestList] = useState<any[]>([]);
+  const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
 
   useEffect(() => {
     async function initQuest() {
       if (!currentAccount) return;
+      setPending(true);
 
       const quests = await getAllQuests({ playerAddr: currentAccount.address });
 
@@ -29,6 +32,7 @@ export default function DailyQuestMenu({ handleCloseMenu }: { handleCloseMenu: (
       });
 
       setQuestList(formatQuests);
+      setPending(false);
     }
 
     initQuest();
@@ -52,36 +56,40 @@ export default function DailyQuestMenu({ handleCloseMenu }: { handleCloseMenu: (
         </div>
 
         <div className="flex flex-col items-center overflow-y-auto px-8 pt-8 pb-11 gap-4">
-          {questList.map((quest) => (
-            <div key={quest.questName} className="w-full flex justify-between items-center cursor-pointer">
-              <div className="flex items-center gap-2">
-                <div className="relative w-8 h-8">
-                  {quest.completedToday && (
+          {!pending ? (
+            questList.map((quest) => (
+              <div key={quest.questName} className="w-full flex justify-between items-center cursor-pointer">
+                <div className="flex items-center gap-2">
+                  <div className="relative w-8 h-8">
+                    {quest.completedToday && (
+                      <Image
+                        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40"
+                        src="/frontend/icon/checked.png"
+                        alt="checked-icon"
+                        width={32}
+                        height={32}
+                        priority
+                      />
+                    )}
                     <Image
-                      className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40"
-                      src="/frontend/icon/checked.png"
-                      alt="checked-icon"
-                      width={32}
-                      height={32}
+                      className="w-7 h-7 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
+                      src="/frontend/icon/checkbox.png"
+                      alt="checkbox-icon"
+                      width={28}
+                      height={28}
                       priority
                     />
-                  )}
-                  <Image
-                    className="w-7 h-7 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"
-                    src="/frontend/icon/checkbox.png"
-                    alt="checkbox-icon"
-                    width={28}
-                    height={28}
-                    priority
-                  />
+                  </div>
+
+                  <p className="text-xl">{quest.questContent}</p>
                 </div>
 
-                <p className="text-xl">{quest.questContent}</p>
+                <p className="text-xl">+{quest.totalRewardPoints} points</p>
               </div>
-
-              <p className="text-xl">+{quest.totalRewardPoints} points</p>
-            </div>
-          ))}
+            ))
+          ) : (
+            <AppLoading />
+          )}
         </div>
       </div>
     </div>

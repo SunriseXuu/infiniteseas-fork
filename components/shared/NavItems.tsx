@@ -24,27 +24,18 @@ export default function NavItems({
 
   const { energyBalance } = useGlobalContext();
 
-  function handleSettingButton() {
-    console.log("Here is setting button");
-  }
-
-  function handleEnergyBar() {
-    console.log("Here is energy bar");
-  }
-
   return (
     <>
       {/* Top-left buttons */}
       <div className="fixed top-6 left-6 flex flex-col gap-3 z-40">
-        <Image
+        {/* <Image
           className="cursor-pointer"
           src="/frontend/home/settings.png"
           alt="setting-button"
           width={50}
           height={50}
           priority
-          onClick={handleSettingButton}
-        />
+        /> */}
         <Image
           className="cursor-pointer"
           src="/frontend/home/points.png"
@@ -78,14 +69,7 @@ export default function NavItems({
       <div className="fixed top-4 right-4 flex flex-col items-center gap-3 z-40">
         {/* Energy bar */}
         <div className="relative">
-          <Image
-            src="/frontend/home/energy-bar.png"
-            alt="energy-bar"
-            width={240}
-            height={120}
-            priority
-            onClick={handleEnergyBar}
-          />
+          <Image src="/frontend/home/energy-bar.png" alt="energy-bar" width={240} height={120} priority />
           <p className="absolute left-[95px] w-[52px] bottom-[23px] text-white text-center text-lg">{energyBalance}</p>
         </div>
 

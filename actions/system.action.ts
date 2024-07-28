@@ -25,7 +25,7 @@ export async function waitForReceipt({ digest }: { digest: string }) {
     created: receipt.effects?.created,
     status: receipt.effects?.status.status,
     error: receipt.effects?.status.error,
-    events: receipt.events
+    events: receipt.events,
   };
 }
 

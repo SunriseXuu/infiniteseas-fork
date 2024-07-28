@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 
+import AppLoading from "@/components/ui/AppLoading";
 import { getPlayerCombatResults } from "@/actions/player.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 
@@ -13,12 +14,18 @@ export default function CombatHistoryMenu({
   handleCloseMenu: () => void;
   getCombatTx: () => void;
 }) {
+  const [pending, setPending] = useState<boolean>(false);
+
   const { currentPlayerId } = useGlobalContext();
 
   useEffect(() => {
     async function init() {
       if (!currentPlayerId) return;
+      setPending(true);
+
       await getPlayerCombatResults({ playerId: currentPlayerId });
+
+      setPending(false);
     }
 
     init();
@@ -50,27 +57,35 @@ export default function CombatHistoryMenu({
         </div>
 
         <div className="max-h-96 min-h-72 flex flex-col items-center overflow-y-auto px-6 pt-4 pb-7 gap-4">
-          {histories.map((history) => (
-            <div
-              key={history.id}
-              className="w-full flex justify-between items-center cursor-pointer"
-              onClick={() => getCombatTx()}
-            >
-              <div className="flex items-center gap-2">
-                <Image
-                  src={history.enemyType === "PVP" ? "/frontend/icon/avatar.png" : "/frontend/icon/pirate.png"}
-                  alt="enemy-icon"
-                  width={40}
-                  height={40}
-                  priority
-                />
+          {!pending ? (
+            histories.map((history) => (
+              <div
+                key={history.id}
+                className="w-full flex justify-between items-center cursor-pointer"
+                onClick={() => getCombatTx()}
+              >
+                <div className="flex items-center gap-2">
+                  <Image
+                    src={history.enemyType === "PVP" ? "/frontend/icon/avatar.png" : "/frontend/icon/pirate.png"}
+                    alt="enemy-icon"
+                    width={40}
+                    height={40}
+                    priority
+                  />
 
-                <p className="text-xl">{history.enemyType === "PVP" ? history.enemyName : "Secret Pirate"}</p>
+                  <p className="text-xl">{history.enemyType === "PVP" ? history.enemyName : "Secret Pirate"}</p>
+                </div>
+
+                {history.combatResultFlag ? (
+                  <p className="text-xl">WIN</p>
+                ) : (
+                  <p className="text-xl text-red-600">LOST</p>
+                )}
               </div>
-
-              {history.combatResultFlag ? <p className="text-xl">WIN</p> : <p className="text-xl text-red-600">LOST</p>}
-            </div>
-          ))}
+            ))
+          ) : (
+            <AppLoading />
+          )}
         </div>
       </div>
     </div>

@@ -65,7 +65,8 @@ export default function CombatForm({ handleCloseModal }: { handleCloseModal: () 
       toast.loading("The transaction is sent to the blockchain, checking the result...");
 
       // TODO? Get the events initiating a battle from combatForm to get result and show the animation
-      const { status, error } = await waitForReceipt({ digest });
+      const { events, status, error } = await waitForReceipt({ digest });
+      console.log(events);
 
       if (status === "success") {
         await refetchPlayer();

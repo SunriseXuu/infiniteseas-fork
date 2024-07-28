@@ -4,13 +4,14 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useCurrentAccount } from "@mysten/dapp-kit";
 
+import AppLoading from "@/components/ui/AppLoading";
+
 import { getPointsPairs } from "@/actions/quest.action";
 import { getCurrentPlayerId, suiPlayerInfo } from "@/actions/player.action";
 
 export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () => void }) {
   const [rankList, setRankList] = useState<any[]>([]);
   const [currentPlayerRank, setCurrentPlayerRank] = useState<any>();
-
   const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
@@ -69,23 +70,29 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
       </div>
 
       <div className="flex flex-col items-center min-h-[240px] max-h-[260px] overflow-y-auto scrollbar-hidden font-medium">
-        {rankList.map((rank, index) => (
-          <div
-            key={index}
-            className="w-full flex justify-between items-center border-b-[1px] border-b-yellow-600 px-9 py-1.5"
-          >
-            <p>{index + 1}</p>
-            <p>{rank.playerName}</p>
-            <p>{rank.points}</p>
-          </div>
-        ))}
+        {!pending ? (
+          rankList.map((rank, index) => (
+            <div
+              key={index}
+              className="w-full flex justify-between items-center border-b-[1px] border-b-yellow-600 px-9 py-1.5"
+            >
+              <p>{index + 1}</p>
+              <p>{rank.playerName}</p>
+              <p>{rank.points}</p>
+            </div>
+          ))
+        ) : (
+          <AppLoading />
+        )}
       </div>
 
-      <div className="flex justify-between items-center border-t-[1px] border-t-yellow-600 text-yellow-400 font-semibold px-9 pt-2 pb-6 mx-1 z-40">
-        <p>{currentPlayerRank?.rank}</p>
-        <p>You</p>
-        <p>{currentPlayerRank?.points}</p>
-      </div>
+      {!pending && (
+        <div className="flex justify-between items-center border-t-[1px] border-t-yellow-600 text-yellow-400 font-semibold px-9 pt-2 pb-6 mx-1 z-40">
+          <p>{currentPlayerRank?.rank}</p>
+          <p>You</p>
+          <p>{currentPlayerRank?.points}</p>
+        </div>
+      )}
     </div>
   );
 }

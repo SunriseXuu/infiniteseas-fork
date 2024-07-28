@@ -28,9 +28,8 @@
 }
 .scrollbar::-webkit-scrollbar-thumb {
   background-image: url("/frontend/scrollbar/scrollbar.png");
-  background-size: 100% 100%;
+  background-size: 50% 100%;
   background-repeat: no-repeat;
-  scrollbar-height: 50px;
 }
 .scrollbar::-webkit-scrollbar-thumb:hover {
   cursor: pointer;

@@ -12,8 +12,8 @@ export class Preloader extends Scene {
   }
 
   init() {
-    const canvasWidth = this.sys.game.canvas.width
-    const canvasHeight = this.sys.game.canvas.height
+    const canvasWidth = this.sys.game.canvas.width;
+    const canvasHeight = this.sys.game.canvas.height;
     //  A simple progress bar. This is the outline of the bar.
     const progress = this.add
       .rectangle(512, 384, 468, 32)
@@ -21,9 +21,7 @@ export class Preloader extends Scene {
       .setStrokeStyle(1, 0xffffff);
 
     //  This is the progress bar itself. It will increase in size from the left based on the % of progress.
-    const bar = this.add
-      .rectangle(512, 384, 4, 28, 0xffffff)
-      .setPosition(canvasWidth / 2 - 230, canvasHeight / 2);
+    const bar = this.add.rectangle(512, 384, 4, 28, 0xffffff).setPosition(canvasWidth / 2 - 230, canvasHeight / 2);
 
     //  Use the 'progress' event emitted by the LoaderPlugin to update the loading bar
     this.load.on("progress", (progress: number) => {
@@ -40,10 +38,7 @@ export class Preloader extends Scene {
   preload() {
     this.load.image("ocean", "assets/images/ocean.png");
     this.load.image("logo", "assets/images/logo-transparent.png");
-    var newFont = new FontFace(
-      "custom-font",
-      "url(" + `font/IMFellDoublePica-Regular.ttf` + ")"
-    );
+    var newFont = new FontFace("custom-font", "url(" + `font/IMFellDoublePica-Regular.ttf` + ")");
     newFont
       .load()
       .then(function (loaded_face) {
@@ -59,13 +54,10 @@ export class Preloader extends Scene {
   }
 
   create() {
-    const canvasWidth = this.sys.game.canvas.width
-    const canvasHeight = this.sys.game.canvas.height
+    const canvasWidth = this.sys.game.canvas.width;
+    const canvasHeight = this.sys.game.canvas.height;
     // Creating a tile sprite for the background that covers the entire world
-    this.background = this.add
-      .tileSprite(0, 0, canvasWidth, canvasHeight, "ocean")
-      .setOrigin(0)
-      .setScrollFactor(0);
+    this.background = this.add.tileSprite(0, 0, canvasWidth, canvasHeight, "ocean").setOrigin(0).setScrollFactor(0);
     this.background.setDepth(0);
 
     // Display the Logo at the top of the screen
@@ -73,7 +65,7 @@ export class Preloader extends Scene {
       .image(0, 0, "logo")
       .setScale(0.8)
       .setScrollFactor(0)
-      .setPosition(canvasWidth/2, canvasHeight/5)
+      .setPosition(canvasWidth / 2, canvasHeight / 5)
       .setOrigin(0.5, 0.5)
       .setDepth(1);
 
@@ -86,9 +78,7 @@ export class Preloader extends Scene {
       yoyo: true,
     });
 
-    this.ship = this.add
-      .sprite(canvasWidth / 2, canvasHeight / 2.5, "ship")
-      .setDepth(2);
+    this.ship = this.add.sprite(canvasWidth / 2, canvasHeight / 2.5, "ship").setDepth(2);
     this.anims.play("ship-right", this.ship);
 
     this.camera = this.cameras.main;
@@ -102,7 +92,7 @@ export class Preloader extends Scene {
         fontSize: "40px",
         fontFamily: '"custom-font"',
       })
-      .setPosition(canvasWidth/2, canvasHeight/1.5)
+      .setPosition(canvasWidth / 2, canvasHeight / 1.5)
       .setOrigin(0.5, 0.5)
       .setScrollFactor(0);
 
@@ -118,11 +108,10 @@ export class Preloader extends Scene {
     EventBus.on(GameEventType.LoadMainGame, () => this.startGame());
   }
 
-
   startGame() {
     this.scene.start("MainGame");
   }
-  
+
   update() {
     this.ship.x += 2;
     this.background.tilePositionX = this.camera.scrollX * 0.5;

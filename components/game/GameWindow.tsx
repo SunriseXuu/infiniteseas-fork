@@ -150,16 +150,16 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       setWoodLeft(wood);
       setSeedsLeft(seed);
 
-      let count = 0;
-      const rosters = await suiPlayerRosters({ playerId: islands[0].occupiedBy });
-      rosters.forEach((roster) => (count += roster.shipsCount));
-      setIslandShipsCount(count);
-
       setIslandOwnerName(player.name);
       setIslandOwnerExp(player.experience);
       setIslandOwnerLevel(player.level);
 
       setIslandFreeFlag(false);
+
+      let count = 0;
+      const rosters = await suiPlayerRosters({ playerId: islands[0].occupiedBy });
+      rosters.forEach((roster) => (count += roster.shipsCount));
+      setIslandShipsCount(count);
     } else {
       const { ore, wood, seed } = formatResource(islands[0].resources);
       setOreLeft(ore);
@@ -178,7 +178,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   }
 
   // Click island card can display not only topbar but also other menus of the current player
-  function handleIslandCardClicked() {
+  async function handleIslandCardClicked() {
     if (!currentPlayerId) return toast.error("Please login first!");
     if (!currentPlayerInfoRef.current.claimed_island) return toast.error("Please select an island and claim it first!");
 
@@ -197,6 +197,11 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     setShipsMenuFlag(false);
 
     setCurrentPlayerResources();
+
+    let count = 0;
+    const rosters = await suiPlayerRosters({ playerId: currentPlayerId });
+    rosters.forEach((roster) => (count += roster.shipsCount));
+    setIslandShipsCount(count);
   }
 
   // Click ships card

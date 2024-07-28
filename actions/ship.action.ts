@@ -42,6 +42,7 @@ export async function suiRosterInfo(rosterId: string) {
     environmentOwned: content.environment_owned,
     speed: Number(content.speed),
     status: Number(content.status),
+    sequenceNumber: content.roster_id.fields.sequence_number,
   };
 
   return suiRoster;
