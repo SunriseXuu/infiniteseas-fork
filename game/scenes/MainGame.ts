@@ -127,9 +127,11 @@ export class MainGame extends Phaser.Scene {
     this.islandsGroup = this.add.group();
     this.createSceneElements();
     EventBus.on(GameEventType.ToggleInteraction, (value: boolean) => this.toggleInteraction(value));
-    EventBus.on(GameEventType.ConfirmCombat, () =>
-      this.createPixelateTransitionEffect(-1, 40, () => this.createPixelateTransitionEffect(40, -1))
-    );
+    EventBus.on(GameEventType.ConfirmCombat, () => {
+      this.createPixelateTransitionEffect(-1, 40)
+      setTimeout(() => this.createPixelateTransitionEffect(40, -1), 800)
+    });
+    
     EventBus.on(GameEventType.SetCameraPosition, (worldX: number, worldY: number) =>
       this.setCamerPosition(worldX, worldY)
     );
@@ -162,7 +164,8 @@ export class MainGame extends Phaser.Scene {
     // createAudio(this);
 
     //add collision
-    this.physics.add.collider(this.shipsGroup, this.islandsGroup, this.handleShipToIslandCollision);
+    this.physics.add.collider(this.shipsGroup, this.islandsGroup, (Object1, Object2) => this.handleShipToIslandCollision(Object1 as Ship, Object2 as Island)
+  );
     this.physics.add.collider(this.shipsGroup, this.shipsGroup, (Object1, Object2) =>
       this.handleShipToShipCollision(Object1 as Ship, Object2 as Ship)
     );
@@ -171,32 +174,30 @@ export class MainGame extends Phaser.Scene {
     this.scale.resize(this.scale.gameSize.width, this.scale.gameSize.height);
   }
 
-  handleShipToIslandCollision(obj1: any, obj2: any) {
-    let ship: Ship;
-    if (obj1.name === "ship") ship = obj1 as Ship;
-    else ship = obj2 as Ship;
-
+  handleShipToIslandCollision(ship: Ship, island: Island) {
     /**
      * move the ship local coordinate by a unit so that it get out of the island position
      */
-    const dirX = obj2.x - obj1.x;
-    const dirY = obj2.y - obj1.y;
+    const dirX = island.x - ship.x;
+    const dirY = island.y - ship.y;
     const maxPenetration = 1;
     const len = Math.sqrt(dirX * dirX + dirY * dirY);
 
+    if(dirX === 0 || dirY === 0){
+      ship.x += maxPenetration;
+      ship.y += maxPenetration;
+      return;
+    }
     const nx = dirX / len;
     const ny = dirY / len;
-
-    (ship as Ship).x -= maxPenetration * nx;
-    (ship as Ship).y -= maxPenetration * ny;
-    // (ship as Ship).x -= 1;
-    // (ship as Ship).y -= 1;
+    ship.x -= maxPenetration * nx;
+    ship.y -= maxPenetration * ny;
   }
 
   handleShipToShipCollision(ship1: Ship, ship2: Ship) {
     //For displacement of Environment ship out of the other Environment ship collision
 
-    if (ship1.isEnvironmentShip && ship1.isEnvironmentShip) {
+    if (ship1.isEnvironmentShip && ship2.isEnvironmentShip) {
       const dirX = ship2.x - ship1.x;
       const dirY = ship2.y - ship1.y;
       const maxPenetration = 1;
@@ -278,14 +279,13 @@ export class MainGame extends Phaser.Scene {
     throw Error(`No data found for ${object}: ${id}`);
   }
 
-  createPixelateTransitionEffect(initial: number, final: number, onComplete = () => {}) {
+  createPixelateTransitionEffect(initial: number, final: number) {
     // FX
     const pixelated = this.cameras.main.postFX.addPixelate(initial);
     this.add.tween({
       targets: pixelated,
       duration: 700,
       amount: final,
-      onComplete,
     });
   }
 
@@ -345,5 +345,9 @@ export class MainGame extends Phaser.Scene {
     //move camera dolly in round pixels
     // this.cameraDolly.x = Math.floor(this.ships[0].x);
     // this.cameraDolly.y = Math.floor(this.ships[0].y);
+
+    //to improve performance, toggel the visibility of ships and island.
+    this.shipsGroup.children.iterate((ship: any) => this.cameras.main.worldView.contains(ship.x, ship.y) ? ship.setVisible(true) : ship.setVisible(false))
+    this.islandsGroup.children.iterate((island: any) => this.cameras.main.worldView.contains(island.x, island.y) ? island.setVisible(true) : island.setVisible(false))
   }
 }

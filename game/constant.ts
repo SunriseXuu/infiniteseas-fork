@@ -5,7 +5,7 @@ export const MIN_ZOOM = 0.5;
 export const MAX_ZOOM = 5;
 export const DRAG_SENSITIVITY = 0.05;
 export const ZOOM_SPEED = 0.001;
-export const SHIP_VISIBILITY_ZONE = 1000000;
+// export const SHIP_VISIBILITY_ZONE = 100000;
 
 export const SHIP_WIDTH = 260;
 export const SHIP_HEIGHT = 200;

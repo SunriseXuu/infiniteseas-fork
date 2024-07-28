@@ -17,7 +17,7 @@ import AppLoading from "@/components/ui/AppLoading";
 import { suiShipInfo } from "@/actions/ship.action";
 import { formatInventory, truncateString } from "@/utils/tools";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { ITEM_CODE_LIST } from "@/constant";
+import { ITEM_CODE_LIST, ROSTER_STATUS } from "@/constant";
 
 // Interfaces
 interface IShip {
@@ -239,6 +239,16 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   }
 
   function startToSail() {
+    const selectedRoster = playerRosters.find(({id_}) => id_ === rosterToRender()[0].rosterId)
+    if(!selectedRoster) {
+      endSail();
+      return;
+    }
+    if( selectedRoster.status === ROSTER_STATUS.BATTLING || selectedRoster.status === ROSTER_STATUS.DESTROYED){
+    toast("Your ship was in battle state. You need to claim result to make it sail again!");
+    //Todo: perform transation take_look
+    return;
+    }
     EventBus.emit(GameEventType.StartSailing, rosterToRender()[0].rosterId);
     setSailingFlag(true);
     toast("Double click to select your destination!");

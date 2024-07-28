@@ -17,6 +17,7 @@ export interface IRoster {
   environmentOwned: boolean;
   speed: number;
   status: number;
+  sequenceNumber: number;
 }
 
 export interface ISailCost {

@@ -7,13 +7,13 @@ import { getCurrentPlayerId, suiPlayerInfo, suiPlayerRosters, suiPlayerSkillProc
 import { suixEnergyCoins } from "@/actions/coin.action";
 
 import { formatSui } from "@/utils/tools";
-import { IIsland } from "@/interface";
+import { IIsland, IRoster } from "@/interface";
 
 type GlobalContextType = {
   currentPlayerId: string;
   currentPlayerInfo?: any;
   skillProcesses: any[];
-  playerRosters: any[];
+  playerRosters: IRoster[];
   refetchPlayer: (newPlayerId?: string) => Promise<void>;
   energyObjectIds: string[];
   energyBalance: number;
