@@ -40,7 +40,7 @@ export default function SortRosterForm({
         .vector(bcs.u64())
         .serialize(Array.from({ length: newRosterShipIds.length }, (_, i) => i))
         .toBytes();
-      const shipIds = bcs.vector(bcs.u256()).serialize(newRosterShipIds).toBytes();
+      const shipIds = bcs.vector(bcs.string()).serialize(newRosterShipIds).toBytes();
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_aggregate::adjust_ships_position`,
@@ -69,7 +69,7 @@ export default function SortRosterForm({
       type="button"
       onClick={sortAction}
     >
-      Save Order
+      Sort
     </button>
   );
 }

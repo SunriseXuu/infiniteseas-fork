@@ -49,7 +49,7 @@ export default function EnergyFaucetForm() {
     return () => clearInterval(timer);
   }, [timeLeftInSec, startedAt]);
 
-  async function faucetAction() {
+  async function claimAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
     if (timeLeftInSec > 0) return toast.error(`You can only claim this after ${formatTimeFromSec(timeLeftInSec)}.`);
 
@@ -82,7 +82,7 @@ export default function EnergyFaucetForm() {
   return (
     <>
       {currentPlayerId && (
-        <div className="text-white flex flex-col items-center z-40" onClick={faucetAction}>
+        <div className="text-white flex flex-col items-center z-40" onClick={claimAction}>
           <button
             className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-lg px-4 py-2 gap-2 z-10"
             type="button"
