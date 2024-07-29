@@ -117,6 +117,12 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
     EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
       if (currentRosterIds.includes(initiatorRosterId) || currentRosterIds.includes(responderRosterId)) {
+        //if both the ship is mine do not invoke battle screen
+        if (currentRosterIds.includes(initiatorRosterId) && currentRosterIds.includes(responderRosterId)){
+          EventBus.emit(GameEventType.ResumeShipSailing, { initiatorRosterId, responderRosterId });
+          return;
+        }
+        //if any of the ship is damaged, do not invoke battle screen
         if (isDamaged([initiatorRosterId, responderRosterId])) {
           EventBus.emit(GameEventType.ResumeShipSailing, { initiatorRosterId, responderRosterId });
           return;
@@ -182,11 +188,13 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     if (!currentPlayerId) return toast.error("Please login first!");
     if (!currentPlayerInfoRef.current.claimed_island) return toast.error("Please select an island and claim it first!");
 
-    EventBus.emit(
-      GameEventType.SetCameraPosition,
-      currentPlayerInfoRef.current.claimed_island.fields.x,
-      currentPlayerInfoRef.current.claimed_island.fields.y
-    );
+    if(!islandMenuFlag){
+      EventBus.emit(
+        GameEventType.SetCameraPosition,
+        currentPlayerInfoRef.current.claimed_island.fields.x,
+        currentPlayerInfoRef.current.claimed_island.fields.y
+      );
+    }
 
     setIslandOwnerName(currentPlayerInfoRef.current.name);
     setIslandOwnerExp(currentPlayerInfoRef.current.experience);

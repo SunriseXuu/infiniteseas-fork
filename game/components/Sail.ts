@@ -168,13 +168,13 @@ export default class Sail {
       }
     );
 
-    EventBus.on(GameEventType.ResumeShipSailing, (collidedRosters: ICollidedRoaster) => {
+    EventBus.on(GameEventType.ResumeShipSailing, (collidedRosters: ICollidedRoaster,) => {
       let firstShip = this.world.shipsGroup.children.get("id", collidedRosters.initiatorRosterId as any) as Ship;
       let secondShip = this.world.shipsGroup.children.get("id", collidedRosters.responderRosterId as any) as Ship;
 
       firstShip.resumeSailing();
       secondShip.resumeSailing();
-      this.world.isColliding.set(getUniqueId(firstShip.id, secondShip.id), false);
+      // this.world.isColliding.set(getUniqueId(firstShip.id, secondShip.id), false);
       this.world.explosionMapping.get(getUniqueId(firstShip.id, secondShip.id))?.destroy();
       this.world.explosionMapping.delete(getUniqueId(firstShip.id, secondShip.id));
     });
