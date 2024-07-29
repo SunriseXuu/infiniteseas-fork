@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import { SuiClient } from "@mysten/sui/client";
+import { getFaucetHost, requestSuiFromFaucetV0 } from "@mysten/sui/faucet";
 import { Transaction } from "@mysten/sui/transactions";
 import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
@@ -13,7 +15,9 @@ import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { calculateTimeLeftInSec, formatTimeFromSec } from "@/utils/tools";
-import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
+import { ENERGY_FAUCET, FAUCET_PACKAGE_ID, SUI_TESTNET_JSON_RPC } from "@/constant";
+
+const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
 
 export default function EnergyOnboardingForm({ owner }: { owner: string }) {
   const [startedAt, setStartedAt] = useState<string>("");
@@ -55,6 +59,13 @@ export default function EnergyOnboardingForm({ owner }: { owner: string }) {
     toast.loading("Requesting testnet energy coins, it may take a while...");
 
     try {
+      // Make sure the user has enough testing token to claim energy token
+      // TODO: This one is for Sui Testnet
+      await requestSuiFromFaucetV0({
+        host: getFaucetHost("testnet"),
+        recipient: owner,
+      });
+
       const tx = new Transaction();
 
       tx.moveCall({

@@ -117,7 +117,7 @@ export default class Sail {
         obj.setDepth(3).postFX.clear();
       });
       this.sprites = [];
-      this.ship.curve.destroy();
+      this.ship.curve?.destroy();
       this.sailDestination = null;
     });
 

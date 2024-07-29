@@ -24,13 +24,14 @@ export async function suiShipInfo({ shipId }: { shipId: string }) {
   };
 }
 
-export async function suiRosterInfo(rosterId: string) {
+export async function suiRosterInfo({ rosterId }: { rosterId: string }) {
   const suiData = await client.getObject({ id: rosterId, options: { showContent: true } });
   // @ts-ignore
   const content = suiData.data?.content.fields;
 
   const suiRoster = {
     id_: rosterId,
+    owner: content.roster_id.fields.player_id,
     coordinatesUpdatedAt: content.coordinates_updated_at,
     updatedCoordinates: content.updated_coordinates.fields,
     targetCoordinates: content.target_coordinates,
@@ -70,16 +71,16 @@ export async function getSailDurationAndCost({
 
 export async function getAllRosterInfos() {
   const { data: allRosterIds } = await axios.get(`${INDEXER_BASE_URL}/rosterExtends/allRosterIds`);
-  return await Promise.all(allRosterIds.map(async (rosterId: string) => await suiRosterInfo(rosterId)));
+  return await Promise.all(allRosterIds.map(async (rosterId: string) => await suiRosterInfo({ rosterId })));
 }
 
 // @param status 0: STOP; 1: SAILING; 2: BATTLING; 3: DESTROIED
 export async function getRostersByStatus({ status }: { status: number }) {
   const { data: rosters } = await axios.get(`${INDEXER_BASE_URL}/Rosters?status=${status}`);
-  return await Promise.all(rosters.map(async ({ id_ }: { id_: string }) => await suiRosterInfo(id_)));
+  return await Promise.all(rosters.map(async ({ id_ }: { id_: string }) => await suiRosterInfo({ rosterId: id_ })));
 }
 
 export async function getPveEnemies() {
   const { data: pveEnemies } = await axios.get(`${INDEXER_BASE_URL}/Rosters?environmentOwned=${true}`);
-  return await Promise.all(pveEnemies.map(async ({ id_ }: { id_: string }) => await suiRosterInfo(id_)));
+  return await Promise.all(pveEnemies.map(async ({ id_ }: { id_: string }) => await suiRosterInfo({ rosterId: id_ })));
 }

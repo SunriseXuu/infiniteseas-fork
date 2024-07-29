@@ -127,8 +127,12 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
           EventBus.emit(GameEventType.ResumeShipSailing, { initiatorRosterId, responderRosterId });
           return;
         }
+
+        const initiatorId = currentRosterIds.includes(initiatorRosterId) ? initiatorRosterId : responderRosterId;
+        const responderId = !currentRosterIds.includes(initiatorRosterId) ? initiatorRosterId : responderRosterId;
+
         setCombatFormFlag(true);
-        setCollidedRosters({ initiatorRosterId, responderRosterId });
+        setCollidedRosters({ initiatorRosterId: initiatorId, responderRosterId: responderId });
       }
     });
 

@@ -18,6 +18,7 @@ import { suiShipInfo } from "@/actions/ship.action";
 import { formatInventory, truncateString } from "@/utils/tools";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ITEM_CODE_LIST, ROSTER_STATUS } from "@/constant";
+import { useGameContext } from "@/context/GameContext";
 
 // Interfaces
 interface IShip {
@@ -74,6 +75,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   const [sailingFlag, setSailingFlag] = useState<boolean>(false);
 
   const { currentPlayerInfo, playerRosters } = useGlobalContext();
+  const { setSailDestinationCoordinate } = useGameContext();
 
   // Event listener
   useEffect(() => {
@@ -239,15 +241,15 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   }
 
   function startToSail() {
-    const selectedRoster = playerRosters.find(({id_}) => id_ === rosterToRender()[0].rosterId)
-    if(!selectedRoster) {
+    const selectedRoster = playerRosters.find(({ id_ }) => id_ === rosterToRender()[0].rosterId);
+    if (!selectedRoster) {
       endSail();
       return;
     }
-    if( selectedRoster.status === ROSTER_STATUS.BATTLING || selectedRoster.status === ROSTER_STATUS.DESTROYED){
-    toast("Your ship was in battle state. You need to claim result to make it sail again!");
-    //Todo: perform transation take_look
-    return;
+    if (selectedRoster.status === ROSTER_STATUS.BATTLING || selectedRoster.status === ROSTER_STATUS.DESTROYED) {
+      toast.error("Your ship was in battle state. You need to claim result to make it sail again!");
+      //Todo: perform transation take_look
+      return;
     }
     EventBus.emit(GameEventType.StartSailing, rosterToRender()[0].rosterId);
     setSailingFlag(true);
@@ -257,6 +259,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   function endSail(closeShipsMenuFlag = false) {
     EventBus.emit(GameEventType.CancelSailing);
     setSailingFlag(false);
+    setSailDestinationCoordinate(null);
     if (closeShipsMenuFlag) closeShipsMenu();
   }
 
@@ -286,7 +289,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                   width={42}
                   height={42}
                   priority
-                  onClick={closeShipsMenu}
+                  onClick={() => endSail(true)}
                 />
 
                 {/* Tags */}
@@ -579,6 +582,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
         <button
           onClick={() => {
             endSail(false);
+
             toast.error("Sailing canceled!");
           }}
           className="fixed top-3/4 left-1/2 -translate-x-1/2 text-white text-2xl font-medium bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] px-6 py-2"

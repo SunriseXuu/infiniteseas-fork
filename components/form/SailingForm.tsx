@@ -113,8 +113,6 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
       toast.error(`Failed to start sailing: ${error.message}!`);
       endSail();
     }
-
-    setSailDestinationCoordinate(null);
   }
 
   if (!sailDestinationCoordinate) return null;

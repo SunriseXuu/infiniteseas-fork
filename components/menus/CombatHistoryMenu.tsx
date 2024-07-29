@@ -4,7 +4,10 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 
 import AppLoading from "@/components/ui/AppLoading";
-import { getPlayerCombatResults } from "@/actions/player.action";
+
+import { getPlayerCombatResults, suiPlayerInfo } from "@/actions/player.action";
+import { suiRosterInfo } from "@/actions/ship.action";
+
 import { useGlobalContext } from "@/context/GlobalContext";
 
 export default function CombatHistoryMenu({
@@ -15,29 +18,43 @@ export default function CombatHistoryMenu({
   getCombatTx: () => void;
 }) {
   const [pending, setPending] = useState<boolean>(false);
+  const [histories, setHistories] = useState<any[]>([]);
 
-  const { currentPlayerId } = useGlobalContext();
+  const { currentPlayerId, playerRosters } = useGlobalContext();
 
   useEffect(() => {
     async function init() {
       if (!currentPlayerId) return;
       setPending(true);
 
-      await getPlayerCombatResults({ playerId: currentPlayerId });
+      const results = await getPlayerCombatResults({ playerId: currentPlayerId });
+
+      const combats = await Promise.all(
+        results.map(async (result) => {
+          const initiator = await suiRosterInfo({ rosterId: result.initiator });
+          const responder = await suiRosterInfo({ rosterId: result.responder });
+
+          const enemyType = initiator.environmentOwned || responder.environmentOwned ? "PVE" : "PVP";
+
+          let enemyName, combatResultFlag;
+          if (playerRosters.some((roster) => roster.id_ === initiator.id_)) {
+            enemyName = (await suiPlayerInfo({ playerId: responder.owner })).name;
+            result.winner === 1 ? (combatResultFlag = true) : (combatResultFlag = false);
+          } else if (playerRosters.some((roster) => roster.id_ === responder.id_)) {
+            enemyName = (await suiPlayerInfo({ playerId: initiator.owner })).name;
+            result.winner === 0 ? (combatResultFlag = true) : (combatResultFlag = false);
+          }
+
+          return { id: result.id, enemyType, enemyName, combatResultFlag };
+        })
+      );
+      setHistories(combats);
 
       setPending(false);
     }
 
     init();
   }, [currentPlayerId]);
-
-  const histories = [
-    { id: 0, enemyType: "PVP", enemyName: "Kevin", combatResultFlag: true },
-    { id: 1, enemyType: "PVP", enemyName: "Mich", combatResultFlag: false },
-    { id: 2, enemyType: "PVP", enemyName: "April", combatResultFlag: true },
-    { id: 3, enemyType: "PVE", combatResultFlag: false },
-    { id: 4, enemyType: "PVP", enemyName: "Kai", combatResultFlag: true },
-  ];
 
   return (
     <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] z-40 bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] text-white p-12 gap-6">

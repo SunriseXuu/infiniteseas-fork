@@ -4,6 +4,8 @@ import { SuiClient } from "@mysten/sui/client";
 import axios from "axios";
 
 import { suiRosterInfo } from "@/actions/ship.action";
+import { suiCombatInfo } from "@/actions/combat.action";
+
 import { INDEXER_BASE_URL, SUI_TESTNET_JSON_RPC } from "@/constant";
 
 const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
@@ -51,10 +53,10 @@ export async function suiPlayerSkillProcesses({ playerId }: { playerId: string }
 
 export async function suiPlayerRosters({ playerId }: { playerId: string }) {
   const { data: rosters } = await axios.get(`${INDEXER_BASE_URL}/Rosters?rosterId.playerId=${playerId}`);
-  return await Promise.all(rosters.map(async ({ id_ }: { id_: any }) => await suiRosterInfo(id_)));
+  return await Promise.all(rosters.map(async ({ id_ }: { id_: string }) => await suiRosterInfo({ rosterId: id_ })));
 }
 
 export async function getPlayerCombatResults({ playerId }: { playerId: string }) {
   const { data: combatResults } = await axios.get(`${INDEXER_BASE_URL}/ShipBattleHistories?playerId=${playerId}`);
-  return combatResults;
+  return await Promise.all(combatResults.map(async ({ id }: { id: string }) => await suiCombatInfo({ combatId: id })));
 }
