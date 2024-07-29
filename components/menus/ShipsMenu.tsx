@@ -274,7 +274,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   return (
     <>
       {!sailingFlag ? (
-        <div className="fixed w-full h-screen flex justify-center items-center z-40">
+        <div className="fixed w-full h-screen flex justify-center items-center">
           <div className="w-2/3 flex justify-center items-center">
             {!shipInventoryFlag ? (
               // Rosters menu

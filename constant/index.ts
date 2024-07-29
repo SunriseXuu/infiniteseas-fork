@@ -8,6 +8,7 @@ export const COIN_PACKAGE_ID = "0xb0cc1ce62612a8dd3536f6cd0ce3512a394b462d415d9c
 export const FAUCET_PACKAGE_ID = "0x7e5bef3aa6f245388b2db061eb701173ac26467510e84786de82bdd7cf3db8f2";
 
 export const MAP = "0xe2d65215e1eae87e98ffedafb73a21860f0ada5bd84036b9bdfd7ac1fa6215f0";
+export const MAP_FRIEND_CONFIG = "0x470645bbddc82e431261534baca6a533953696f08a3a971b566f64c15b66fbb5";
 export const ENERGY_FAUCET = "0x29e61938f0ae4c3dcd12d685217cf9a601320c807f34c34f43ab59a5dba516d8";
 
 export const EXPERIENCE_TABLE = "0xa6c52b8b101808f5a22a1bced69e6db5defd9191f2ed36e82c8c1fa0ded52c16";

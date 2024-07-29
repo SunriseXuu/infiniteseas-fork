@@ -137,7 +137,16 @@ export default function page() {
               </div>
 
               {/* Top players */}
-              <div className="flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] p-8 gap-4">
+              <div className="relative flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] p-8 gap-4">
+                <Image
+                  className="absolute -top-8 -left-16"
+                  src="/frontend/onboarding/face.png"
+                  alt="face-img"
+                  width={128}
+                  height={128}
+                  priority
+                />
+
                 <h2 className="text-3xl font-bold">TOP PLAYERS</h2>
 
                 <div className="w-full h-full flex justify-between gap-2">
@@ -187,7 +196,16 @@ export default function page() {
             </div>
 
             {/* Leaderboard */}
-            <div className="basis-2/5 bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-white">
+            <div className="relative basis-2/5 bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-white">
+              <Image
+                className="absolute -top-9 -right-12 rotate-[27deg]"
+                src="/frontend/onboarding/cron.png"
+                alt="cron-img"
+                width={128}
+                height={128}
+                priority
+              />
+
               <div className="bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%]">
                 <h1 className="text-center text-3xl py-4">Leaderboard</h1>
               </div>

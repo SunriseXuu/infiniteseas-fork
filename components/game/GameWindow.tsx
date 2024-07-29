@@ -118,7 +118,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
       if (currentRosterIds.includes(initiatorRosterId) || currentRosterIds.includes(responderRosterId)) {
         //if both the ship is mine do not invoke battle screen
-        if (currentRosterIds.includes(initiatorRosterId) && currentRosterIds.includes(responderRosterId)){
+        if (currentRosterIds.includes(initiatorRosterId) && currentRosterIds.includes(responderRosterId)) {
           EventBus.emit(GameEventType.ResumeShipSailing, { initiatorRosterId, responderRosterId });
           return;
         }
@@ -188,7 +188,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     if (!currentPlayerId) return toast.error("Please login first!");
     if (!currentPlayerInfoRef.current.claimed_island) return toast.error("Please select an island and claim it first!");
 
-    if(!islandMenuFlag){
+    if (!islandMenuFlag) {
       EventBus.emit(
         GameEventType.SetCameraPosition,
         currentPlayerInfoRef.current.claimed_island.fields.x,
@@ -216,7 +216,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   function handleShipsClicked() {
     if (!currentPlayerId) return toast.error("Please login first!");
 
-    setShipsMenuFlag(true);
+    setShipsMenuFlag((prev) => !prev);
     setIslandMenuFlag(false);
     setIslandTopbarFlag(false);
   }

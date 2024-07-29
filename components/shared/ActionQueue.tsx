@@ -109,7 +109,10 @@ export default function ActionQueue() {
             <div key={data.id_} className="w-full flex justify-between items-center text-sm">
               <span className="text-zinc-400 line-clamp-1">Sailing</span>
               <span className="text-white line-clamp-1">{data.resource}</span>
-              <Countdown initialCount={data.timeLeft} startedAt={data.coordinatesUpdatedAt} />
+              <div className="flex items-center gap-1">
+                <Countdown initialCount={data.timeLeft} startedAt={data.coordinatesUpdatedAt} />
+                <span className="text-zinc-400 line-clamp-1">Left</span>
+              </div>
             </div>
           ))}
         </div>

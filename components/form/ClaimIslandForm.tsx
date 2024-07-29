@@ -14,7 +14,7 @@ import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { MAIN_PACKAGE_ID, MAP, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
+import { MAIN_PACKAGE_ID, MAP, MAP_FRIEND_CONFIG, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
 
 export default function ClaimIslandForm({
   coordinateX,
@@ -47,6 +47,7 @@ export default function ClaimIslandForm({
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::player_aggregate::claim_island`,
         arguments: [
+          tx.object(MAP_FRIEND_CONFIG),
           tx.object(currentPlayerId),
           tx.object(MAP),
           tx.pure.u32(coordinateX),
