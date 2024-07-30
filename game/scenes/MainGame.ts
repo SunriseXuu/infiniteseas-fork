@@ -9,8 +9,8 @@ import { createShipAnims } from "../animations/ship-animation";
 import Waves from "../components/Wave";
 import Clouds from "../components/Cloud";
 import Birds from "../components/Birds";
-import { createAudio } from "../components/Audio";
-import { createFullScreenMode } from "../components/FullScreen";
+import { AudioManager } from "../components/Audio";
+import { FullScreenManager } from "../components/FullScreen";
 import { createCamera } from "../components/Camera";
 import { createInputs } from "../components/Inputs";
 import Sail from "../components/Sail";
@@ -26,7 +26,6 @@ export class MainGame extends Phaser.Scene {
   clouds!: Clouds;
   waves!: Waves;
   cameraDolly!: Phaser.Geom.Point;
-  currentTrack!: Phaser.Sound.NoAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound;
   sail!: Sail;
   pathfinding!: PathFinding;
   shipsGroup!: Phaser.GameObjects.Group;
@@ -34,6 +33,8 @@ export class MainGame extends Phaser.Scene {
   explosionMapping: Map<string, Phaser.GameObjects.Particles.ParticleEmitter> = new Map();
 
   isColliding: Map<string, boolean> = new Map();
+  audioManager!: AudioManager;
+  fullScreenManager!: FullScreenManager
 
   constructor() {
     super("MainGame");
@@ -93,20 +94,7 @@ export class MainGame extends Phaser.Scene {
       "assets/images/ships/small-boat-ship.png",
       "assets/images/ships/small-boat-ship.json"
     );
-    // this.load.spritesheet("red-ship", "assets/images/ships/red-ship.png", {
-    //   frameWidth: 66,
-    //   frameHeight: 65,
-    // });
 
-    // this.load.spritesheet("black-ship", "assets/images/ships/black-ship.png", {
-    //   frameWidth: 66,
-    //   frameHeight: 65,
-    // });
-
-    // this.load.spritesheet("yellow-ship", "assets/images/ships/yellow-ship.png", {
-    //   frameWidth: 66,
-    //   frameHeight: 65,
-    // });
     //waves animation
     this.load.spritesheet("wave-1", "assets/images/waves/wave-1.png", {
       frameWidth: 48,
@@ -175,8 +163,8 @@ export class MainGame extends Phaser.Scene {
 
     createCamera(this);
     createInputs(this);
-    // createFullScreenMode(this);
-    // createAudio(this);
+    this.fullScreenManager = new FullScreenManager(this);
+    this.audioManager = new AudioManager(this);
 
     //add collision
     this.physics.add.collider(this.shipsGroup, this.islandsGroup, (Object1, Object2) => this.handleShipToIslandCollision(Object1 as Ship, Object2 as Island)

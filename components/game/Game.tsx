@@ -1,6 +1,9 @@
 "use client";
 
+import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from "react";
+import Image from "next/image";
+
 import { PhaserGame } from "@/game/PhaserGame";
 import { MainGame } from "@/game/scenes/MainGame";
 import { EventBus } from "@/game/EventBus";
@@ -40,8 +43,11 @@ export default function Game({
   currentRosterIds: string[];
   getIslandClicked: (x: number, y: number) => void;
 }) {
+  const router = useRouter()
   const [hasMapLoaded, setHasMapLoaded] = useState(false);
-  const { playerRosters } = useGlobalContext();
+  const [isAudioPlaying, setIsAudioPlaying] = useState(true);
+  const [isFullscreenMode, setIsFullscreenMode] = useState(false);
+  const { playerRosters, currentPlayerId } = useGlobalContext();
   const filterdPlayerRoster = useMemo(() => {
     if (playerRosters.length > 0)
       return playerRosters.filter(({ shipsCount, sequenceNumber }) => shipsCount > 0 && sequenceNumber !== 0);
@@ -169,9 +175,12 @@ export default function Game({
         });
     }
   }, [hasMapLoaded, filterdPlayerRoster]);
-
+  console.log(isAudioPlaying, isFullscreenMode);
+  
   useEffect(() => {
     if (hasMapLoaded) {
+      EventBus.on(GameEventType.AudioClickResponse, (isAudioPlaying: boolean) => setIsAudioPlaying(isAudioPlaying));
+      EventBus.on(GameEventType.FullScreenClickResponse, (isFullScreen: boolean) => setIsFullscreenMode(isFullScreen));
       //Make query to chain for new sailing and batteling events
       const SuiClient = new SuiClientService();
       setInterval(
@@ -214,5 +223,35 @@ export default function Game({
     }
   }, [hasMapLoaded]);
 
-  return <PhaserGame onSceneActive={onSceneActive} />;
+  if(!currentPlayerId) {
+    router.replace('/')
+  }
+
+  return (
+    <>
+    <PhaserGame onSceneActive={onSceneActive} />
+    <div className="fixed bottom-6 left-6 flex flex-col gap-3 z-40">
+    <Image
+          className="cursor-pointer"
+          id='audio-play'
+          src="/frontend/home/points.png"
+          alt="points-button"
+          width={50}
+          height={50}
+          onClick={() => EventBus.emit(GameEventType.AudioClick)}
+          priority
+        />
+    <Image
+          className="cursor-pointer"
+          id='fullscreen-max'
+          src="/frontend/home/daily-quest.png"
+          alt="points-button"
+          width={50}
+          height={50}
+          onClick={() => EventBus.emit(GameEventType.FullScreenClick)}
+          priority
+        />
+    </div>
+    </>
+  );
 }

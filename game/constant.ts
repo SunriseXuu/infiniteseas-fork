@@ -14,11 +14,13 @@ export const ISLAND_HEIGHT = 1000;
 
 export enum GameEventType {
   SceneReady = "current-scene-ready",
-  // LoadMainGame = "load-main-game",
+  AudioClick = "audio-click",
+  AudioClickResponse = "audio-click-response",
   StartSailing = "start-sailing",
   CancelSailing = "cancel-sailing",
   CallToConfirmSailing = "call-to-confirm-sailing",
-  // ConfirmedSailing = "confirmed-sailing",
+  FullScreenClick = "fullscreen-click",
+  FullScreenClickResponse = "fullscreen-click-response",
   CallToDiscardSailing = "call-to-discard-sailing",
   CallToCombat = "call-to-combat",
   ConfirmCombat = "call-to-confirm-combat",
