@@ -16,14 +16,14 @@ import { IRoster } from "@/interface";
 
 import { calculateTimeLeftInSec } from "@/utils/tools";
 import SuiClientService from "@/utils/sui.client";
-import { MAIN_PACKAGE_ID } from "@/constant";
+import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { PaginatedEvents } from "@mysten/sui/dist/cjs/client";
 import { useGlobalContext } from "@/context/GlobalContext";
 
 const SHIPS = {
-  RED_SHIP: "red-ship",
-  BLACK_SHIP: "black-ship",
-  YELLOW_SHIP: "yellow-ship",
+  BIG_SHIP: "big-boat-ship",
+  MEDIUM_SHIP: "medium-boat-ship",
+  SMALL_SHIP: "small-boat-ship",
 } as const;
 
 export default function Game({
@@ -96,7 +96,7 @@ export default function Game({
       EventBus.emit(
         GameEventType.SailShip,
         id_,
-        environmentOwned ? SHIPS.RED_SHIP : SHIPS.YELLOW_SHIP,
+        environmentOwned ? SHIPS.SMALL_SHIP : SHIPS.BIG_SHIP,
         environmentOwned,
         {
           x: Math.round(shipOriginPosition.x),
@@ -113,7 +113,7 @@ export default function Game({
       EventBus.emit(
         GameEventType.SailShip,
         id_,
-        environmentOwned ? SHIPS.RED_SHIP : SHIPS.YELLOW_SHIP,
+        environmentOwned ? SHIPS.SMALL_SHIP : SHIPS.BIG_SHIP,
         environmentOwned,
         {
           x: Math.round(shipDestinationPosition.x),
@@ -139,7 +139,9 @@ export default function Game({
       );
       const rosterToRender = stringRosters.map((item: any) => JSON.parse(item));
 
-      rosterToRender.forEach((roster) => {
+      rosterToRender
+      .filter(({ status }) => status !== ROSTER_STATUS.BATTLING || status !== ROSTER_STATUS.DESTROYED)
+      .forEach((roster) => {
         const {
           id_,
           updatedCoordinates,
@@ -184,7 +186,7 @@ export default function Game({
           EventBus.emit(
             GameEventType.SailShip,
             id_,
-            environmentOwned ? SHIPS.RED_SHIP : SHIPS.YELLOW_SHIP,
+            environmentOwned ? SHIPS.SMALL_SHIP : SHIPS.BIG_SHIP,
             environmentOwned,
             {
               x: Math.round(shipOriginPosition.x),

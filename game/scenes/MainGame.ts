@@ -67,6 +67,7 @@ export class MainGame extends Phaser.Scene {
   }
 
   preload() {
+    this.load.image("ocean", "assets/images/ocean.png");
     this.load.image("island", "assets/images/island.png");
     this.load.spritesheet("fullscreen-button", "assets/images/fullscreen-button.png", {
       frameWidth: 34,
@@ -77,21 +78,35 @@ export class MainGame extends Phaser.Scene {
       frameHeight: 34,
     });
     this.load.audio("background-music", `assets/audio/background.m4a`);
+    this.load.atlas(
+      "big-boat-ship",
+      "assets/images/ships/big-boat-ship.png",
+      "assets/images/ships/big-boat-ship.json"
+    );
+    this.load.atlas(
+      "medium-boat-ship",
+      "assets/images/ships/medium-boat-ship.png",
+      "assets/images/ships/medium-boat-ship.json"
+    );
+    this.load.atlas(
+      "small-boat-ship",
+      "assets/images/ships/small-boat-ship.png",
+      "assets/images/ships/small-boat-ship.json"
+    );
+    // this.load.spritesheet("red-ship", "assets/images/ships/red-ship.png", {
+    //   frameWidth: 66,
+    //   frameHeight: 65,
+    // });
 
-    this.load.spritesheet("red-ship", "assets/images/ships/red-ship.png", {
-      frameWidth: 66,
-      frameHeight: 65,
-    });
+    // this.load.spritesheet("black-ship", "assets/images/ships/black-ship.png", {
+    //   frameWidth: 66,
+    //   frameHeight: 65,
+    // });
 
-    this.load.spritesheet("black-ship", "assets/images/ships/black-ship.png", {
-      frameWidth: 66,
-      frameHeight: 65,
-    });
-
-    this.load.spritesheet("yellow-ship", "assets/images/ships/yellow-ship.png", {
-      frameWidth: 66,
-      frameHeight: 65,
-    });
+    // this.load.spritesheet("yellow-ship", "assets/images/ships/yellow-ship.png", {
+    //   frameWidth: 66,
+    //   frameHeight: 65,
+    // });
     //waves animation
     this.load.spritesheet("wave-1", "assets/images/waves/wave-1.png", {
       frameWidth: 48,

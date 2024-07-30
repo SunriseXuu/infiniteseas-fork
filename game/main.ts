@@ -1,6 +1,6 @@
 import { MainGame } from "./scenes/MainGame";
 import { AUTO, Game } from "phaser";
-import { Preloader } from "./scenes/Preloader";
+// import { Preloader } from "./scenes/Preloader";
 
 const config: Phaser.Types.Core.GameConfig = {
   type: AUTO,
@@ -23,7 +23,7 @@ const config: Phaser.Types.Core.GameConfig = {
       debug: false,
     },
   },
-  scene: [Preloader, MainGame],
+  scene: [MainGame],
   fps: {
     forceSetTimeOut: false,
     panicMax: 0,
