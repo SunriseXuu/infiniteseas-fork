@@ -1,8 +1,7 @@
 "use client";
 
-import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useConnectWallet, useCurrentAccount, useWallets } from "@mysten/dapp-kit";
+import { useConnectWallet, useWallets } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import CreatePlayerForm from "@/components/form/CreatePlayerForm";
@@ -12,9 +11,13 @@ import { addWalletToQuest, getPointsPairs } from "@/actions/quest.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 
-export default function ConnectWalletForm({ handleConnectError }: { handleConnectError: () => void }) {
-  const [newPlayerFlag, setNewPlayerFlag] = useState<boolean>(false);
-
+export default function ConnectWalletForm({
+  handleConnectError,
+  handleNewPlayer,
+}: {
+  handleConnectError: () => void;
+  handleNewPlayer: () => void;
+}) {
   const router = useRouter();
 
   const wallets = useWallets();
@@ -35,16 +38,14 @@ export default function ConnectWalletForm({ handleConnectError }: { handleConnec
       await refetchPlayer(accounts[0].address);
       await refetchEnergy(accounts[0].address);
 
-      toast.success("Welcome aboard, Captain!");
-
       // Check if current player is a new player
       const playerId = await getCurrentPlayerId({ owner: accounts[0].address });
-      console.log({playerId});
-      
-      if (playerId) router.replace("/game");
-      else {
-      toast("It seems you are a new user, Please create a new User Profile.");
-        return setNewPlayerFlag(true);
+      if (playerId) {
+        toast.success("Welcome aboard, Captain!");
+        router.replace("/game");
+      } else {
+        toast("Seems you are a new player, please create your profile.");
+        return handleNewPlayer();
       }
 
       // Register this wallet address to Quest database
@@ -58,16 +59,12 @@ export default function ConnectWalletForm({ handleConnectError }: { handleConnec
   }
 
   return (
-    <>
-      {newPlayerFlag && <CreatePlayerForm handleCloseModal={() => setNewPlayerFlag(false)} />}
-
-      <button
-        className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
-        type="button"
-        onClick={connectAction}
-      >
-        <span className="text-white cursor-pointer text-3xl leading-none mt-1">LOGIN</span>
-      </button>
-    </>
+    <button
+      className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
+      type="button"
+      onClick={connectAction}
+    >
+      <span className="text-white cursor-pointer text-3xl leading-none mt-1">LOGIN</span>
+    </button>
   );
 }

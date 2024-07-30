@@ -67,7 +67,7 @@ export default function EnergyOnboardingForm() {
 
       if (status === "success") {
         await initTimeLeft();
-        toast.custom(<TxToast title="Energy token sent successfully!" digest={digest} />);
+        toast.custom(<TxToast title="50 ENERGY token claimed!" digest={digest} />);
       } else toast.error(`Failed to use the faucet: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to use the faucet: ${error}!`);

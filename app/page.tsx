@@ -11,6 +11,7 @@ import AppLoading from "@/components/ui/AppLoading";
 import NoWalletMenu from "@/components/menus/NoWalletMenu";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
+import CreatePlayerForm from "@/components/form/CreatePlayerForm";
 
 import { getPointsPairs } from "@/actions/quest.action";
 import { getCurrentPlayerId, suiPlayerInfo } from "@/actions/player.action";
@@ -18,6 +19,7 @@ import { getCurrentPlayerId, suiPlayerInfo } from "@/actions/player.action";
 export default function page() {
   const [rankList, setRankList] = useState<any[]>([]);
   const [noWalletFlag, setNoWalletFlag] = useState<boolean>(false);
+  const [newPlayerFlag, setNewPlayerFlag] = useState<boolean>(false);
   const [faucetMenuFlag, setFaucetMenuFlag] = useState<boolean>(false);
   const [leaderboardpending, setLeaderboardPending] = useState<boolean>(false);
 
@@ -100,6 +102,8 @@ export default function page() {
       {/* No wallet menu */}
       {noWalletFlag && <NoWalletMenu handleCloseModal={() => setNoWalletFlag(false)} />}
 
+      {newPlayerFlag && <CreatePlayerForm handleCloseModal={() => setNewPlayerFlag(false)} />}
+
       {!faucetMenuFlag ? (
         <>
           <Image
@@ -119,7 +123,10 @@ export default function page() {
           />
 
           <div className="w-1/3 absolute top-3/4 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center font-bold gap-6">
-            <ConnectWalletForm handleConnectError={() => setNoWalletFlag(true)} />
+            <ConnectWalletForm
+              handleConnectError={() => setNoWalletFlag(true)}
+              handleNewPlayer={() => setNewPlayerFlag(true)}
+            />
 
             <button
               className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex flex-col justify-center items-center"

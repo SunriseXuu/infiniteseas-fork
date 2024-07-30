@@ -57,6 +57,21 @@ export default function ClaimIslandForm({
           tx.object(SKILL_PROCESS_TABLE),
         ],
       });
+      
+      // tx.moveCall({
+      //   target: `${MAIN_PACKAGE_ID}::player_aggregate::nft_holder_claim_island`,
+      //   arguments: [
+      //     tx.object(MAP_FRIEND_CONFIG),
+      //     tx.object(currentPlayerId),
+      //     tx.object()
+      //     tx.object(MAP),
+      //     tx.pure.u32(coordinateX),
+      //     tx.pure.u32(coordinateY),
+      //     tx.object("0x6"),
+      //     tx.object(ROSTER_TABLE),
+      //     tx.object(SKILL_PROCESS_TABLE),
+      //   ],
+      // });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("The transaction is sent to the blockchain, checking the result...");

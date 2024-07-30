@@ -44,14 +44,15 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
       if (status === "success" && created) {
         await refetchPlayer(undefined, created[0].reference.objectId);
         await refetchEnergy();
-
-        handleCloseModal();
         router.replace("/game");
-        toast.custom(<TxToast title="New player created and logined successfully!" digest={digest} />);
+
+        toast.custom(<TxToast title="New player registered successfully!" digest={digest} />);
       } else toast.error(`Failed to create new player: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to create new player: ${error.message}!`);
     }
+
+    handleCloseModal();
   }
 
   return (
