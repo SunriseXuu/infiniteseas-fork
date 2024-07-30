@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 
@@ -43,7 +42,6 @@ export default function Game({
   currentRosterIds: string[];
   getIslandClicked: (x: number, y: number) => void;
 }) {
-  const router = useRouter()
   const [hasMapLoaded, setHasMapLoaded] = useState(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState(true);
   const [isFullscreenMode, setIsFullscreenMode] = useState(false);
@@ -223,13 +221,9 @@ export default function Game({
     }
   }, [hasMapLoaded]);
 
-  if(!currentPlayerId) {
-    router.replace('/')
-  }
-
   return (
     <>
-    <PhaserGame onSceneActive={onSceneActive} />
+    {currentPlayerId && <PhaserGame onSceneActive={onSceneActive} />}
     <div className="fixed bottom-6 left-6 flex flex-col gap-3 z-40">
     <Image
           className="cursor-pointer"
@@ -244,7 +238,7 @@ export default function Game({
     <Image
           className="cursor-pointer"
           id='fullscreen-max'
-          src={isFullscreenMode ? "/frontend/button/go-fullscreen.png" : "/frontend/button/exit-fullscreen.png"}
+          src={isFullscreenMode ? "/frontend/button/exit-fullscreen.png" : "/frontend/button/go-fullscreen.png"}
           alt="points-button"
           width={50}
           height={50}
