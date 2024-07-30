@@ -3,6 +3,7 @@
 import { SuiClient } from "@mysten/sui/client";
 
 import { SUI_TESTNET_JSON_RPC } from "@/constant";
+import { IRoster } from "@/interface";
 
 const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
 
@@ -13,8 +14,8 @@ export async function suiCombatInfo({ combatId }: { combatId: string }) {
   const res = combat.data?.content.fields;
 
   return {
-    initiator: res.initiator,
-    responder: res.responder,
+    initiator: res.initiator as IRoster,
+    responder: res.responder as IRoster,
     initiatorExperiences: res.initiator_experiences,
     responderExperiences: res.responder_experiences,
     roundNumber: res.round_number,

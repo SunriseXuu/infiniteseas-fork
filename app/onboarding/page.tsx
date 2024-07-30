@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import { useConnectWallet, useWallets } from "@mysten/dapp-kit";
+import toast from "react-hot-toast";
 
 import ContactButtons from "@/components/shared/ContactButtons";
 import AppLoading from "@/components/ui/AppLoading";
@@ -9,12 +11,18 @@ import AppLoading from "@/components/ui/AppLoading";
 import { getPointsPairs } from "@/actions/quest.action";
 import { getCurrentPlayerId, suiPlayerInfo } from "@/actions/player.action";
 import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
+import Link from "next/link";
 
 export default function page() {
   const [ownerAddr, setOwnerAddr] = useState<string>("");
   const [rankList, setRankList] = useState<any[]>([]);
+
   const [faucetMenuFlag, setFaucetMenuFlag] = useState<boolean>(false);
+  const [noWalletFlag, setNoWalletFlag] = useState<boolean>(false);
   const [leaderboardpending, setLeaderboardPending] = useState<boolean>(false);
+
+  const wallets = useWallets();
+  const { mutateAsync: connectAsync } = useConnectWallet();
 
   useEffect(() => {
     async function initRankList() {
@@ -44,12 +52,55 @@ export default function page() {
 
   async function login() {}
 
+  async function claimMove() {}
+
+  async function connectWallet() {
+    try {
+      toast.loading("Try to connect your wallet...");
+
+      const { accounts } = await connectAsync({ wallet: wallets[0] });
+
+      if (accounts && accounts.length > 0) toast.success("Wallet connected!");
+      else setNoWalletFlag(true);
+    } catch (error: any) {
+      toast.error(`Failed to connect player: ${error.message}!`);
+    }
+  }
+
+  async function handleFaucetClicked() {
+    setFaucetMenuFlag(true);
+  }
+
   return (
     <div
       className={`w-full h-screen fixed top-0 left-0 flex justify-center items-center ${
         faucetMenuFlag ? "bg-[#060615]" : ""
       } z-40`}
     >
+      {/* No wallet menu */}
+      {noWalletFlag && (
+        <div className="w-2/3 flex flex-col bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-white p-8 gap-4">
+          <h2 className="text-3xl font-bold">Seems like there is no wallet plugin in your browser</h2>
+
+          <div className="flex justify-center items-center gap-4">
+            <Link
+              href="https://chromewebstore.google.com/detail/sui-wallet/opcgpfmipidbgpenhmajoajpbobppdil"
+              target="_blank"
+              className="w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
+            >
+              <span className="text-white text-lg leading-none mt-1">Install</span>
+            </Link>
+            <button
+              className="w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
+              type="button"
+              onClick={() => setNoWalletFlag(true)}
+            >
+              <span className="text-white text-lg leading-none mt-1">Cancel</span>
+            </button>
+          </div>
+        </div>
+      )}
+
       {!faucetMenuFlag ? (
         <>
           <Image
@@ -80,7 +131,7 @@ export default function page() {
             <button
               className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex flex-col justify-center items-center"
               type="button"
-              onClick={() => setFaucetMenuFlag(true)}
+              onClick={handleFaucetClicked}
             >
               <span className="text-white text-3xl leading-none mt-1">FAUCET</span>
               <span className="text-[#D39853] text-sm leading-none mt-1">Move Testnet Faucet</span>
@@ -126,7 +177,7 @@ export default function page() {
                   <button
                     className="w-64 h-16 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
                     type="button"
-                    // onClick={claimMove}
+                    onClick={claimMove}
                   >
                     <Image src="/frontend/onboarding/movement.png" alt="movement" width={42} height={42} priority />
                     <span className="text-xl leading-none mt-1">GLAIM MOVE</span>
@@ -236,7 +287,7 @@ export default function page() {
           </div>
 
           <button
-            className="absolute top-6 left-6 w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
+            className="absolute top-6 left-6 w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
             type="button"
             onClick={() => setFaucetMenuFlag(false)}
           >

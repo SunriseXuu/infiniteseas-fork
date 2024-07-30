@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
 import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
@@ -9,52 +9,89 @@ import toast from "react-hot-toast";
 import TxToast from "@/components/shared/TxToast";
 
 import { suiCombatInfo } from "@/actions/combat.action";
+import { suiShipInfo } from "@/actions/ship.action";
 import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { useGameContext } from "@/context/GameContext";
-
+import { formatInventory } from "@/utils/tools";
 import { EXPERIENCE_TABLE, MAIN_PACKAGE_ID } from "@/constant";
 
 export default function CombatResultForm({
   combatId,
-  initiatorPlayerId,
-  responderPlayerId,
-  pointsReward,
-  combatResultFlag,
   handleCloseModal,
 }: {
   combatId: string;
-  initiatorPlayerId: string;
-  responderPlayerId: string;
-  pointsReward: number;
-  combatResultFlag: boolean; // true for win, false for lose
   handleCloseModal: () => void;
 }) {
+  const [initiatorPlayerId, setInitiatorPlayerId] = useState<string>("");
+  const [responderPlayerId, setResponderPlayerId] = useState<string>("");
+  const [initiatorRosterId, setInitiatorRosterId] = useState<string>("");
+  const [responderRosterId, setResponderRosterId] = useState<string>("");
+  const [yourShips, setYourShips] = useState<any[]>([]);
+  const [enemyShips, setEnemyShips] = useState<any[]>([]);
+  const [rewardPoints, setRewardPoints] = useState<number>(0);
+  const [combatResultFlag, setCombatResultFlag] = useState<boolean>(false);
+
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, refetchPlayer } = useGlobalContext();
-  const { collidedRosters } = useGameContext();
-
-  const captures = [
-    { id: 0, imgUrl: "/frontend/resource/copper.png", count: 0 },
-    { id: 1, imgUrl: "/frontend/resource/tree.png", count: 0 },
-    { id: 2, imgUrl: "/frontend/resource/cotton.png", count: 0 },
-  ];
+  const { currentPlayerId, playerRosters, refetchPlayer } = useGlobalContext();
 
   // Get combat results
   useEffect(() => {
-    async function getCombatResults() {
-      const combatResults = await suiCombatInfo({ combatId });
+    async function initCombatResults() {
+      const { initiator, responder, winner } = await suiCombatInfo({ combatId });
+
+      setInitiatorPlayerId(initiator.owner);
+      setResponderPlayerId(responder.owner);
+      setInitiatorRosterId(initiator.id_);
+      setResponderRosterId(responder.id_);
+
+      if (
+        (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 1) ||
+        (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0)
+      ) {
+        setCombatResultFlag(true);
+        initiator.environmentOwned || responder.environmentOwned ? setRewardPoints(15) : setRewardPoints(20);
+      }
+
+      const initiatorShips = await Promise.all(
+        initiator.shipIds.map(async (shipId: any) => {
+          const shipInfo = await suiShipInfo({ shipId });
+          return {
+            shipId: shipInfo.id_,
+            killed: shipInfo.hp === 0 ? true : false,
+          };
+        })
+      );
+      const responderShips = await Promise.all(
+        responder.shipIds.map(async (shipId: any) => {
+          const shipInfo = await suiShipInfo({ shipId });
+          const { copper, tree, cotton } = formatInventory(shipInfo.inventory);
+          return {
+            shipId: shipInfo.id_,
+            killed: shipInfo.hp === 0 ? true : false,
+            copper: { iconUrl: "/frontend/resource/copper.png", quantity: copper },
+            tree: { iconUrl: "/frontend/resource/tree.png", quantity: tree },
+            cotton: { iconUrl: "/frontend/resource/cotton.png", quantity: cotton },
+          };
+        })
+      );
+
+      if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 1) {
+        setYourShips(initiatorShips);
+        setEnemyShips(responderShips);
+      } else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0) {
+        setYourShips(responderShips);
+        setEnemyShips(initiatorShips);
+      }
     }
 
-    getCombatResults();
+    initCombatResults();
   }, [combatId]);
 
   // Choice 0 means cancel collect, 1 means collect
   async function collectCaptureAction(choice: 0 | 1) {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (!collidedRosters?.initiatorRosterId || !collidedRosters?.responderRosterId) return;
 
     toast.loading("Collecting captures, it may take a while...");
 
@@ -67,8 +104,8 @@ export default function CombatResultForm({
           tx.object(combatId),
           tx.object(initiatorPlayerId),
           tx.object(responderPlayerId),
-          tx.object(collidedRosters.initiatorRosterId),
-          tx.object(collidedRosters.responderRosterId),
+          tx.object(initiatorRosterId),
+          tx.object(responderRosterId),
           tx.object(EXPERIENCE_TABLE),
           tx.object("0x6"),
           tx.pure.u8(choice),
@@ -99,11 +136,12 @@ export default function CombatResultForm({
             <h2 className="text-center text-2xl py-1">Your roster</h2>
 
             <div className="flex items-center">
-              {[0, 1, 2, 3].map((id) => (
+              {yourShips.map((ship) => (
                 <div
-                  key={id}
+                  key={ship.shipId}
                   className="flex-1 aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
                 >
+                  {ship.killed && <div className="w-full h-full absolute top-0 left-0 bg-red-600/50" />}
                   <Image
                     className="w-1/2"
                     src="/frontend/resource/ship-sm.png"
@@ -121,13 +159,12 @@ export default function CombatResultForm({
             <h2 className="text-center text-2xl py-1">Enemy roster</h2>
 
             <div className="flex items-center">
-              {[0, 1, 2, 3].map((id) => (
+              {enemyShips.map((ship) => (
                 <div
-                  key={id}
+                  key={ship}
                   className="relative flex-1 aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
                 >
-                  <div className="w-full h-full absolute top-0 left-0 bg-red-600/50" />
-
+                  {ship.killed && <div className="w-full h-full absolute top-0 left-0 bg-red-600/50" />}
                   <Image
                     className="w-1/2"
                     src="/frontend/resource/ship-sm.png"
@@ -149,20 +186,20 @@ export default function CombatResultForm({
         </h1>
 
         {combatResultFlag ? (
+          // Victory
           <>
             <h2 className="w-full bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-center text-2xl py-2">
               Rewards:
             </h2>
 
             <div className="w-full grid grid-cols-4">
-              {captures.map((capture) => (
+              {enemyShips.map((ship) => (
                 <div
-                  key={capture.id}
+                  key={ship.shipId}
                   className="relative w-full aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
                 >
-                  <p className="absolute bottom-2 right-4 text-2xl">{capture.count}</p>
-
-                  <Image className="w-1/2" src={capture.imgUrl} alt="ship" width={60} height={60} priority />
+                  <p className="absolute bottom-2 right-4 text-2xl">{ship.quantity}</p>
+                  <Image className="w-1/2" src={ship.iconUrl} alt="ship" width={60} height={60} priority />
                 </div>
               ))}
 
@@ -175,19 +212,19 @@ export default function CombatResultForm({
             </div>
           </>
         ) : (
+          // Defeated
           <>
             <h2 className="w-full bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-center text-2xl py-2">
               Your Roster:
             </h2>
 
             <div className="w-full flex items-center">
-              {[0, 1, 2, 3].map((id) => (
+              {yourShips.map((ship) => (
                 <div
-                  key={id}
+                  key={ship.id_}
                   className="relative flex-1 aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
                 >
-                  <div className="w-full h-full absolute top-0 left-0 bg-red-600/50" />
-
+                  {ship.killed && <div className="w-full h-full absolute top-0 left-0 bg-red-600/50" />}
                   <Image
                     className="w-1/2"
                     src="/frontend/resource/ship-sm.png"
@@ -205,13 +242,12 @@ export default function CombatResultForm({
             </h2>
 
             <div className="w-full flex items-center">
-              {[0, 1, 2, 3].map((id) => (
+              {enemyShips.map((ship) => (
                 <div
-                  key={id}
+                  key={ship.id_}
                   className="relative flex-1 aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
                 >
-                  {[2, 3].includes(id) && <div className="w-full h-full absolute top-0 left-0 bg-red-600/50" />}
-
+                  {ship.killed && <div className="w-full h-full absolute top-0 left-0 bg-red-600/50" />}
                   <Image
                     className="w-1/2"
                     src="/frontend/resource/ship-sm.png"
@@ -226,7 +262,7 @@ export default function CombatResultForm({
           </>
         )}
 
-        <div className="flex w-full items-center">
+        <div className="w-full flex items-center">
           <div
             className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center text-2xl cursor-pointer py-3"
             onClick={() => collectCaptureAction(1)}
@@ -244,7 +280,7 @@ export default function CombatResultForm({
       </div>
 
       <div className="w-1/2 bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-center text-3xl py-2">
-        Points +{pointsReward}
+        Points +{rewardPoints}
       </div>
     </div>
   );

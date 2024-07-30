@@ -17,7 +17,13 @@ import { MAIN_PACKAGE_ID } from "@/constant";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
-export default function CombatForm({ handleCloseModal }: { handleCloseModal: () => void }) {
+export default function CombatForm({
+  handleAfterCombat,
+  handleCloseModal,
+}: {
+  handleAfterCombat: (combatId: string) => void;
+  handleCloseModal: () => void;
+}) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { currentPlayerId, refetchPlayer } = useGlobalContext();
@@ -41,12 +47,6 @@ export default function CombatForm({ handleCloseModal }: { handleCloseModal: () 
     try {
       const tx = new Transaction();
 
-      // const displacement = Math.sqrt(
-      //   Math.pow(Phaser.Math.Difference(initiatorRosterPosition.x, responderRosterPosition.x), 2) +
-      //     Math.pow(Phaser.Math.Difference(initiatorRosterPosition.y, responderRosterPosition.y), 2)
-      // );
-      // console.log({displacement});
-
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::ship_battle_service::initiate_battle_and_auto_play_till_end`,
         arguments: [
@@ -65,22 +65,24 @@ export default function CombatForm({ handleCloseModal }: { handleCloseModal: () 
       toast.loading("The transaction is sent to the blockchain, checking the result...");
 
       // TODO? Get the events initiating a battle from combatForm to get result and show the animation
-      const { events, status, error } = await waitForReceipt({ digest });
+      const { created, events, status, error } = await waitForReceipt({ digest });
       console.log(events);
 
-      if (status === "success") {
+      if (status === "success" && created) {
         await refetchPlayer();
         EventBus.emit(GameEventType.ConfirmCombat);
+        handleAfterCombat(created[0].reference.objectId);
 
         toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
       } else toast.error(`Failed to execute combat: ${error}`);
     } catch (error: any) {
       toast.error(`Failed to execute combat: ${error.message}!`);
     }
+
+    handleCloseModal();
   }
 
   // Check if any of the roster belongs to me or not
-
   if (!collidedRosters?.initiatorRosterId || !collidedRosters?.responderRosterId) {
     handleCloseModal();
     return null;

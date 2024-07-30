@@ -97,9 +97,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
         const ships = [];
 
         for (let j = 0; j < playerRosters[i].shipIds.length; j++) {
-          const shipInfo = await suiShipInfo({
-            shipId: playerRosters[i].shipIds[j],
-          });
+          const shipInfo = await suiShipInfo({ shipId: playerRosters[i].shipIds[j] });
 
           ships.push({
             rosterId: playerRosters[i].id_,

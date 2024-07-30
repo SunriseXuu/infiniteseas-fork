@@ -45,6 +45,9 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const [logLeft, setLogLeft] = useState<number>(0);
   const [cottonLeft, setCottonLeft] = useState<number>(0);
 
+  // Combat data
+  const [currentCombatId, setCurrentCombatId] = useState<string>("");
+
   // Menu flags
   const [actionQueueFlag, setActionQueueFlag] = useState<boolean>(true);
   const [islandFreeFlag, setIslandFreeFlag] = useState<boolean>(false);
@@ -314,16 +317,17 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
           {shipsMenuFlag && <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />}
 
-          {combatFormFlag && <CombatForm handleCloseModal={() => setCombatFormFlag(false)} />}
-          {combatResultFlag && (
-            <CombatResultForm
-              combatId={""}
-              initiatorPlayerId={""}
-              responderPlayerId={""}
-              pointsReward={100}
-              combatResultFlag={false}
-              handleCloseModal={() => setCombatResultFlag(false)}
+          {combatFormFlag && (
+            <CombatForm
+              handleAfterCombat={(combatId) => {
+                setCurrentCombatId(combatId);
+                setCombatResultFlag(true);
+              }}
+              handleCloseModal={() => setCombatFormFlag(false)}
             />
+          )}
+          {combatResultFlag && (
+            <CombatResultForm combatId={currentCombatId} handleCloseModal={() => setCombatResultFlag(false)} />
           )}
           {combatHistoryFlag && (
             <CombatHistoryMenu handleCloseMenu={() => setCombatHistoryFlag(false)} getCombatTx={() => console.log()} />

@@ -45,7 +45,7 @@ export default function CombatHistoryMenu({
             result.winner === 0 ? (combatResultFlag = true) : (combatResultFlag = false);
           }
 
-          return { id: result.id, enemyType, enemyName, combatResultFlag };
+          return { combatId: result.id, enemyType, enemyName, combatResultFlag };
         })
       );
       setHistories(combats);
@@ -77,7 +77,7 @@ export default function CombatHistoryMenu({
           {!pending ? (
             histories.map((history) => (
               <div
-                key={history.id}
+                key={history.combatId}
                 className="w-full flex justify-between items-center cursor-pointer"
                 onClick={() => getCombatTx()}
               >
