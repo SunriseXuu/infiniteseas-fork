@@ -234,7 +234,7 @@ export default function Game({
     <Image
           className="cursor-pointer"
           id='audio-play'
-          src="/frontend/home/points.png"
+          src={isAudioPlaying ? "/frontend/button/play.png" : '/frontend/button/mute.png'}
           alt="points-button"
           width={50}
           height={50}
@@ -244,7 +244,7 @@ export default function Game({
     <Image
           className="cursor-pointer"
           id='fullscreen-max'
-          src="/frontend/home/daily-quest.png"
+          src={isFullscreenMode ? "/frontend/button/go-fullscreen.png" : "/frontend/button/exit-fullscreen.png"}
           alt="points-button"
           width={50}
           height={50}

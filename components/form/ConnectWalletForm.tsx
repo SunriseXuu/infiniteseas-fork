@@ -35,12 +35,17 @@ export default function ConnectWalletForm({ handleConnectError }: { handleConnec
       await refetchPlayer(accounts[0].address);
       await refetchEnergy(accounts[0].address);
 
-      router.replace("/game");
       toast.success("Welcome aboard, Captain!");
 
       // Check if current player is a new player
       const playerId = await getCurrentPlayerId({ owner: accounts[0].address });
-      if (!playerId) return setNewPlayerFlag(true);
+      console.log({playerId});
+      
+      if (playerId) router.replace("/game");
+      else {
+      toast("It seems you are a new user, Please create a new User Profile.");
+        return setNewPlayerFlag(true);
+      }
 
       // Register this wallet address to Quest database
       const pairs = await getPointsPairs();
