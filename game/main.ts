@@ -10,8 +10,9 @@ const config: Phaser.Types.Core.GameConfig = {
   },
   pixelArt: true,
   roundPixels: true,
+  fullscreenTarget: "main",
   scale: {
-    mode: Phaser.Scale.FIT,
+    mode: Phaser.Scale.RESIZE,
     autoCenter: Phaser.Scale.CENTER_BOTH,
     parent: "game-container",
     width: window.innerWidth,

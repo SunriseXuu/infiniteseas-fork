@@ -238,7 +238,7 @@ export class MainGame extends Phaser.Scene {
     type: string,
     isEnvironmentShip: boolean
   ) {
-    let ship = this.shipsGroup.children.get("id", id as any) as Ship;
+    let ship = this.shipsGroup.children?.get("id", id as any) as Ship;
 
     if (!ship)
       ship = this.add
@@ -273,7 +273,7 @@ export class MainGame extends Phaser.Scene {
 
   getSpriteWorldPosition(object: "ship" | "island", id: string) {
     if (object === "ship") {
-      const ship = this.shipsGroup.children.get("id", id as any) as Ship;
+      const ship = this.shipsGroup.children?.get("id", id as any) as Ship;
       if (ship) return getWorldCoordinate(ship.x, ship.y);
     } else if (object === "island") {
       const island = this.islandsGroup.children.get("id", id as any) as Island;
@@ -334,7 +334,7 @@ export class MainGame extends Phaser.Scene {
   update(_t: number, _dt: number) {
     // console.log("fps", this.game.loop.actualFps);
 
-    this.shipsGroup.children.iterate((ship: any) => ship.update());
+    this.shipsGroup.children?.iterate((ship: any) => ship.update());
 
     //CLOUDS FLY
     this.clouds.update();
@@ -350,7 +350,7 @@ export class MainGame extends Phaser.Scene {
     // this.cameraDolly.y = Math.floor(this.ships[0].y);
 
     //to improve performance, toggel the visibility of ships and island.
-    this.shipsGroup.children.iterate((ship: any) => this.cameras.main.worldView.contains(ship.x, ship.y) ? ship.setVisible(true) : ship.setVisible(false))
+    this.shipsGroup.children?.iterate((ship: any) => this.cameras.main.worldView.contains(ship.x, ship.y) ? ship.setVisible(true) : ship.setVisible(false))
     this.islandsGroup.children.iterate((island: any) => this.cameras.main.worldView.contains(island.x, island.y) ? island.setVisible(true) : island.setVisible(false))
   }
 }
