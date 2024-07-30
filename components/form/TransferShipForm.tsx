@@ -67,7 +67,7 @@ export default function TransferShipForm({
         await refetchPlayer();
 
         toast.custom(<TxToast title="Ship transferred successfully!" digest={digest} />);
-      } else toast.error(`Failed to transfer ship: ${error}`);
+      } else toast.error(`Failed to transfer ship: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to transfer ship: ${error.message}!`);
     }

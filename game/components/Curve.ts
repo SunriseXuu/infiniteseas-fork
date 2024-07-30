@@ -63,7 +63,7 @@ export class Curves {
     this.curve = new Phaser.Curves.Spline(points);
     this.path = { t: 0, vec: new Phaser.Math.Vector2() };
     this.iframeShip = this.world.add
-      .sprite(0, 0, "yellow-ship")
+      .sprite(0, 0, "medium-boat-ship")
       .setDisplaySize(SHIP_WIDTH / SCALING_FACTOR, SHIP_HEIGHT / SCALING_FACTOR)
       .setDepth(6)
       .setAlpha(0.5);

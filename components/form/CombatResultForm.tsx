@@ -120,7 +120,7 @@ export default function CombatResultForm({
       if (status === "success") {
         await refetchPlayer();
         toast.custom(<TxToast title="Captures collected successfully!" digest={digest} />);
-      } else toast.error(`Failed to collect captures: ${error}`);
+      } else toast.error(`Failed to collect captures: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to collect captures: ${error.message}!`);
     }

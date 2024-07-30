@@ -73,7 +73,7 @@ export default function EnergyFaucetForm() {
         await refetchEnergy();
 
         toast.custom(<TxToast title="Energy token sent successfully!" digest={digest} />);
-      } else toast.error(`Failed to use the faucet: ${error}`);
+      } else toast.error(`Failed to use the faucet: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to use the faucet: ${error.message}!`);
     }

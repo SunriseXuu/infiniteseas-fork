@@ -256,9 +256,9 @@ export class MainGame extends Phaser.Scene {
       ship = this.add
         .ship(x, y, type, id, isEnvironmentShip)
         // .setOrigin(-0.5)
-        .setSize((width * 2.75) / SCALING_FACTOR, (height * 2.75) / SCALING_FACTOR)
+        .setSize((width * 4), (height * 5))
         .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
-        .setOffset(2, 2)
+        .setOffset(-15, -30)
         // .setDrag(100)
         .setName("ship")
         .setInteractive({ useHandCursor: true })

@@ -13,7 +13,7 @@ const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
 // When we need to refetch data from server side use this
 // e.g. After claiming island refetch islands info
 export async function revalidateGame() {
-  revalidatePath("/");
+  revalidatePath("/game");
 }
 
 // Use this when you want to get result/detail of a transaction

@@ -40,12 +40,12 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
-        await refetchPlayer(created[0].reference.objectId);
+        await refetchPlayer(undefined, created[0].reference.objectId);
         await refetchEnergy();
 
         handleCloseModal();
         toast.custom(<TxToast title="New player created and logined successfully!" digest={digest} />);
-      } else toast.error(`Failed to create new player: ${error}`);
+      } else toast.error(`Failed to create new player: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to create new player: ${error.message}!`);
     }

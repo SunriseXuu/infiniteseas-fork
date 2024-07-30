@@ -121,7 +121,7 @@ export default function StartProductForm({
         await refetchEnergy();
 
         toast.custom(<TxToast title="Creation started successfully!" digest={digest} />);
-      } else toast.error(`Failed to start creation: ${error}`);
+      } else toast.error(`Failed to start creation: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to start creation: ${error.message}!`);
     }

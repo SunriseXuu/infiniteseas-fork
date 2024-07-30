@@ -76,7 +76,7 @@ export default function ClaimIslandForm({
         handleClaimSucceeded(coordinateX, coordinateY);
 
         toast.custom(<TxToast title="Island claimed successfully!" digest={digest} />);
-      } else toast.error(`Failed to claim island: ${error}`);
+      } else toast.error(`Failed to claim island: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to claim island: ${error.message}!`);
     }

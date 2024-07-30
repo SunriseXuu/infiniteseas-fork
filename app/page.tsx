@@ -2,27 +2,27 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { useConnectWallet, useWallets } from "@mysten/dapp-kit";
+import { getFaucetHost, requestSuiFromFaucetV0 } from "@mysten/sui/faucet";
+import { useConnectWallet, useCurrentAccount, useWallets } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import ContactButtons from "@/components/shared/ContactButtons";
 import AppLoading from "@/components/ui/AppLoading";
+import NoWalletMenu from "@/components/menus/NoWalletMenu";
+import ConnectWalletForm from "@/components/form/ConnectWalletForm";
+import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
 
 import { getPointsPairs } from "@/actions/quest.action";
 import { getCurrentPlayerId, suiPlayerInfo } from "@/actions/player.action";
-import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
-import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 
 export default function page() {
-  const [ownerAddr, setOwnerAddr] = useState<string>("");
   const [rankList, setRankList] = useState<any[]>([]);
-
   const [noWalletFlag, setNoWalletFlag] = useState<boolean>(false);
   const [faucetMenuFlag, setFaucetMenuFlag] = useState<boolean>(false);
   const [leaderboardpending, setLeaderboardPending] = useState<boolean>(false);
 
   const wallets = useWallets();
+  const currentAccount = useCurrentAccount();
   const { mutateAsync: connectAsync } = useConnectWallet();
 
   useEffect(() => {
@@ -51,25 +51,44 @@ export default function page() {
     initRankList();
   }, []);
 
-  async function login() {}
-
-  async function claimMove() {}
+  async function handleFaucetClicked() {
+    const connected = await connectWallet();
+    if (connected) setFaucetMenuFlag(true);
+  }
 
   async function connectWallet() {
     try {
       toast.loading("Try to connect your wallet...");
 
-      const { accounts } = await connectAsync({ wallet: wallets[0] });
+      await connectAsync({ wallet: wallets[0] });
 
-      if (accounts && accounts.length > 0) toast.success("Wallet connected!");
-      else setNoWalletFlag(true);
+      setTimeout(() => {
+        toast.success("Wallet connected!");
+      }, 2500);
+      return true;
     } catch (error: any) {
-      toast.error(`Failed to connect player: ${error.message}!`);
+      toast.error("Failed to connect your wallet!");
+      setNoWalletFlag(true);
+      return false;
     }
   }
 
-  async function handleFaucetClicked() {
-    setFaucetMenuFlag(true);
+  async function claimMove() {
+    if (!currentAccount?.address) return;
+
+    try {
+      toast.loading("Claiming MOVE token...");
+
+      // TODO: This one is for Sui Testnet
+      await requestSuiFromFaucetV0({
+        host: getFaucetHost("testnet"),
+        recipient: currentAccount.address,
+      });
+
+      toast.success("One MOVE token claimed!");
+    } catch (error: any) {
+      toast.error("Failed to claim MOVE token! Please do this later.");
+    }
   }
 
   return (
@@ -79,28 +98,7 @@ export default function page() {
       } z-40`}
     >
       {/* No wallet menu */}
-      {noWalletFlag && (
-        <div className="w-2/3 flex flex-col bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-white p-8 gap-4">
-          <h2 className="text-3xl font-bold">Seems like there is no wallet plugin in your browser</h2>
-
-          <div className="flex justify-center items-center gap-4">
-            <Link
-              href="https://chromewebstore.google.com/detail/sui-wallet/opcgpfmipidbgpenhmajoajpbobppdil"
-              target="_blank"
-              className="w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
-            >
-              <span className="text-white text-lg leading-none mt-1">Install</span>
-            </Link>
-            <button
-              className="w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
-              type="button"
-              onClick={() => setNoWalletFlag(true)}
-            >
-              <span className="text-white text-lg leading-none mt-1">Cancel</span>
-            </button>
-          </div>
-        </div>
-      )}
+      {noWalletFlag && <NoWalletMenu handleCloseModal={() => setNoWalletFlag(false)} />}
 
       {!faucetMenuFlag ? (
         <>
@@ -121,11 +119,12 @@ export default function page() {
           />
 
           <div className="w-1/3 absolute top-3/4 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center font-bold gap-6">
-            <ConnectWalletForm />
+            <ConnectWalletForm handleConnectError={() => setNoWalletFlag(true)} />
+
             <button
               className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex flex-col justify-center items-center"
               type="button"
-              onClick={() => setFaucetMenuFlag(true)}
+              onClick={handleFaucetClicked}
             >
               <span className="text-white text-3xl leading-none mt-1">FAUCET</span>
               <span className="text-[#D39853] text-sm leading-none mt-1">Move Testnet Faucet</span>
@@ -162,8 +161,8 @@ export default function page() {
                     className="w-full bg-transparent placeholder:text-[#777777] outline-none py-1"
                     type="text"
                     placeholder="Enter your address here"
-                    value={ownerAddr}
-                    onChange={(e) => setOwnerAddr(e.target.value)}
+                    value={currentAccount?.address}
+                    disabled
                   />
                 </div>
 
@@ -171,13 +170,13 @@ export default function page() {
                   <button
                     className="w-64 h-16 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
                     type="button"
-                    // onClick={claimMove}
+                    onClick={claimMove}
                   >
                     <Image src="/frontend/onboarding/movement.png" alt="movement" width={42} height={42} priority />
                     <span className="text-xl leading-none mt-1">GLAIM MOVE</span>
                   </button>
 
-                  <EnergyOnboardingForm owner={ownerAddr} />
+                  <EnergyOnboardingForm />
                 </div>
               </div>
 

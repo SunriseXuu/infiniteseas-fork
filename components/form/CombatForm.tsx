@@ -74,7 +74,7 @@ export default function CombatForm({
         handleAfterCombat(created[0].reference.objectId);
 
         toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
-      } else toast.error(`Failed to execute combat: ${error}`);
+      } else toast.error(`Failed to execute combat: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to execute combat: ${error.message}!`);
     }

@@ -19,6 +19,7 @@ import { formatInventory, truncateString } from "@/utils/tools";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ITEM_CODE_LIST, ROSTER_STATUS } from "@/constant";
 import { useGameContext } from "@/context/GameContext";
+import { MainGame } from "@/game/scenes/MainGame";
 
 // Interfaces
 interface IShip {
@@ -75,7 +76,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   const [sailingFlag, setSailingFlag] = useState<boolean>(false);
 
   const { currentPlayerInfo, playerRosters } = useGlobalContext();
-  const { setSailDestinationCoordinate } = useGameContext();
+  const { setSailDestinationCoordinate, gameRef } = useGameContext();
 
   // Event listener
   useEffect(() => {
@@ -83,6 +84,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
     return () => {
       EventBus.emit(GameEventType.ToggleInteraction, true);
+      EventBus.emit(GameEventType.CancelSailing);
     };
   }, []);
 
@@ -427,6 +429,21 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                   <div className="flex justify-end items-center gap-2">
                     <SortRosterForm rosterId={playerRosters[currentTag].id_} newRosterShipIds={shipIdsOrder} />
 
+                    <button
+                      className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
+                      type="button"
+                      onClick={() => {
+                        const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition(
+                          "ship",
+                          rosterToRender()[0].rosterId
+                        );
+                        EventBus.emit(GameEventType.SetCameraPosition, rosterPosition.x, rosterPosition.y);
+                        closeShipsMenu();
+                      }}
+                    >
+                      Locate
+                    </button>
+                    
                     <button
                       className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
                       type="button"
