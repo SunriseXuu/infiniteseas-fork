@@ -1,6 +1,8 @@
 "use client";
 
+import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState } from "react";
+
 import { PhaserGame } from "@/game/PhaserGame";
 import { MainGame } from "@/game/scenes/MainGame";
 import { EventBus } from "@/game/EventBus";
@@ -40,8 +42,9 @@ export default function Game({
   currentRosterIds: string[];
   getIslandClicked: (x: number, y: number) => void;
 }) {
+  const router = useRouter()
   const [hasMapLoaded, setHasMapLoaded] = useState(false);
-  const { playerRosters } = useGlobalContext();
+  const { playerRosters, currentPlayerId } = useGlobalContext();
   const filterdPlayerRoster = useMemo(() => {
     if (playerRosters.length > 0)
       return playerRosters.filter(
@@ -246,6 +249,10 @@ export default function Game({
       );
     }
   }, [hasMapLoaded]);
+
+  if(!currentPlayerId) {
+    router.replace('/')
+  }
 
   return (
     <PhaserGame onSceneActive={onSceneActive} />
