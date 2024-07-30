@@ -47,10 +47,16 @@ export class Preloader extends Scene {
       .catch(function (error) {
         console.log(error);
       });
-    this.load.spritesheet("ship", "assets/images/ships/ship.png", {
-      frameWidth: 160,
-      frameHeight: 157,
-    });
+    // this.load.spritesheet("ship", "assets/images/ships/ship.png", {
+    //   frameWidth: 160,
+    //   frameHeight: 157,
+    // });
+
+    this.load.atlas(
+      "big-boat-ship",
+      "assets/images/ships/big-boat-ship.png",
+      "assets/images/ships/big-boat-ship.json"
+    );
   }
 
   create() {
@@ -69,16 +75,30 @@ export class Preloader extends Scene {
       .setOrigin(0.5, 0.5)
       .setDepth(1);
 
+    // this.anims.create({
+    //   key: "ship-right",
+    //   frames: this.anims.generateFrameNumbers("ship", { start: 0, end: 7 }),
+    //   delay: 0,
+    //   frameRate: 7,
+    //   repeat: -1,
+    //   yoyo: true,
+    // });
+
     this.anims.create({
-      key: "ship-right",
-      frames: this.anims.generateFrameNumbers("ship", { start: 0, end: 7 }),
+      key: "ship-sailing-infinite",
+      frames: this.anims.generateFrameNames("big-boat-ship", {
+        start: 0,
+        end: 7,
+        prefix: "big-boat-sailing-anim-f",
+        suffix: ".png",
+      }),
       delay: 0,
-      frameRate: 7,
+      frameRate: 5,
       repeat: -1,
       yoyo: true,
     });
 
-    this.ship = this.add.sprite(canvasWidth / 2, canvasHeight / 2.5, "ship").setDepth(2);
+    this.ship = this.add.sprite(canvasWidth / 2, canvasHeight / 2.5, "big-boat-ship").setFlipX(true).setDepth(2);
     this.anims.play("ship-right", this.ship);
 
     this.camera = this.cameras.main;
@@ -104,8 +124,8 @@ export class Preloader extends Scene {
       repeat: -1,
       yoyo: true,
     });
-    // this.startGame()
-    EventBus.on(GameEventType.LoadMainGame, () => this.startGame());
+    this.startGame()
+    // EventBus.on(GameEventType.LoadMainGame, () => this.startGame());
   }
 
   startGame() {
@@ -114,6 +134,17 @@ export class Preloader extends Scene {
 
   update() {
     this.ship.x += 2;
+
+    // Sine wave parameters
+    const amplitude = 3; // Adjust the height of the wave
+    const frequency = 0.001; // Adjust the speed of the wave
+    const phase = 0; // Adjust the starting point of the wave
+
+    // Calculate sine wave value
+    const yOffset = amplitude * Math.sin(this.time.now * frequency + phase) * 0.1;
+
+    // Apply to ship's y position
+    this.ship.y += yOffset;
     this.background.tilePositionX = this.camera.scrollX * 0.5;
   }
 }

@@ -16,24 +16,22 @@ import { IRoster } from "@/interface";
 
 import { calculateTimeLeftInSec } from "@/utils/tools";
 import SuiClientService from "@/utils/sui.client";
-import { MAIN_PACKAGE_ID } from "@/constant";
+import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { PaginatedEvents } from "@mysten/sui/dist/cjs/client";
 import { useGlobalContext } from "@/context/GlobalContext";
 
 const SHIPS = {
-  RED_SHIP: "red-ship",
-  BLACK_SHIP: "black-ship",
-  YELLOW_SHIP: "yellow-ship",
+  BIG_SHIP: "big-boat-ship",
+  MEDIUM_SHIP: "medium-boat-ship",
+  SMALL_SHIP: "small-boat-ship",
 } as const;
 
 export default function Game({
-  isPlayerConnected,
   islandsInfo,
   rosters,
   currentRosterIds,
   getIslandClicked,
 }: {
-  isPlayerConnected: boolean;
   islandsInfo: {
     occupiedBy: string;
     coordinates: { x: number; y: number };
@@ -46,10 +44,7 @@ export default function Game({
   const { playerRosters } = useGlobalContext();
   const filterdPlayerRoster = useMemo(() => {
     if (playerRosters.length > 0)
-      return playerRosters.filter(
-        ({ shipsCount, sequenceNumber }) =>
-          shipsCount > 0 && sequenceNumber !== 0
-      );
+      return playerRosters.filter(({ shipsCount, sequenceNumber }) => shipsCount > 0 && sequenceNumber !== 0);
     else return [];
   }, [playerRosters]);
 
@@ -58,12 +53,8 @@ export default function Game({
       //Render the islands
       islandsInfo.map(({ coordinates }) => {
         const { x, y } = getLocalCoordinate(coordinates.x, coordinates.y);
-        (scene as MainGame).createIsland(
-          x,
-          y,
-          ISLAND_WIDTH,
-          ISLAND_HEIGHT,
-          () => getIslandClicked(coordinates.x, coordinates.y)
+        (scene as MainGame).createIsland(x, y, ISLAND_WIDTH, ISLAND_HEIGHT, () =>
+          getIslandClicked(coordinates.x, coordinates.y)
         );
       });
       setHasMapLoaded(true);
@@ -78,25 +69,15 @@ export default function Game({
     coordinatesUpdatedAt: string,
     shipOriginPosition: { x: number; y: number }
   ) => {
-    const shipDestinationPosition = getLocalCoordinate(
-      targetCoordinates.x,
-      targetCoordinates.y
-    );
-    const timeLeftToSail = calculateTimeLeftInSec(
-      coordinatesUpdatedAt,
-      durationLeft
-    );
-    console.log(
-      `sailing data for ${id_}: `,
-      Number(durationLeft),
-      timeLeftToSail
-    );
+    const shipDestinationPosition = getLocalCoordinate(targetCoordinates.x, targetCoordinates.y);
+    const timeLeftToSail = calculateTimeLeftInSec(coordinatesUpdatedAt, durationLeft);
+    console.log(`sailing data for ${id_}: `, Number(durationLeft), timeLeftToSail);
 
     if (timeLeftToSail) {
       EventBus.emit(
         GameEventType.SailShip,
         id_,
-        environmentOwned ? SHIPS.RED_SHIP : SHIPS.YELLOW_SHIP,
+        environmentOwned ? SHIPS.SMALL_SHIP : SHIPS.BIG_SHIP,
         environmentOwned,
         {
           x: Math.round(shipOriginPosition.x),
@@ -113,7 +94,7 @@ export default function Game({
       EventBus.emit(
         GameEventType.SailShip,
         id_,
-        environmentOwned ? SHIPS.RED_SHIP : SHIPS.YELLOW_SHIP,
+        environmentOwned ? SHIPS.SMALL_SHIP : SHIPS.BIG_SHIP,
         environmentOwned,
         {
           x: Math.round(shipDestinationPosition.x),
@@ -124,9 +105,9 @@ export default function Game({
   };
 
   //Load game when player is logged in
-  useEffect(() => {
-    EventBus.emit(GameEventType.LoadMainGame);
-  }, [isPlayerConnected]);
+  // useEffect(() => {
+  //   EventBus.emit(GameEventType.LoadMainGame);
+  // }, [isPlayerConnected]);
 
   useEffect(() => {
     if (hasMapLoaded) {
@@ -139,110 +120,99 @@ export default function Game({
       );
       const rosterToRender = stringRosters.map((item: any) => JSON.parse(item));
 
-      rosterToRender.forEach((roster) => {
-        const {
-          id_,
-          updatedCoordinates,
-          environmentOwned,
-          durationLeft,
-          targetCoordinates,
-          coordinatesUpdatedAt,
-        } = roster;
-        const shipOriginPosition = getLocalCoordinate(
-          updatedCoordinates.x,
-          updatedCoordinates.y
-        );
-        // for (let i = 0; i < currentRosterIds.length; i++) {
-        //   const rosterCoordinate = rosters.find(
-        //     ({ id_ }) => id_ === currentRosterIds[i]
-        //   );
-        //   if (!rosterCoordinate?.updatedCoordinates) return;
-        //   if (
-        //     !between(
-        //       updatedCoordinates.x,
-        //       rosterCoordinate.updatedCoordinates.x - SHIP_VISIBILITY_ZONE,
-        //       rosterCoordinate.updatedCoordinates.x + SHIP_VISIBILITY_ZONE
-        //     ) ||
-        //     !between(
-        //       updatedCoordinates.y,
-        //       rosterCoordinate.updatedCoordinates.y - SHIP_VISIBILITY_ZONE,
-        //       rosterCoordinate.updatedCoordinates.y + SHIP_VISIBILITY_ZONE
-        //     )
-        //   )
-        //     return;
-        // }
-        if (targetCoordinates) {
-          makeShipSail(
-            id_,
-            environmentOwned,
-            durationLeft,
-            targetCoordinates.fields,
-            coordinatesUpdatedAt,
-            shipOriginPosition
-          );
-        } else {
-          EventBus.emit(
-            GameEventType.SailShip,
-            id_,
-            environmentOwned ? SHIPS.RED_SHIP : SHIPS.YELLOW_SHIP,
-            environmentOwned,
-            {
-              x: Math.round(shipOriginPosition.x),
-              y: Math.round(shipOriginPosition.y),
-            }
-          );
-        }
-      });
+      rosterToRender
+        .filter(({ status }) => status !== ROSTER_STATUS.BATTLING || status !== ROSTER_STATUS.DESTROYED)
+        .forEach((roster) => {
+          const { id_, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, coordinatesUpdatedAt } =
+            roster;
+          const shipOriginPosition = getLocalCoordinate(updatedCoordinates.x, updatedCoordinates.y);
+          // for (let i = 0; i < currentRosterIds.length; i++) {
+          //   const rosterCoordinate = rosters.find(
+          //     ({ id_ }) => id_ === currentRosterIds[i]
+          //   );
+          //   if (!rosterCoordinate?.updatedCoordinates) return;
+          //   if (
+          //     !between(
+          //       updatedCoordinates.x,
+          //       rosterCoordinate.updatedCoordinates.x - SHIP_VISIBILITY_ZONE,
+          //       rosterCoordinate.updatedCoordinates.x + SHIP_VISIBILITY_ZONE
+          //     ) ||
+          //     !between(
+          //       updatedCoordinates.y,
+          //       rosterCoordinate.updatedCoordinates.y - SHIP_VISIBILITY_ZONE,
+          //       rosterCoordinate.updatedCoordinates.y + SHIP_VISIBILITY_ZONE
+          //     )
+          //   )
+          //     return;
+          // }
+          if (targetCoordinates) {
+            makeShipSail(
+              id_,
+              environmentOwned,
+              durationLeft,
+              targetCoordinates.fields,
+              coordinatesUpdatedAt,
+              shipOriginPosition
+            );
+          } else {
+            EventBus.emit(
+              GameEventType.SailShip,
+              id_,
+              environmentOwned ? SHIPS.SMALL_SHIP : SHIPS.BIG_SHIP,
+              environmentOwned,
+              {
+                x: Math.round(shipOriginPosition.x),
+                y: Math.round(shipOriginPosition.y),
+              }
+            );
+          }
+        });
     }
   }, [hasMapLoaded, filterdPlayerRoster]);
 
   useEffect(() => {
     if (hasMapLoaded) {
-
       //Make query to chain for new sailing and batteling events
       const SuiClient = new SuiClientService();
       setInterval(
         () =>
-          SuiClient.fetchEvents(
-            `${MAIN_PACKAGE_ID}::roster::RosterSetSail`,
-            async (sailEvent: PaginatedEvents) => {
-              if (sailEvent.data.length === 0) return;
-              const sailData: {
-                energy_cost: string;
-                id: string;
-                roster_id: {
-                  player_id: string;
-                  sequence_number: 1;
-                };
-                sail_duration: string;
-                set_sail_at: string;
-                target_coordinates: {
-                  x: number;
-                  y: number;
-                };
-                updated_coordinates: {
-                  x: number;
-                  y: number;
-                };
-              } = sailEvent.data[0].parsedJson as any;
-              const shipOriginPosition = getLocalCoordinate(
-                sailData.updated_coordinates.x,
-                sailData.updated_coordinates.y
-              );
-              makeShipSail(
-                sailData.id,
-                false,
-                sailData.sail_duration,
-                sailData.target_coordinates,
-                sailData.set_sail_at,
-                shipOriginPosition
-              );
-            }
-          ),
+          SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
+            if (sailEvent.data.length === 0) return;
+            const sailData: {
+              energy_cost: string;
+              id: string;
+              roster_id: {
+                player_id: string;
+                sequence_number: 1;
+              };
+              sail_duration: string;
+              set_sail_at: string;
+              target_coordinates: {
+                x: number;
+                y: number;
+              };
+              updated_coordinates: {
+                x: number;
+                y: number;
+              };
+            } = sailEvent.data[0].parsedJson as any;
+            const shipOriginPosition = getLocalCoordinate(
+              sailData.updated_coordinates.x,
+              sailData.updated_coordinates.y
+            );
+            makeShipSail(
+              sailData.id,
+              false,
+              sailData.sail_duration,
+              sailData.target_coordinates,
+              sailData.set_sail_at,
+              shipOriginPosition
+            );
+          }),
         1000
       );
     }
-  }, [hasMapLoaded])
+  }, [hasMapLoaded]);
 
   return <PhaserGame onSceneActive={onSceneActive} />;
 }

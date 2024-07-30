@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
 
 import { EventBus } from "@/game/EventBus";
 import { getWorldCoordinate, getWorldDistance } from "@/game/utils/math";
@@ -29,6 +30,7 @@ import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
 
 export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsland[]; rosters: IRoster[] }) {
+  const router = useRouter();
   // Selected island's info
   const [islandOwnerName, setIslandOwnerName] = useState<string>("");
   const [islandOwnerExp, setIslandOwnerExp] = useState<number>(0);
@@ -264,82 +266,76 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     });
   }
 
+  if (!currentPlayerId) {
+    router.replace("/");
+  }
+
   return (
     <>
-      {!currentPlayerId ? (
-        <div className="fixed top-6 left-6 flex flex-col gap-3 z-40">
-          <ConnectWalletForm />
-        </div>
-      ) : (
-        <>
-          <NavItems
-            getCombatHistoryClicked={handleCombatHistoryClicked}
-            getDailyQuestClicked={HandleDailyQuestClicked}
-            getIslandClicked={handleIslandCardClicked}
-            getShipsClicked={handleShipsClicked}
-          />
+      <NavItems
+        getCombatHistoryClicked={handleCombatHistoryClicked}
+        getDailyQuestClicked={HandleDailyQuestClicked}
+        getIslandClicked={handleIslandCardClicked}
+        getShipsClicked={handleShipsClicked}
+      />
 
-          {islandFreeFlag && (
-            <ClaimIslandForm
-              coordinateX={islandCoordinateX}
-              coordinateY={islandCoordinateY}
-              handleClaimSucceeded={handleClaimSucceeded}
-              handleCloseModal={() => setIslandFreeFlag(false)}
-            />
-          )}
-
-          {/* Single topbar for checking other island */}
-          {(islandMenuFlag || islandTopbarFlag) && (
-            <IslandTopbar
-              islandOwnerName={islandOwnerName}
-              islandOwnerExp={islandOwnerExp}
-              islandOwnerLevel={islandOwnerLevel}
-              oreLeft={oreLeft}
-              woodLeft={woodLeft}
-              seedsLeft={seedsLeft}
-              shipsCount={islandShipsCount}
-            />
-          )}
-
-          {/* Island Menu */}
-          {islandMenuFlag && (
-            <IslandMenu
-              oreLeft={oreLeft}
-              woodLeft={woodLeft}
-              seedsLeft={seedsLeft}
-              copperLeft={copperLeft}
-              logLeft={logLeft}
-              cottonLeft={cottonLeft}
-            />
-          )}
-
-          {actionQueueFlag && <ActionQueue />}
-
-          {shipsMenuFlag && <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />}
-
-          {combatFormFlag && (
-            <CombatForm
-              handleAfterCombat={(combatId) => {
-                setCurrentCombatId(combatId);
-                setCombatResultFlag(true);
-              }}
-              handleCloseModal={() => setCombatFormFlag(false)}
-            />
-          )}
-          {combatResultFlag && (
-            <CombatResultForm combatId={currentCombatId} handleCloseModal={() => setCombatResultFlag(false)} />
-          )}
-          {combatHistoryFlag && (
-            <CombatHistoryMenu handleCloseMenu={() => setCombatHistoryFlag(false)} getCombatTx={() => console.log()} />
-          )}
-
-          {dailyQuestFlag && <DailyQuestMenu handleCloseMenu={() => setDailyQuestFlag(false)} />}
-        </>
+      {islandFreeFlag && (
+        <ClaimIslandForm
+          coordinateX={islandCoordinateX}
+          coordinateY={islandCoordinateY}
+          handleClaimSucceeded={handleClaimSucceeded}
+          handleCloseModal={() => setIslandFreeFlag(false)}
+        />
       )}
 
+      {/* Single topbar for checking other island */}
+      {(islandMenuFlag || islandTopbarFlag) && (
+        <IslandTopbar
+          islandOwnerName={islandOwnerName}
+          islandOwnerExp={islandOwnerExp}
+          islandOwnerLevel={islandOwnerLevel}
+          oreLeft={oreLeft}
+          woodLeft={woodLeft}
+          seedsLeft={seedsLeft}
+          shipsCount={islandShipsCount}
+        />
+      )}
+
+      {/* Island Menu */}
+      {islandMenuFlag && (
+        <IslandMenu
+          oreLeft={oreLeft}
+          woodLeft={woodLeft}
+          seedsLeft={seedsLeft}
+          copperLeft={copperLeft}
+          logLeft={logLeft}
+          cottonLeft={cottonLeft}
+        />
+      )}
+
+      {actionQueueFlag && <ActionQueue />}
+
+      {shipsMenuFlag && <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />}
+
+      {combatFormFlag && (
+        <CombatForm
+          handleAfterCombat={(combatId) => {
+            setCurrentCombatId(combatId);
+            setCombatResultFlag(true);
+          }}
+          handleCloseModal={() => setCombatFormFlag(false)}
+        />
+      )}
+      {combatResultFlag && (
+        <CombatResultForm combatId={currentCombatId} handleCloseModal={() => setCombatResultFlag(false)} />
+      )}
+      {combatHistoryFlag && (
+        <CombatHistoryMenu handleCloseMenu={() => setCombatHistoryFlag(false)} getCombatTx={() => console.log()} />
+      )}
+
+      {dailyQuestFlag && <DailyQuestMenu handleCloseMenu={() => setDailyQuestFlag(false)} />}
       <Game
         rosters={rosters}
-        isPlayerConnected={Boolean(currentPlayerId)}
         currentRosterIds={currentRosterIds}
         islandsInfo={islandsInfoRef.current}
         getIslandClicked={handleIslandClicked}

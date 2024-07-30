@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
-import { useConnectWallet, useCurrentAccount, useWallets } from "@mysten/dapp-kit";
+import { useRouter } from 'next/navigation'
+
+import {
+  useConnectWallet,
+  useCurrentAccount,
+  useWallets,
+} from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import CreatePlayerForm from "@/components/form/CreatePlayerForm";
@@ -14,7 +19,7 @@ import { useGlobalContext } from "@/context/GlobalContext";
 
 export default function ConnectWalletForm() {
   const [newPlayerFlag, setNewPlayerFlag] = useState<boolean>(false);
-
+  const router = useRouter();
   const wallets = useWallets();
   const currentAccount = useCurrentAccount();
   const { mutateAsync: connectAsync } = useConnectWallet();
@@ -30,12 +35,17 @@ export default function ConnectWalletForm() {
       await refetchPlayer();
       await refetchEnergy();
 
+      router.replace('/game')
       toast.success("Wallet connected!");
-
+      
       // Register this wallet address to Quest database
       const pairs = await getPointsPairs();
-      if (!pairs.some(({ _id }: { _id: string }) => _id === currentAccount.address))
-        await addWalletToQuest({ playerAddr: currentAccount.address });
+      if (
+        !pairs.some(
+          ({ _id }: { _id: string }) => _id === currentAccount.address
+        )
+      )
+      await addWalletToQuest({ playerAddr: currentAccount.address });
     }
 
     refetchWhenAccountReady();
@@ -60,17 +70,18 @@ export default function ConnectWalletForm() {
 
   return (
     <>
-      {newPlayerFlag && <CreatePlayerForm handleCloseModal={() => setNewPlayerFlag(false)} />}
-
-      <Image
-        className="cursor-pointer"
-        src="/frontend/home/wallet.png"
-        alt="wallet-button"
-        width={50}
-        height={50}
-        priority
+      {newPlayerFlag && (
+        <CreatePlayerForm handleCloseModal={() => setNewPlayerFlag(false)} />
+      )}
+      <button
+        className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
+        type="button"
         onClick={connectAction}
-      />
+      >
+        <span className="text-white cursor-pointer text-3xl leading-none mt-1">
+          LOGIN
+        </span>
+      </button>
     </>
   );
 }

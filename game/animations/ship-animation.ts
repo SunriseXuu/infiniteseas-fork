@@ -1,67 +1,46 @@
 import * as Phaser from "phaser";
 
-
 const createShipAnims = (anims: Phaser.Animations.AnimationManager) => {
+  
   anims.create({
-    key: "red-ship-AnimLeft",
-    frames: anims.generateFrameNumbers("red-ship", { start: 0, end: 7 }),
-    defaultTextureKey: "0",
+    key: "big-boat-ship-sailing",
+    frames: anims.generateFrameNames("big-boat-ship", {
+      start: 0,
+      end: 7,
+      prefix: "big-boat-sailing-anim-f",
+      suffix: ".png",
+    }),
     delay: 0,
-    frameRate: 10,
+    frameRate: 5,
     repeat: 0,
     yoyo: true,
-  });
+  })
   anims.create({
-    key: "red-ship-AnimRight",
-    frames: anims.generateFrameNumbers("red-ship", { start: 8, end: 15 }),
-    defaultTextureKey: "8",
-
+    key: "medium-boat-ship-sailing",
+    frames: anims.generateFrameNames("medium-boat-ship", {
+      start: 0,
+      end: 7,
+      prefix: "medium-boat-sailing-anim-f",
+      suffix: ".png",
+    }),
     delay: 0,
-    frameRate: 10,
+    frameRate: 5,
     repeat: 0,
     yoyo: true,
-  });
-
-  //test junk anim black
+  })
   anims.create({
-    key: "black-ship-AnimLeft",
-    frames: anims.generateFrameNumbers("black-ship", { start: 0, end: 7 }),
-    defaultTextureKey: "0",
+    key: "small-boat-ship-sailing",
+    frames: anims.generateFrameNames("small-boat-ship", {
+      start: 0,
+      end: 7,
+      prefix: "small-boat-sailing-anim-f",
+      suffix: ".png",
+    }),
     delay: 0,
-    frameRate: 10,
+    frameRate: 5,
     repeat: 0,
     yoyo: true,
-  });
-  anims.create({
-    key: "black-ship-AnimRight",
-    frames: anims.generateFrameNumbers("black-ship", { start: 8, end: 15 }),
-    defaultTextureKey: "8",
-
-    delay: 0,
-    frameRate: 10,
-    repeat: 0,
-    yoyo: true,
-  });
-
-  anims.create({
-    key: "yellow-ship-AnimLeft",
-    frames: anims.generateFrameNumbers("yellow-ship", { start: 0, end: 7 }),
-    defaultTextureKey: "0",
-    delay: 0,
-    frameRate: 10,
-    repeat: 0,
-    yoyo: true,
-  });
-  anims.create({
-    key: "yellow-ship-AnimRight",
-    frames: anims.generateFrameNumbers("yellow-ship", { start: 8, end: 15 }),
-    defaultTextureKey: "8",
-
-    delay: 0,
-    frameRate: 10,
-    repeat: 0,
-    yoyo: true,
-  });
-};
+  })
+}
 
 export { createShipAnims };

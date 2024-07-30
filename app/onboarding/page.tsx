@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { useConnectWallet, useWallets } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
@@ -11,14 +12,13 @@ import AppLoading from "@/components/ui/AppLoading";
 import { getPointsPairs } from "@/actions/quest.action";
 import { getCurrentPlayerId, suiPlayerInfo } from "@/actions/player.action";
 import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
-import Link from "next/link";
 
 export default function page() {
   const [ownerAddr, setOwnerAddr] = useState<string>("");
   const [rankList, setRankList] = useState<any[]>([]);
 
-  const [faucetMenuFlag, setFaucetMenuFlag] = useState<boolean>(false);
   const [noWalletFlag, setNoWalletFlag] = useState<boolean>(false);
+  const [faucetMenuFlag, setFaucetMenuFlag] = useState<boolean>(false);
   const [leaderboardpending, setLeaderboardPending] = useState<boolean>(false);
 
   const wallets = useWallets();
