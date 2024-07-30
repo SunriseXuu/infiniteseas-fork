@@ -36,10 +36,12 @@ export default function CombatResultForm({
 
   const { currentPlayerId, playerRosters, refetchPlayer } = useGlobalContext();
 
-  // Get combat results
+  // Init combat results
   useEffect(() => {
     async function initCombatResults() {
       const { initiator, responder, winner } = await suiCombatInfo({ combatId });
+
+      console.log(initiator, responder, winner);
 
       setInitiatorPlayerId(initiator.owner);
       setResponderPlayerId(responder.owner);

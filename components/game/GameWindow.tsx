@@ -330,7 +330,14 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
         <CombatResultForm combatId={currentCombatId} handleCloseModal={() => setCombatResultFlag(false)} />
       )}
       {combatHistoryFlag && (
-        <CombatHistoryMenu handleCloseMenu={() => setCombatHistoryFlag(false)} getCombatTx={() => console.log()} />
+        <CombatHistoryMenu
+          handleCloseMenu={() => setCombatHistoryFlag(false)}
+          showCombatResults={(combatId) => {
+            setCurrentCombatId(combatId);
+            setCombatResultFlag(true);
+            setCombatHistoryFlag(false);
+          }}
+        />
       )}
 
       {dailyQuestFlag && <DailyQuestMenu handleCloseMenu={() => setDailyQuestFlag(false)} />}

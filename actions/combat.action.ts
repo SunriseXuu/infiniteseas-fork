@@ -14,6 +14,7 @@ export async function suiCombatInfo({ combatId }: { combatId: string }) {
   const res = combat.data?.content.fields;
 
   return {
+    id_: combatId,
     initiator: res.initiator as IRoster,
     responder: res.responder as IRoster,
     initiatorExperiences: res.initiator_experiences,

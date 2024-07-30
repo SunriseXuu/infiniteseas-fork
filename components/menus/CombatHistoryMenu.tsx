@@ -12,10 +12,10 @@ import { useGlobalContext } from "@/context/GlobalContext";
 
 export default function CombatHistoryMenu({
   handleCloseMenu,
-  getCombatTx,
+  showCombatResults,
 }: {
   handleCloseMenu: () => void;
-  getCombatTx: () => void;
+  showCombatResults: (combatId: string) => void;
 }) {
   const [pending, setPending] = useState<boolean>(false);
   const [histories, setHistories] = useState<any[]>([]);
@@ -45,7 +45,7 @@ export default function CombatHistoryMenu({
             result.winner === 0 ? (combatResultFlag = true) : (combatResultFlag = false);
           }
 
-          return { combatId: result.id, enemyType, enemyName, combatResultFlag };
+          return { combatId: result.id_, enemyType, enemyName, combatResultFlag };
         })
       );
       setHistories(combats);
@@ -55,6 +55,12 @@ export default function CombatHistoryMenu({
 
     init();
   }, [currentPlayerId]);
+
+  // Currently, only the last combat can be clicked
+  function handleCombatClicked(combatId: string, index: number) {
+    if (index !== histories.length - 1) return;
+    showCombatResults(combatId);
+  }
 
   return (
     <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] z-40 bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] text-white p-12 gap-6">
@@ -75,11 +81,13 @@ export default function CombatHistoryMenu({
 
         <div className="max-h-96 min-h-72 flex flex-col items-center overflow-y-auto px-6 pt-4 pb-7 gap-4">
           {!pending ? (
-            histories.map((history) => (
+            histories.reverse().map((history, index) => (
               <div
                 key={history.combatId}
-                className="w-full flex justify-between items-center cursor-pointer"
-                onClick={() => getCombatTx()}
+                className={`w-full flex justify-between items-center ${
+                  index === histories.length - 1 ? "cursor-pointer" : ""
+                }`}
+                onClick={() => handleCombatClicked(history.combatId, index)}
               >
                 <div className="flex items-center gap-2">
                   <Image
