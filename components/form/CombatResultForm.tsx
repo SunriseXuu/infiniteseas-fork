@@ -9,12 +9,12 @@ import toast from "react-hot-toast";
 import TxToast from "@/components/shared/TxToast";
 
 import { suiCombatInfo } from "@/actions/combat.action";
-import { suiShipInfo } from "@/actions/ship.action";
+import { suiRosterInfo, suiShipInfo } from "@/actions/ship.action";
 import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { formatInventory } from "@/utils/tools";
-import { EXPERIENCE_TABLE, MAIN_PACKAGE_ID } from "@/constant";
+import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID } from "@/constant";
 
 export default function CombatResultForm({
   combatId,
@@ -29,6 +29,7 @@ export default function CombatResultForm({
   const [responderRosterId, setResponderRosterId] = useState<string>("");
   const [yourShips, setYourShips] = useState<any[]>([]);
   const [enemyShips, setEnemyShips] = useState<any[]>([]);
+  const [capturedLoots, setCapturedLoots] = useState<any[]>([]);
   const [rewardPoints, setRewardPoints] = useState<number>(0);
   const [combatResultFlag, setCombatResultFlag] = useState<boolean>(false);
 
@@ -39,9 +40,10 @@ export default function CombatResultForm({
   // Init combat results
   useEffect(() => {
     async function initCombatResults() {
-      const { initiator, responder, winner } = await suiCombatInfo({ combatId });
+      const { initiator: initiatorRosterId, responder: responderRosterId, winner } = await suiCombatInfo({ combatId });
 
-      console.log(initiator, responder, winner);
+      const initiator = await suiRosterInfo({ rosterId: initiatorRosterId });
+      const responder = await suiRosterInfo({ rosterId: responderRosterId });
 
       setInitiatorPlayerId(initiator.owner);
       setResponderPlayerId(responder.owner);
@@ -56,33 +58,53 @@ export default function CombatResultForm({
         initiator.environmentOwned || responder.environmentOwned ? setRewardPoints(15) : setRewardPoints(20);
       }
 
-      const initiatorShips = await Promise.all(
-        initiator.shipIds.map(async (shipId: any) => {
-          const shipInfo = await suiShipInfo({ shipId });
-          return {
-            shipId: shipInfo.id_,
-            killed: shipInfo.hp === 0 ? true : false,
-          };
-        })
-      );
-      const responderShips = await Promise.all(
-        responder.shipIds.map(async (shipId: any) => {
-          const shipInfo = await suiShipInfo({ shipId });
-          const { copper, tree, cotton } = formatInventory(shipInfo.inventory);
-          return {
-            shipId: shipInfo.id_,
-            killed: shipInfo.hp === 0 ? true : false,
-            copper: { iconUrl: "/frontend/resource/copper.png", quantity: copper },
-            tree: { iconUrl: "/frontend/resource/tree.png", quantity: tree },
-            cotton: { iconUrl: "/frontend/resource/cotton.png", quantity: cotton },
-          };
-        })
-      );
-
       if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 1) {
+        const initiatorShips = await Promise.all(
+          initiator.shipIds.map(async (shipId: string) => {
+            const shipInfo = await suiShipInfo({ shipId });
+            return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false };
+          })
+        );
+        const responderShips = await Promise.all(
+          responder.shipIds.map(async (shipId: string) => {
+            const shipInfo = await suiShipInfo({ shipId });
+            const { copper, tree, cotton } = formatInventory(shipInfo.inventory);
+            return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false, copper, tree, cotton };
+          })
+        );
         setYourShips(initiatorShips);
         setEnemyShips(responderShips);
+
+        const captures = ITEM_CODE_LIST.map((itemId) => {
+          let iconUrl = "";
+          if (itemId === 301) iconUrl = "/frontend/resource/copper.png";
+          else if (itemId === 200) iconUrl = "/frontend/resource/tree.png";
+          else if (itemId === 102) iconUrl = "/frontend/resource/cotton.png";
+
+          return { itemId, iconUrl, quantity: 0 };
+        });
+
+        responderShips.forEach((ship) => {
+          captures[0].quantity += ship.copper;
+          captures[1].quantity += ship.tree;
+          captures[2].quantity += ship.cotton;
+        });
+        setCapturedLoots(captures);
       } else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0) {
+        const initiatorShips = await Promise.all(
+          initiator.shipIds.map(async (shipId: string) => {
+            const shipInfo = await suiShipInfo({ shipId });
+            const { copper, tree, cotton } = formatInventory(shipInfo.inventory);
+            return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false, copper, tree, cotton };
+          })
+        );
+        const responderShips = await Promise.all(
+          responder.shipIds.map(async (shipId: string) => {
+            const shipInfo = await suiShipInfo({ shipId });
+            return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false };
+          })
+        );
+
         setYourShips(responderShips);
         setEnemyShips(initiatorShips);
       }
@@ -132,6 +154,7 @@ export default function CombatResultForm({
 
   return (
     <div className="w-1/2 fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-white gap-4">
+      {/* Only victory to show this section */}
       {combatResultFlag && (
         <div className="w-full flex items-center gap-6">
           <div className="flex-1 bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%]">
@@ -141,7 +164,7 @@ export default function CombatResultForm({
               {yourShips.map((ship) => (
                 <div
                   key={ship.shipId}
-                  className="flex-1 aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
+                  className="relative flex-1 aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
                 >
                   {ship.killed && <div className="w-full h-full absolute top-0 left-0 bg-red-600/50" />}
                   <Image
@@ -184,7 +207,7 @@ export default function CombatResultForm({
 
       <div className="w-[70%] flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%]">
         <h1 className="w-full bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-center text-4xl py-3">
-          {combatResultFlag ? "Victory!" : "Defeat"}
+          {combatResultFlag ? "Victory!" : "Defeated"}
         </h1>
 
         {combatResultFlag ? (
@@ -195,17 +218,17 @@ export default function CombatResultForm({
             </h2>
 
             <div className="w-full grid grid-cols-4">
-              {enemyShips.map((ship) => (
+              {capturedLoots.map((capture) => (
                 <div
-                  key={ship.shipId}
+                  key={capture.itemId}
                   className="relative w-full aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
                 >
-                  <p className="absolute bottom-2 right-4 text-2xl">{ship.quantity}</p>
-                  <Image className="w-1/2" src={ship.iconUrl} alt="ship" width={60} height={60} priority />
+                  <p className="absolute bottom-2 right-4 text-2xl">{capture.quantity}</p>
+                  <Image className="w-1/2" src={capture.iconUrl} alt="inventory" width={60} height={60} priority />
                 </div>
               ))}
 
-              {[0, 1, 2, 3, 4].map((num) => (
+              {[0, 1, 2, 3].map((num) => (
                 <div
                   key={num}
                   className="w-full aspect-[1] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
