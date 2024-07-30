@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Image from "next/image";
 import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
@@ -16,6 +17,7 @@ import { MAIN_PACKAGE_ID } from "@/constant";
 export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModal: () => void }) {
   const [username, setUsername] = useState<string>("");
 
+  const router = useRouter();
   const currentAccount = useCurrentAccount();
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
@@ -44,6 +46,7 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
         await refetchEnergy();
 
         handleCloseModal();
+        router.replace("/game");
         toast.custom(<TxToast title="New player created and logined successfully!" digest={digest} />);
       } else toast.error(`Failed to create new player: ${error}!`);
     } catch (error: any) {
