@@ -96,7 +96,7 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
       if (newX > this.prevX) {
         this.setFlipX(true).play(this.shipType + "-sailing", true);
       } else if (newX < this.prevX) {
-        this.play(this.shipType + "-sailing", true);
+        this.setFlipX(false).play(this.shipType + "-sailing", true);
       } else if (newY > this.prevY) {
         // play down animation
       } else if (newY < this.prevY) {

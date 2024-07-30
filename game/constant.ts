@@ -14,7 +14,7 @@ export const ISLAND_HEIGHT = 1000;
 
 export enum GameEventType {
   SceneReady = "current-scene-ready",
-  LoadMainGame = "load-main-game",
+  // LoadMainGame = "load-main-game",
   StartSailing = "start-sailing",
   CancelSailing = "cancel-sailing",
   CallToConfirmSailing = "call-to-confirm-sailing",

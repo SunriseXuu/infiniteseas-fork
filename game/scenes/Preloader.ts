@@ -98,7 +98,7 @@ export class Preloader extends Scene {
       yoyo: true,
     });
 
-    this.ship = this.add.sprite(canvasWidth / 2, canvasHeight / 2.5, "ship").setDepth(2);
+    this.ship = this.add.sprite(canvasWidth / 2, canvasHeight / 2.5, "big-boat-ship").setFlipX(true).setDepth(2);
     this.anims.play("ship-right", this.ship);
 
     this.camera = this.cameras.main;
@@ -124,8 +124,8 @@ export class Preloader extends Scene {
       repeat: -1,
       yoyo: true,
     });
-    // this.startGame()
-    EventBus.on(GameEventType.LoadMainGame, () => this.startGame());
+    this.startGame()
+    // EventBus.on(GameEventType.LoadMainGame, () => this.startGame());
   }
 
   startGame() {

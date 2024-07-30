@@ -27,13 +27,11 @@ const SHIPS = {
 } as const;
 
 export default function Game({
-  isPlayerConnected,
   islandsInfo,
   rosters,
   currentRosterIds,
   getIslandClicked,
 }: {
-  isPlayerConnected: boolean;
   islandsInfo: {
     occupiedBy: string;
     coordinates: { x: number; y: number };
@@ -124,9 +122,9 @@ export default function Game({
   };
 
   //Load game when player is logged in
-  useEffect(() => {
-    EventBus.emit(GameEventType.LoadMainGame);
-  }, [isPlayerConnected]);
+  // useEffect(() => {
+  //   EventBus.emit(GameEventType.LoadMainGame);
+  // }, [isPlayerConnected]);
 
   useEffect(() => {
     if (hasMapLoaded) {
@@ -140,67 +138,70 @@ export default function Game({
       const rosterToRender = stringRosters.map((item: any) => JSON.parse(item));
 
       rosterToRender
-      .filter(({ status }) => status !== ROSTER_STATUS.BATTLING || status !== ROSTER_STATUS.DESTROYED)
-      .forEach((roster) => {
-        const {
-          id_,
-          updatedCoordinates,
-          environmentOwned,
-          durationLeft,
-          targetCoordinates,
-          coordinatesUpdatedAt,
-        } = roster;
-        const shipOriginPosition = getLocalCoordinate(
-          updatedCoordinates.x,
-          updatedCoordinates.y
-        );
-        // for (let i = 0; i < currentRosterIds.length; i++) {
-        //   const rosterCoordinate = rosters.find(
-        //     ({ id_ }) => id_ === currentRosterIds[i]
-        //   );
-        //   if (!rosterCoordinate?.updatedCoordinates) return;
-        //   if (
-        //     !between(
-        //       updatedCoordinates.x,
-        //       rosterCoordinate.updatedCoordinates.x - SHIP_VISIBILITY_ZONE,
-        //       rosterCoordinate.updatedCoordinates.x + SHIP_VISIBILITY_ZONE
-        //     ) ||
-        //     !between(
-        //       updatedCoordinates.y,
-        //       rosterCoordinate.updatedCoordinates.y - SHIP_VISIBILITY_ZONE,
-        //       rosterCoordinate.updatedCoordinates.y + SHIP_VISIBILITY_ZONE
-        //     )
-        //   )
-        //     return;
-        // }
-        if (targetCoordinates) {
-          makeShipSail(
+        .filter(
+          ({ status }) =>
+            status !== ROSTER_STATUS.BATTLING ||
+            status !== ROSTER_STATUS.DESTROYED
+        )
+        .forEach((roster) => {
+          const {
             id_,
+            updatedCoordinates,
             environmentOwned,
             durationLeft,
-            targetCoordinates.fields,
+            targetCoordinates,
             coordinatesUpdatedAt,
-            shipOriginPosition
+          } = roster;
+          const shipOriginPosition = getLocalCoordinate(
+            updatedCoordinates.x,
+            updatedCoordinates.y
           );
-        } else {
-          EventBus.emit(
-            GameEventType.SailShip,
-            id_,
-            environmentOwned ? SHIPS.SMALL_SHIP : SHIPS.BIG_SHIP,
-            environmentOwned,
-            {
-              x: Math.round(shipOriginPosition.x),
-              y: Math.round(shipOriginPosition.y),
-            }
-          );
-        }
-      });
+          // for (let i = 0; i < currentRosterIds.length; i++) {
+          //   const rosterCoordinate = rosters.find(
+          //     ({ id_ }) => id_ === currentRosterIds[i]
+          //   );
+          //   if (!rosterCoordinate?.updatedCoordinates) return;
+          //   if (
+          //     !between(
+          //       updatedCoordinates.x,
+          //       rosterCoordinate.updatedCoordinates.x - SHIP_VISIBILITY_ZONE,
+          //       rosterCoordinate.updatedCoordinates.x + SHIP_VISIBILITY_ZONE
+          //     ) ||
+          //     !between(
+          //       updatedCoordinates.y,
+          //       rosterCoordinate.updatedCoordinates.y - SHIP_VISIBILITY_ZONE,
+          //       rosterCoordinate.updatedCoordinates.y + SHIP_VISIBILITY_ZONE
+          //     )
+          //   )
+          //     return;
+          // }
+          if (targetCoordinates) {
+            makeShipSail(
+              id_,
+              environmentOwned,
+              durationLeft,
+              targetCoordinates.fields,
+              coordinatesUpdatedAt,
+              shipOriginPosition
+            );
+          } else {
+            EventBus.emit(
+              GameEventType.SailShip,
+              id_,
+              environmentOwned ? SHIPS.SMALL_SHIP : SHIPS.BIG_SHIP,
+              environmentOwned,
+              {
+                x: Math.round(shipOriginPosition.x),
+                y: Math.round(shipOriginPosition.y),
+              }
+            );
+          }
+        });
     }
   }, [hasMapLoaded, filterdPlayerRoster]);
 
   useEffect(() => {
     if (hasMapLoaded) {
-
       //Make query to chain for new sailing and batteling events
       const SuiClient = new SuiClientService();
       setInterval(
@@ -244,7 +245,9 @@ export default function Game({
         1000
       );
     }
-  }, [hasMapLoaded])
+  }, [hasMapLoaded]);
 
-  return <PhaserGame onSceneActive={onSceneActive} />;
+  return (
+    <PhaserGame onSceneActive={onSceneActive} />
+  );
 }

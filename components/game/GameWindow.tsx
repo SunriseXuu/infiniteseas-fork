@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
+import { useRouter } from 'next/navigation'
 
 import { EventBus } from "@/game/EventBus";
 import { getWorldCoordinate, getWorldDistance } from "@/game/utils/math";
@@ -29,6 +30,7 @@ import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
 
 export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsland[]; rosters: IRoster[] }) {
+  const router = useRouter()
   // Selected island's info
   const [islandOwnerName, setIslandOwnerName] = useState<string>("");
   const [islandOwnerExp, setIslandOwnerExp] = useState<number>(0);
@@ -261,13 +263,11 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     });
   }
 
+  if(!currentPlayerId) {
+    router.replace('/')
+  }
+
   return (
-    <>
-      {!currentPlayerId ? (
-        <div className="fixed top-6 left-6 flex flex-col gap-3 z-40">
-          <ConnectWalletForm />
-        </div>
-      ) : (
         <>
           <NavItems
             getCombatHistoryClicked={handleCombatHistoryClicked}
@@ -330,16 +330,12 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
           )}
 
           {dailyQuestFlag && <DailyQuestMenu handleCloseMenu={() => setDailyQuestFlag(false)} />}
+            <Game
+              rosters={rosters}
+              currentRosterIds={currentRosterIds}
+              islandsInfo={islandsInfoRef.current}
+              getIslandClicked={handleIslandClicked}
+            />
         </>
-      )}
-
-      <Game
-        rosters={rosters}
-        isPlayerConnected={Boolean(currentPlayerId)}
-        currentRosterIds={currentRosterIds}
-        islandsInfo={islandsInfoRef.current}
-        getIslandClicked={handleIslandClicked}
-      />
-    </>
   );
 }
