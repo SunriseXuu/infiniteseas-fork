@@ -91,8 +91,8 @@ export default class Sail {
         //   this.sailDestination,
         //   distance
         // );
-        while (!this.ship.curve) {}
-        this.ship.createPathToSail(this.sailDestination, true);
+        while (!this.ship?.curve) {}
+        this.ship?.createPathToSail(this.sailDestination, true);
       }
     });
 
@@ -117,7 +117,7 @@ export default class Sail {
         obj.setDepth(3).postFX.clear();
       });
       this.sprites = [];
-      this.ship.curve?.destroy();
+      this.ship?.curve?.destroy();
       this.sailDestination = null;
     });
 
@@ -139,7 +139,7 @@ export default class Sail {
         obj.setDepth(3).postFX.clear();
       });
       this.sprites = [];
-      this.ship.curve.destroy();
+      this.ship?.curve?.destroy();
       this.sailDestination = null;
     });
 
