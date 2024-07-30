@@ -121,7 +121,7 @@ export default function HarvestProductForm({
       if (status === "success") {
         await refetchPlayer();
         toast.custom(<TxToast title="Creation Harvested successfully!" digest={digest} />);
-      } else toast.error(`Failed to harvest creation: ${error}`);
+      } else toast.error(`Failed to harvest creation: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to harvest creation: ${error.message}!`);
     }

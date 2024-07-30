@@ -56,7 +56,7 @@ export default function SortRosterForm({
         await refetchPlayer();
 
         toast.custom(<TxToast title="Roster sorted successfully!" digest={digest} />);
-      } else toast.error(`Failed to sort the roster: ${error}`);
+      } else toast.error(`Failed to sort the roster: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to sort the roster: ${error.message}!`);
     }
@@ -67,7 +67,8 @@ export default function SortRosterForm({
     <button
       className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
       type="button"
-      onClick={sortAction}
+      // onClick={sortAction}
+      onClick={() => toast("This feature is coming soon!")}
     >
       Sort
     </button>

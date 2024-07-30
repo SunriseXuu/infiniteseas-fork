@@ -2,10 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { SuiClient } from "@mysten/sui/client";
-import { getFaucetHost, requestSuiFromFaucetV0 } from "@mysten/sui/faucet";
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
@@ -13,33 +11,29 @@ import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
 
-import { useGlobalContext } from "@/context/GlobalContext";
 import { calculateTimeLeftInSec, formatTimeFromSec } from "@/utils/tools";
-import { ENERGY_FAUCET, FAUCET_PACKAGE_ID, SUI_TESTNET_JSON_RPC } from "@/constant";
+import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
 
-const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
-
-export default function EnergyOnboardingForm({ owner }: { owner: string }) {
+export default function EnergyOnboardingForm() {
   const [startedAt, setStartedAt] = useState<string>("");
   const [timeLeftInSec, setTimeLeftInSec] = useState<number>(-1);
 
+  const currentAccount = useCurrentAccount();
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { refetchEnergy } = useGlobalContext();
-
   const initTimeLeft = useCallback(async () => {
-    if (!owner) return;
+    if (!currentAccount?.address) return;
 
-    const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner });
+    const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: currentAccount.address });
     const timeInSec = calculateTimeLeftInSec(grantedAt, (60 * 60 * 24).toString());
 
     setStartedAt(grantedAt);
     setTimeLeftInSec(timeInSec);
-  }, [owner]);
+  }, [currentAccount]);
 
   useEffect(() => {
     initTimeLeft();
-  }, [owner, initTimeLeft]);
+  }, [currentAccount, initTimeLeft]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -53,19 +47,12 @@ export default function EnergyOnboardingForm({ owner }: { owner: string }) {
   }, [timeLeftInSec, startedAt]);
 
   async function faucetAction() {
-    if (!owner) return toast.error("Please enter your wallet address first!");
+    if (!currentAccount?.address) return toast.error("Please connect your wallet first!");
     if (timeLeftInSec > 0) return toast.error(`You can only claim this after ${formatTimeFromSec(timeLeftInSec)}.`);
 
     toast.loading("Requesting testnet energy coins, it may take a while...");
 
     try {
-      // Make sure the user has enough testing token to claim energy token
-      // TODO: This one is for Sui Testnet
-      await requestSuiFromFaucetV0({
-        host: getFaucetHost("testnet"),
-        recipient: owner,
-      });
-
       const tx = new Transaction();
 
       tx.moveCall({
@@ -80,12 +67,10 @@ export default function EnergyOnboardingForm({ owner }: { owner: string }) {
 
       if (status === "success") {
         await initTimeLeft();
-        await refetchEnergy();
-
         toast.custom(<TxToast title="Energy token sent successfully!" digest={digest} />);
-      } else toast.error(`Failed to use the faucet: ${error}`);
+      } else toast.error(`Failed to use the faucet: ${error}!`);
     } catch (error: any) {
-      toast.error(`Failed to use the faucet: ${error.message}!`);
+      toast.error(`Failed to use the faucet: ${error}!`);
     }
   }
 

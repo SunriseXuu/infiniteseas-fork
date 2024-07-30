@@ -50,10 +50,7 @@ export default function Game({
   const { playerRosters, currentPlayerId } = useGlobalContext();
   const filterdPlayerRoster = useMemo(() => {
     if (playerRosters.length > 0)
-      return playerRosters.filter(
-        ({ shipsCount, sequenceNumber }) =>
-          shipsCount > 0 && sequenceNumber !== 0
-      );
+      return playerRosters.filter(({ shipsCount, sequenceNumber }) => shipsCount > 0 && sequenceNumber !== 0);
     else return [];
   }, [playerRosters]);
 
@@ -62,12 +59,8 @@ export default function Game({
       //Render the islands
       islandsInfo.map(({ coordinates }) => {
         const { x, y } = getLocalCoordinate(coordinates.x, coordinates.y);
-        (scene as MainGame).createIsland(
-          x,
-          y,
-          ISLAND_WIDTH,
-          ISLAND_HEIGHT,
-          () => getIslandClicked(coordinates.x, coordinates.y)
+        (scene as MainGame).createIsland(x, y, ISLAND_WIDTH, ISLAND_HEIGHT, () =>
+          getIslandClicked(coordinates.x, coordinates.y)
         );
       });
       setHasMapLoaded(true);
@@ -82,19 +75,9 @@ export default function Game({
     coordinatesUpdatedAt: string,
     shipOriginPosition: { x: number; y: number }
   ) => {
-    const shipDestinationPosition = getLocalCoordinate(
-      targetCoordinates.x,
-      targetCoordinates.y
-    );
-    const timeLeftToSail = calculateTimeLeftInSec(
-      coordinatesUpdatedAt,
-      durationLeft
-    );
-    console.log(
-      `sailing data for ${id_}: `,
-      Number(durationLeft),
-      timeLeftToSail
-    );
+    const shipDestinationPosition = getLocalCoordinate(targetCoordinates.x, targetCoordinates.y);
+    const timeLeftToSail = calculateTimeLeftInSec(coordinatesUpdatedAt, durationLeft);
+    console.log(`sailing data for ${id_}: `, Number(durationLeft), timeLeftToSail);
 
     if (timeLeftToSail) {
       EventBus.emit(
@@ -144,24 +127,11 @@ export default function Game({
       const rosterToRender = stringRosters.map((item: any) => JSON.parse(item));
 
       rosterToRender
-        .filter(
-          ({ status }) =>
-            status !== ROSTER_STATUS.BATTLING ||
-            status !== ROSTER_STATUS.DESTROYED
-        )
+        .filter(({ status }) => status !== ROSTER_STATUS.BATTLING || status !== ROSTER_STATUS.DESTROYED)
         .forEach((roster) => {
-          const {
-            id_,
-            updatedCoordinates,
-            environmentOwned,
-            durationLeft,
-            targetCoordinates,
-            coordinatesUpdatedAt,
-          } = roster;
-          const shipOriginPosition = getLocalCoordinate(
-            updatedCoordinates.x,
-            updatedCoordinates.y
-          );
+          const { id_, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, coordinatesUpdatedAt } =
+            roster;
+          const shipOriginPosition = getLocalCoordinate(updatedCoordinates.x, updatedCoordinates.y);
           // for (let i = 0; i < currentRosterIds.length; i++) {
           //   const rosterCoordinate = rosters.find(
           //     ({ id_ }) => id_ === currentRosterIds[i]
@@ -215,42 +185,39 @@ export default function Game({
       const SuiClient = new SuiClientService();
       setInterval(
         () =>
-          SuiClient.fetchEvents(
-            `${MAIN_PACKAGE_ID}::roster::RosterSetSail`,
-            async (sailEvent: PaginatedEvents) => {
-              if (sailEvent.data.length === 0) return;
-              const sailData: {
-                energy_cost: string;
-                id: string;
-                roster_id: {
-                  player_id: string;
-                  sequence_number: 1;
-                };
-                sail_duration: string;
-                set_sail_at: string;
-                target_coordinates: {
-                  x: number;
-                  y: number;
-                };
-                updated_coordinates: {
-                  x: number;
-                  y: number;
-                };
-              } = sailEvent.data[0].parsedJson as any;
-              const shipOriginPosition = getLocalCoordinate(
-                sailData.updated_coordinates.x,
-                sailData.updated_coordinates.y
-              );
-              makeShipSail(
-                sailData.id,
-                false,
-                sailData.sail_duration,
-                sailData.target_coordinates,
-                sailData.set_sail_at,
-                shipOriginPosition
-              );
-            }
-          ),
+          SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
+            if (sailEvent.data.length === 0) return;
+            const sailData: {
+              energy_cost: string;
+              id: string;
+              roster_id: {
+                player_id: string;
+                sequence_number: 1;
+              };
+              sail_duration: string;
+              set_sail_at: string;
+              target_coordinates: {
+                x: number;
+                y: number;
+              };
+              updated_coordinates: {
+                x: number;
+                y: number;
+              };
+            } = sailEvent.data[0].parsedJson as any;
+            const shipOriginPosition = getLocalCoordinate(
+              sailData.updated_coordinates.x,
+              sailData.updated_coordinates.y
+            );
+            makeShipSail(
+              sailData.id,
+              false,
+              sailData.sail_duration,
+              sailData.target_coordinates,
+              sailData.set_sail_at,
+              shipOriginPosition
+            );
+          }),
         1000
       );
     }

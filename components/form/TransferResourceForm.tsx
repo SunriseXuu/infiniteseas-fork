@@ -90,7 +90,7 @@ export default function TransferResourceForm({
       if (status === "success") {
         await refetchPlayer();
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
-      } else toast.error(`Failed to transfer inventory: ${error}`);
+      } else toast.error(`Failed to transfer inventory: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to transfer inventory: ${error.message}!`);
     }
@@ -159,7 +159,7 @@ export default function TransferResourceForm({
         await refetchPlayer();
 
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
-      } else toast.error(`Failed to transfer inventory: ${error}`);
+      } else toast.error(`Failed to transfer inventory: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to transfer inventory: ${error.message}!`);
     }

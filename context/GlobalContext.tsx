@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useState, useContext, useEffect } from "react";
+import { createContext, useState, useContext } from "react";
 import { useCurrentAccount } from "@mysten/dapp-kit";
 
 import { getCurrentPlayerId, suiPlayerInfo, suiPlayerRosters, suiPlayerSkillProcesses } from "@/actions/player.action";
@@ -14,10 +14,10 @@ type GlobalContextType = {
   currentPlayerInfo?: any;
   skillProcesses: any[];
   playerRosters: IRoster[];
-  refetchPlayer: (newPlayerId?: string) => Promise<void>;
+  refetchPlayer: (playerAddr?: string, newPlayerId?: string) => Promise<void>;
   energyObjectIds: string[];
   energyBalance: number;
-  refetchEnergy: () => Promise<void>;
+  refetchEnergy: (playerAddr?: string) => Promise<void>;
 };
 
 const GlobalContext = createContext<GlobalContextType | undefined>(undefined);
@@ -40,11 +40,15 @@ export default function GlobalContextProvider({ children }: { children: React.Re
 
   const currentAccount = useCurrentAccount();
 
-  async function refetchPlayer(newPlayerId?: string) {
-    if (!currentAccount) return;
+  async function refetchPlayer(playerAddr?: string, newPlayerId?: string) {
+    let address = "";
+
+    if (playerAddr) address = playerAddr;
+    else if (currentAccount) address = currentAccount.address;
+    else return;
 
     let playerId = newPlayerId;
-    if (!playerId) playerId = await getCurrentPlayerId({ owner: currentAccount.address });
+    if (!playerId) playerId = await getCurrentPlayerId({ owner: address });
     if (!playerId) return;
 
     const playerInfo = await suiPlayerInfo({ playerId });
@@ -57,10 +61,14 @@ export default function GlobalContextProvider({ children }: { children: React.Re
     setPlayerRosters(rosters);
   }
 
-  async function refetchEnergy() {
-    if (!currentAccount) return;
+  async function refetchEnergy(playerAddr?: string) {
+    let address = "";
 
-    const energyCoins = await suixEnergyCoins({ owner: currentAccount.address });
+    if (playerAddr) address = playerAddr;
+    else if (currentAccount) address = currentAccount.address;
+    else return;
+
+    const energyCoins = await suixEnergyCoins({ owner: address });
     if (energyCoins.length === 0) return;
 
     setEnergyObjectIds(energyCoins.map((coin) => coin.coinObjectId));

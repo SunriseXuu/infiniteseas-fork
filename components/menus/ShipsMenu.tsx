@@ -99,9 +99,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
         const ships = [];
 
         for (let j = 0; j < playerRosters[i].shipIds.length; j++) {
-          const shipInfo = await suiShipInfo({
-            shipId: playerRosters[i].shipIds[j],
-          });
+          const shipInfo = await suiShipInfo({ shipId: playerRosters[i].shipIds[j] });
 
           ships.push({
             rosterId: playerRosters[i].id_,
@@ -435,17 +433,17 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                       className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
                       type="button"
                       onClick={() => {
-                        const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterToRender()[0].rosterId);
-                        EventBus.emit(
-                          GameEventType.SetCameraPosition,
-                          rosterPosition.x,
-                          rosterPosition.y
+                        const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition(
+                          "ship",
+                          rosterToRender()[0].rosterId
                         );
+                        EventBus.emit(GameEventType.SetCameraPosition, rosterPosition.x, rosterPosition.y);
                         closeShipsMenu();
                       }}
                     >
-                      Visit
+                      Locate
                     </button>
+                    
                     <button
                       className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
                       type="button"

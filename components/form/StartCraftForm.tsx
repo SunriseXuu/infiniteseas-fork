@@ -83,7 +83,7 @@ export default function StartCraftForm({
         await refetchEnergy();
 
         toast.custom(<TxToast title="Craft started successfully!" digest={digest} />);
-      } else toast.error(`Failed to start crafting: ${error}`);
+      } else toast.error(`Failed to start crafting: ${error}!`);
     } catch (error: any) {
       toast.error(`Failed to start crafting: ${error.message}!`);
     }

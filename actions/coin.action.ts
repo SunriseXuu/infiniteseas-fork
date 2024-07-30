@@ -6,6 +6,11 @@ import { COIN_PACKAGE_ID, ENERGY_FAUCET, SUI_TESTNET_JSON_RPC } from "@/constant
 
 const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
 
+export async function suiCoins({ owner }: { owner: string }) {
+  const coins = await client.getCoins({ owner });
+  return coins.data;
+}
+
 export async function suixEnergyCoins({ owner }: { owner: string }) {
   const energyCoins = await client.getCoins({ owner, coinType: `${COIN_PACKAGE_ID}::energy::ENERGY` });
   return energyCoins.data;
