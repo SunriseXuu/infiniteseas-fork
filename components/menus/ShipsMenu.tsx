@@ -235,6 +235,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   }
 
   function startToSail() {
+    EventBus.emit(GameEventType.ToggleInteraction, true);
     const selectedRoster = playerRosters.find(({ id_ }) => id_ === rosterToRender()[0].rosterId);
     if (!selectedRoster) return endSail();    
     if (selectedRoster.status === ROSTER_STATUS.BATTLING || selectedRoster.status === ROSTER_STATUS.DESTROYED)
@@ -248,6 +249,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
   }
 
   function endSail(closeShipsMenuFlag = false) {
+    EventBus.emit(GameEventType.ToggleInteraction, false);
     EventBus.emit(GameEventType.CancelSailing);
     setSailingFlag(false);
     setSailDestinationCoordinate(null);
@@ -588,7 +590,6 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
         <button
           onClick={() => {
             endSail(false);
-
             toast.error("Sailing canceled!");
           }}
           className="fixed top-3/4 left-1/2 -translate-x-1/2 text-white text-2xl font-medium bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] px-6 py-2"
