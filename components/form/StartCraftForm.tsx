@@ -47,7 +47,7 @@ export default function StartCraftForm({
       return toast.error("Please wait for the end of the crafting process and harvest first!");
     const processId = craftingProcess.id_;
 
-    if (energyBalance < 5) return toast.error("You don't have enough energy coin, please buy some first!");
+    if (energyBalance < 5) return toast.error("You don't have enough energy coin, please claim it first!");
 
     toast.loading("Starting crafting, it may take a while...");
     handleCloseModal();

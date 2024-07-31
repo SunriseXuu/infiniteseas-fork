@@ -23,7 +23,7 @@ export default function CombatHistoryMenu({
   const { currentPlayerId, playerRosters } = useGlobalContext();
 
   useEffect(() => {
-    async function init() {
+    async function initCombatHistories() {
       if (!currentPlayerId) return;
       setPending(true);
 
@@ -45,7 +45,7 @@ export default function CombatHistoryMenu({
             result.winner === 0 ? (combatResultFlag = true) : (combatResultFlag = false);
           }
 
-          return { combatId: result.id_, enemyType, enemyName, combatResultFlag };
+          return { combatId: result.id_, enemyType, enemyName, combatResultFlag, status: result.status };
         })
       );
       setHistories(combats);
@@ -53,12 +53,12 @@ export default function CombatHistoryMenu({
       setPending(false);
     }
 
-    init();
+    initCombatHistories();
   }, [currentPlayerId, playerRosters]);
 
   // Currently, only the last combat can be clicked
-  function handleCombatClicked(combatId: string, index: number) {
-    if (index !== histories.length - 1) return;
+  function handleCombatClicked(combatId: string, status: number) {
+    if (status === 2) return;
     showCombatResults(combatId);
   }
 
@@ -81,16 +81,14 @@ export default function CombatHistoryMenu({
 
         <div className="max-h-96 min-h-72 flex flex-col items-center overflow-y-auto px-6 pt-4 pb-7 gap-4">
           {!pending ? (
-            histories.reverse().map((history, index) => (
+            histories.map((history) => (
               <div
-                key={history.combatId}
-                className={`w-full flex justify-between items-center ${
-                  index === histories.length - 1 ? "cursor-pointer" : ""
-                }`}
-                onClick={() => handleCombatClicked(history.combatId, index)}
+                key={history.status}
+                className={`w-full flex justify-between items-center ${history.status === 1 ? "cursor-pointer" : ""}`}
+                onClick={() => handleCombatClicked(history.combatId, history.status)}
               >
                 <div className="relative flex items-center gap-2">
-                  {index === histories.length - 1 && (
+                  {history.status === 1 && (
                     <div className="absolute top-0 left-0 w-2.5 h-2.5 bg-red-600 rounded-full" />
                   )}
 

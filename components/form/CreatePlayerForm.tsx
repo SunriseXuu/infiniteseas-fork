@@ -10,7 +10,9 @@ import toast from "react-hot-toast";
 import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
+import { addWalletToQuest, getPointsPairs } from "@/actions/quest.action";
 import { waitForReceipt } from "@/actions/system.action";
+
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID } from "@/constant";
 
@@ -42,8 +44,16 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
-        await refetchPlayer(undefined, created[0].reference.objectId);
+        const newPlayerId = created[0].reference.objectId;
+
+        // Register this new wallet address to Quest database
+        const pairs = await getPointsPairs();
+        if (!pairs.some(({ _id }: { _id: string }) => _id === currentAccount.address))
+          await addWalletToQuest({ playerAddr: currentAccount.address, playerObjectId: newPlayerId });
+
+        await refetchPlayer(undefined, newPlayerId);
         await refetchEnergy();
+
         router.replace("/game");
 
         toast.custom(<TxToast title="New player registered successfully!" digest={digest} />);

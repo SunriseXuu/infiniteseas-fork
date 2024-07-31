@@ -31,6 +31,7 @@ import { IIsland, IRoster } from "@/interface";
 
 export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsland[]; rosters: IRoster[] }) {
   // Selected island's info
+  const [islandOwnerId, setIslandOwnerId] = useState<string>("");
   const [islandOwnerName, setIslandOwnerName] = useState<string>("");
   const [islandOwnerExp, setIslandOwnerExp] = useState<number>(0);
   const [islandOwnerLevel, setIslandOwnerLevel] = useState<number>(0);
@@ -167,6 +168,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       setWoodLeft(wood);
       setSeedsLeft(seed);
 
+      setIslandOwnerId(islands[0].occupiedBy);
       setIslandOwnerName(player.name);
       setIslandOwnerExp(player.experience);
       setIslandOwnerLevel(player.level);
@@ -185,6 +187,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
       setIslandShipsCount(0);
 
+      setIslandOwnerId("");
       setIslandOwnerName("");
       setIslandOwnerExp(0);
       setIslandOwnerLevel(0);
@@ -207,6 +210,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       );
     }
 
+    setIslandOwnerId(currentPlayerId);
     setIslandOwnerName(currentPlayerInfoRef.current.name);
     setIslandOwnerExp(currentPlayerInfoRef.current.experience);
     setIslandOwnerLevel(currentPlayerInfoRef.current.level);
@@ -289,6 +293,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       {/* Single topbar for checking other island */}
       {(islandMenuFlag || islandTopbarFlag) && (
         <IslandTopbar
+          islandOwnerId={islandOwnerId}
           islandOwnerName={islandOwnerName}
           islandOwnerExp={islandOwnerExp}
           islandOwnerLevel={islandOwnerLevel}

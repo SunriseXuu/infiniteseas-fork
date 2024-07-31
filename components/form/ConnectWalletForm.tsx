@@ -5,8 +5,6 @@ import { useConnectWallet, useWallets } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import { getCurrentPlayerId } from "@/actions/player.action";
-import { addWalletToQuest, getPointsPairs } from "@/actions/quest.action";
-
 import { useGlobalContext } from "@/context/GlobalContext";
 
 export default function ConnectWalletForm({
@@ -47,13 +45,8 @@ export default function ConnectWalletForm({
         router.replace("/game");
       } else {
         toast("Seems you are a new player, please create your profile.");
-        return handleNewPlayer();
+        handleNewPlayer();
       }
-
-      // Register this wallet address to Quest database
-      const pairs = await getPointsPairs();
-      if (!pairs.some(({ _id }: { _id: string }) => _id === accounts[0].address))
-        await addWalletToQuest({ playerAddr: accounts[0].address });
     } catch (error: any) {
       toast.error("Failed to connect your wallet!");
       handleConnectError();

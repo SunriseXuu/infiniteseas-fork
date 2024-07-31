@@ -57,12 +57,6 @@ export default function ActionQueue() {
           const action = "Sailing";
           const resource = `Roster ${index}`;
 
-          // const { durationLeft } = await getSailDurationAndCost({
-          //   distance: 500, // TODO
-          //   rosterSpeed: roster.speed,
-          //   shipsCount: roster.shipsCount,
-          // });
-
           const timeLeft = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
 
           return {
@@ -76,7 +70,7 @@ export default function ActionQueue() {
 
       // Index 0 is the unassigned roster that we don't render
       // And we render those are sailing now / status === 1
-      const queueToRender = queue.slice(1).filter((data) => data.status === 1);
+      const queueToRender = queue.slice(1).filter(({ status }) => status === 1);
       setSailingQueue(queueToRender);
     }
 
