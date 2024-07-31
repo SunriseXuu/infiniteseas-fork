@@ -22,6 +22,7 @@ export default function page() {
   const [newPlayerFlag, setNewPlayerFlag] = useState<boolean>(false);
   const [faucetMenuFlag, setFaucetMenuFlag] = useState<boolean>(false);
   const [leaderboardpending, setLeaderboardPending] = useState<boolean>(false);
+  const [pending, setPending] = useState<boolean>(false);
 
   const wallets = useWallets();
   const currentAccount = useCurrentAccount();
@@ -123,19 +124,26 @@ export default function page() {
           />
 
           <div className="w-1/3 absolute top-3/4 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center font-bold gap-6">
-            <ConnectWalletForm
-              handleConnectError={() => setNoWalletFlag(true)}
-              handleNewPlayer={() => setNewPlayerFlag(true)}
-            />
+            {!pending ? (
+              <>
+                <ConnectWalletForm
+                  handleConnectError={() => setNoWalletFlag(true)}
+                  handleNewPlayer={() => setNewPlayerFlag(true)}
+                  handlePending={(flag) => setPending(flag)}
+                />
 
-            <button
-              className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex flex-col justify-center items-center"
-              type="button"
-              onClick={handleFaucetClicked}
-            >
-              <span className="text-white text-3xl leading-none mt-1">FAUCET</span>
-              <span className="text-[#D39853] text-sm leading-none mt-1">Move Testnet Faucet</span>
-            </button>
+                <button
+                  className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex flex-col justify-center items-center"
+                  type="button"
+                  onClick={handleFaucetClicked}
+                >
+                  <span className="text-white text-3xl leading-none mt-1">FAUCET</span>
+                  <span className="text-[#D39853] text-sm leading-none mt-1">Move Testnet Faucet</span>
+                </button>
+              </>
+            ) : (
+              <AppLoading size={256} />
+            )}
           </div>
 
           <ContactButtons />
@@ -267,7 +275,7 @@ export default function page() {
                 <p>Points</p>
               </div>
 
-              <div className="flex flex-col items-center text-lg font-medium overflow-y-auto scrollbar-hidden">
+              <div className="min-h-96 flex flex-col items-center text-lg font-medium overflow-y-auto scrollbar-hidden">
                 {!leaderboardpending ? (
                   rankList.map((rank, index) => (
                     <div
@@ -280,7 +288,7 @@ export default function page() {
                     </div>
                   ))
                 ) : (
-                  <AppLoading />
+                  <AppLoading size={150} />
                 )}
               </div>
             </div>

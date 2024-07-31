@@ -30,7 +30,6 @@ import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
 
 export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsland[]; rosters: IRoster[] }) {
-  const router = useRouter();
   // Selected island's info
   const [islandOwnerName, setIslandOwnerName] = useState<string>("");
   const [islandOwnerExp, setIslandOwnerExp] = useState<number>(0);
@@ -61,9 +60,18 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const [combatHistoryFlag, setCombatHistoryFlag] = useState<boolean>(false);
   const [dailyQuestFlag, setDailyQuestFlag] = useState<boolean>(false);
 
+  const router = useRouter();
+
   // Contexts
   const { currentPlayerId, currentPlayerInfo, skillProcesses, playerRosters } = useGlobalContext();
   const { setSailDestinationCoordinate, setCollidedRosters } = useGameContext();
+
+  // Use useRef to store the latest data that we need
+  const islandsInfoRef = useRef<IIsland[]>([]);
+  const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
+
+  if (!currentPlayerId) router.replace("/");
+  const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
 
   // Check if any of the rosters ship is damaged or not
   const isDamaged = useCallback(
@@ -74,12 +82,6 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     },
     [rosters]
   );
-
-  // Use useRef to store the latest data that we need
-  const islandsInfoRef = useRef<IIsland[]>([]);
-  const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
-
-  const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
 
   // Watcher to keep some latest data
   useEffect(() => {
@@ -264,10 +266,6 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       else if (inv.fields.item_id === 200) setLogLeft(inv.fields.quantity);
       else if (inv.fields.item_id === 102) setCottonLeft(inv.fields.quantity);
     });
-  }
-
-  if (!currentPlayerId) {
-    router.replace("/");
   }
 
   return (

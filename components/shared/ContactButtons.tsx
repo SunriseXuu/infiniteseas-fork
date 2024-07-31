@@ -7,7 +7,7 @@ export default function ContactButtons() {
   return (
     <div className="absolute top-6 right-6 flex items-center gap-3">
       <Link
-        href="https://discord.gg/X9wrNRqyq4"
+        href="https://discord.gg/6WTqKq2B"
         target="_blank"
         className="w-12 h-12 flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
       >

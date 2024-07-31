@@ -18,6 +18,7 @@ import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
 export default function EnergyFaucetForm() {
   const [startedAt, setStartedAt] = useState<string>("");
   const [timeLeftInSec, setTimeLeftInSec] = useState<number>(-1);
+  const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
@@ -26,12 +27,15 @@ export default function EnergyFaucetForm() {
 
   const initTimeLeft = useCallback(async () => {
     if (!currentAccount) return;
+    setPending(true);
 
     const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: currentAccount.address });
     const timeInSec = calculateTimeLeftInSec(grantedAt, (60 * 60 * 24).toString());
 
     setStartedAt(grantedAt);
     setTimeLeftInSec(timeInSec);
+    
+    setPending(false);
   }, [currentAccount]);
 
   useEffect(() => {
@@ -50,6 +54,7 @@ export default function EnergyFaucetForm() {
   }, [timeLeftInSec, startedAt]);
 
   async function claimAction() {
+    if (pending) return;
     if (!currentPlayerId) return toast.error("Please login first!");
     if (timeLeftInSec > 0) return toast.error(`You can only claim this after ${formatTimeFromSec(timeLeftInSec)}.`);
 

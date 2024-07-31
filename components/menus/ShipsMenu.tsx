@@ -247,7 +247,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
       return;
     }
     if (selectedRoster.status === ROSTER_STATUS.BATTLING || selectedRoster.status === ROSTER_STATUS.DESTROYED) {
-      toast.error("Your ship was in battle state. You need to claim result to make it sail again!");
+      toast.error("Your ship is in combat state. Please check out your combat history list. Take loots / accept first!");
       //Todo: perform transation take_look
       return;
     }
@@ -410,7 +410,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                       </Droppable>
                     </DragDropContext>
                   ) : (
-                    <AppLoading />
+                    <AppLoading size={150} />
                   )}
 
                   {playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (

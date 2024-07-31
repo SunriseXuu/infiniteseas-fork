@@ -4,8 +4,6 @@ import { useRouter } from "next/navigation";
 import { useConnectWallet, useWallets } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
-import CreatePlayerForm from "@/components/form/CreatePlayerForm";
-
 import { getCurrentPlayerId } from "@/actions/player.action";
 import { addWalletToQuest, getPointsPairs } from "@/actions/quest.action";
 
@@ -14,9 +12,11 @@ import { useGlobalContext } from "@/context/GlobalContext";
 export default function ConnectWalletForm({
   handleConnectError,
   handleNewPlayer,
+  handlePending,
 }: {
   handleConnectError: () => void;
   handleNewPlayer: () => void;
+  handlePending: (flag: boolean) => void;
 }) {
   const router = useRouter();
 
@@ -26,6 +26,8 @@ export default function ConnectWalletForm({
   const { refetchPlayer, refetchEnergy } = useGlobalContext();
 
   async function connectAction() {
+    handlePending(true);
+
     try {
       toast.loading("Try to connect your wallet...");
 
@@ -56,6 +58,10 @@ export default function ConnectWalletForm({
       toast.error("Failed to connect your wallet!");
       handleConnectError();
     }
+
+    setTimeout(() => {
+      handlePending(false);
+    }, 6000);
   }
 
   return (

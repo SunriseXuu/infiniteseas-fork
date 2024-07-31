@@ -25,7 +25,7 @@ export default function StartProductForm({
   seedsLeft: number;
   handleCloseModal: () => void;
 }) {
-  const [batchSize, setBatchSize] = useState<string>("0");
+  const [batchSize, setBatchSize] = useState<string>("");
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
@@ -136,10 +136,12 @@ export default function StartProductForm({
 
             <input
               id="newPlayerName"
-              className="w-32 bg-transparent border-b-[1px] border-white outline-none"
+              className="w-32 bg-transparent text-center border-b-[1px] border-white outline-none"
               type="text"
               value={batchSize}
-              onChange={(e) => setBatchSize(e.target.value)}
+              onChange={(e) => {
+                if (/^\d*$/.test(e.target.value)) setBatchSize(e.target.value);
+              }}
             />
           </div>
 

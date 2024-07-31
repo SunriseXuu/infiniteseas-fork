@@ -55,7 +55,7 @@ export default function DailyQuestMenu({ handleCloseMenu }: { handleCloseMenu: (
           <h1 className="text-center text-3xl py-4">Daily Quest</h1>
         </div>
 
-        <div className="flex flex-col items-center overflow-y-auto px-8 pt-8 pb-11 gap-4">
+        <div className="flex flex-col items-center min-h-72 overflow-y-auto px-8 pt-8 pb-11 gap-4">
           {!pending ? (
             questList.map((quest) => (
               <div key={quest.questName} className="w-full flex justify-between items-center cursor-pointer">
@@ -88,7 +88,7 @@ export default function DailyQuestMenu({ handleCloseMenu }: { handleCloseMenu: (
               </div>
             ))
           ) : (
-            <AppLoading />
+            <AppLoading size={100} />
           )}
         </div>
       </div>

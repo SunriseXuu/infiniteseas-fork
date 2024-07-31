@@ -17,18 +17,22 @@ import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
 export default function EnergyOnboardingForm() {
   const [startedAt, setStartedAt] = useState<string>("");
   const [timeLeftInSec, setTimeLeftInSec] = useState<number>(-1);
+  const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const initTimeLeft = useCallback(async () => {
     if (!currentAccount?.address) return;
+    setPending(true);
 
     const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: currentAccount.address });
     const timeInSec = calculateTimeLeftInSec(grantedAt, (60 * 60 * 24).toString());
 
     setStartedAt(grantedAt);
     setTimeLeftInSec(timeInSec);
+
+    setPending(false);
   }, [currentAccount]);
 
   useEffect(() => {
@@ -79,6 +83,7 @@ export default function EnergyOnboardingForm() {
       <button
         className="w-64 h-16 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
         type="button"
+        disabled={pending}
         onClick={faucetAction}
       >
         <Image src="/frontend/onboarding/claim-energy.png" alt="claim" width={42} height={42} priority />

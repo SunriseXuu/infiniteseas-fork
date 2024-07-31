@@ -13,6 +13,7 @@ import { MainGame } from "@/game/scenes/MainGame";
 import { getLocalCoordinate } from "@/game/utils/math";
 
 import AppModal from "@/components/ui/AppModal";
+import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
@@ -27,7 +28,7 @@ import { ISailCost } from "@/interface";
 
 export default function SailingForm({ roster, endSail }: { roster: any; endSail: (closeShipsMenu?: boolean) => void }) {
   const [sailingCost, setSailingCost] = useState<ISailCost>({ durationLeft: 0, energyCost: 0 });
-  const [isLoading, setIsLoading] = useState(false);
+  const [pending, setPending] = useState(false);
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
@@ -41,7 +42,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
 
     // Calculate sail Costing
     (async () => {
-      setIsLoading(true);
+      setPending(true);
 
       const durationAndCost = await getSailDurationAndCost({
         distance: sailDestinationCoordinate.distance,
@@ -50,7 +51,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
       });
 
       setSailingCost(durationAndCost);
-      setIsLoading(false);
+      setPending(false);
     })();
   }, [
     roster.shipsCount,
@@ -119,10 +120,8 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
 
   return (
     <AppModal frame="bg-frame-prod">
-      <div className="w-96 flex flex-col items-center text-2xl text-white">
-        {isLoading ? (
-          <p>Loading ...</p>
-        ) : (
+      <div className="w-96 min-h-48 flex flex-col items-center text-2xl text-white">
+        {!pending ? (
           <>
             <div className="flex flex-col items-center pt-8 pb-5 gap-2">
               <p>
@@ -151,6 +150,8 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
               </div>
             </div>
           </>
+        ) : (
+          <AppLoading size={100} />
         )}
       </div>
     </AppModal>

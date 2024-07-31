@@ -17,8 +17,8 @@ export default function CombatHistoryMenu({
   handleCloseMenu: () => void;
   showCombatResults: (combatId: string) => void;
 }) {
-  const [pending, setPending] = useState<boolean>(false);
   const [histories, setHistories] = useState<any[]>([]);
+  const [pending, setPending] = useState<boolean>(false);
 
   const { currentPlayerId, playerRosters } = useGlobalContext();
 
@@ -54,7 +54,7 @@ export default function CombatHistoryMenu({
     }
 
     init();
-  }, [currentPlayerId]);
+  }, [currentPlayerId, playerRosters]);
 
   // Currently, only the last combat can be clicked
   function handleCombatClicked(combatId: string, index: number) {
@@ -63,7 +63,7 @@ export default function CombatHistoryMenu({
   }
 
   return (
-    <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[420px] z-40 bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] text-white p-12 gap-6">
+    <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[512px] z-40 bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] text-white p-12 gap-6">
       <Image
         className="absolute top-4 right-4 cursor-pointer"
         src="/frontend/icon/x-mark.png"
@@ -89,7 +89,11 @@ export default function CombatHistoryMenu({
                 }`}
                 onClick={() => handleCombatClicked(history.combatId, index)}
               >
-                <div className="flex items-center gap-2">
+                <div className="relative flex items-center gap-2">
+                  {index === histories.length - 1 && (
+                    <div className="absolute top-0 left-0 w-2.5 h-2.5 bg-red-600 rounded-full" />
+                  )}
+
                   <Image
                     src={history.enemyType === "PVP" ? "/frontend/icon/avatar.png" : "/frontend/icon/pirate.png"}
                     alt="enemy-icon"
@@ -109,7 +113,7 @@ export default function CombatHistoryMenu({
               </div>
             ))
           ) : (
-            <AppLoading />
+            <AppLoading size={100} />
           )}
         </div>
       </div>

@@ -82,7 +82,7 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
             </div>
           ))
         ) : (
-          <AppLoading />
+          <AppLoading size={80} />
         )}
       </div>
 
