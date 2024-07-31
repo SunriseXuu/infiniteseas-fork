@@ -63,7 +63,7 @@ export class MainGame extends Phaser.Scene {
       bar.destroy();
 
       this.cameras.main.fadeIn(100);
-      this.createPixelateTransitionEffect(40, -1);
+      this.createPixelateTransitionEffect(40, -1, 700);
     });
   }
 
@@ -131,8 +131,7 @@ export class MainGame extends Phaser.Scene {
     this.createSceneElements();
     EventBus.on(GameEventType.ToggleInteraction, (value: boolean) => this.toggleInteraction(value));
     EventBus.on(GameEventType.ConfirmCombat, () => {
-      this.createPixelateTransitionEffect(-1, 40)
-      setTimeout(() => this.createPixelateTransitionEffect(40, -1), 800)
+      this.createPixelateTransitionEffect(80, -1, 1000)
     });
     
     EventBus.on(GameEventType.SetCameraPosition, (worldX: number, worldY: number) =>
@@ -256,17 +255,25 @@ export class MainGame extends Phaser.Scene {
     return ship;
   }
 
-  createIsland(x: number, y: number, width: number, height: number, onClick: () => void) {
+  createIsland(x: number, y: number, width: number, height: number, occupied: boolean, onClick: () => void) {
     const island = this.add
       .island(x, y, "island")
       .setSize(width / SCALING_FACTOR, height / SCALING_FACTOR)
       .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
-
       .setInteractive({ useHandCursor: true })
       .on("pointerdown", (pointer: any) => {
         if (pointer.leftButtonDown()) onClick();
       });
-
+      if(occupied){
+        const fx = island.postFX.addGlow(0xFFD700);
+        this.tweens.add({
+          targets: fx,
+          outerStrength: 1,
+          yoyo: true,
+          loop: -1,
+          ease: "sine.inout",
+        });
+      }
     this.pathfinding.addRect(x, y, width / SCALING_FACTOR, height / SCALING_FACTOR);
     return island;
   }
@@ -282,12 +289,12 @@ export class MainGame extends Phaser.Scene {
     throw Error(`No data found for ${object}: ${id}`);
   }
 
-  createPixelateTransitionEffect(initial: number, final: number) {
+  createPixelateTransitionEffect(initial: number, final: number, duration: number) {
     // FX
     const pixelated = this.cameras.main.postFX.addPixelate(initial);
     this.add.tween({
       targets: pixelated,
-      duration: 700,
+      duration: duration,
       amount: final,
     });
   }
