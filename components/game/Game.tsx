@@ -55,9 +55,9 @@ export default function Game({
   const onSceneActive = async (scene: Phaser.Scene) => {
     if (scene.scene.key === "MainGame") {
       //Render the islands
-      islandsInfo.map(({ coordinates }) => {
+      islandsInfo.map(({ occupiedBy, coordinates }) => {
         const { x, y } = getLocalCoordinate(coordinates.x, coordinates.y);
-        (scene as MainGame).createIsland(x, y, ISLAND_WIDTH, ISLAND_HEIGHT, () =>
+        (scene as MainGame).createIsland(x, y, ISLAND_WIDTH, ISLAND_HEIGHT, !occupiedBy, () =>
           getIslandClicked(coordinates.x, coordinates.y)
         );
       });

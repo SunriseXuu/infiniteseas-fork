@@ -3,12 +3,12 @@
 import { SuiClient } from "@mysten/sui/client";
 import axios from "axios";
 
-import { ISailCost } from "@/interface";
+import { ISailCost, IShip } from "@/interface";
 import { INDEXER_BASE_URL, SUI_TESTNET_JSON_RPC } from "@/constant";
 
 const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
 
-export async function suiShipInfo({ shipId }: { shipId: string }) {
+export async function suiShipInfo({ shipId }: { shipId: string }): Promise<IShip> {
   const ship = await client.getObject({ id: shipId, options: { showContent: true } });
 
   // @ts-ignore
