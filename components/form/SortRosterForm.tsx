@@ -40,7 +40,7 @@ export default function SortRosterForm({
         .vector(bcs.u64())
         .serialize(Array.from({ length: newRosterShipIds.length }, (_, i) => i))
         .toBytes();
-      const shipIds = bcs.vector(bcs.string()).serialize(newRosterShipIds).toBytes();
+      const shipIds = bcs.vector(bcs.address()).serialize(newRosterShipIds).toBytes();
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_aggregate::adjust_ships_position`,
@@ -62,13 +62,12 @@ export default function SortRosterForm({
     }
   }
 
-  // TODO: integrate with other UI
   return (
     <button
       className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
       type="button"
-      // onClick={sortAction}
-      onClick={() => toast("This feature is coming soon!")}
+      onClick={sortAction}
+      // onClick={() => toast("This feature is coming soon!")}
     >
       Sort
     </button>

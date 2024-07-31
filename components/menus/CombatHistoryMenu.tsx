@@ -9,6 +9,7 @@ import { getPlayerCombatResults, suiPlayerInfo } from "@/actions/player.action";
 import { suiRosterInfo } from "@/actions/ship.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
+import { COMBAT_STATUS } from "@/constant";
 
 export default function CombatHistoryMenu({
   handleCloseMenu,
@@ -58,7 +59,7 @@ export default function CombatHistoryMenu({
 
   // Currently, only the last combat can be clicked
   function handleCombatClicked(combatId: string, status: number) {
-    if (status === 2) return;
+    if (status === COMBAT_STATUS.ENDED) return;
     showCombatResults(combatId);
   }
 
@@ -84,11 +85,13 @@ export default function CombatHistoryMenu({
             histories.map((history) => (
               <div
                 key={history.status}
-                className={`w-full flex justify-between items-center ${history.status === 1 ? "cursor-pointer" : ""}`}
+                className={`w-full flex justify-between items-center ${
+                  history.status === COMBAT_STATUS.ENDED ? "cursor-pointer" : ""
+                }`}
                 onClick={() => handleCombatClicked(history.combatId, history.status)}
               >
                 <div className="relative flex items-center gap-2">
-                  {history.status === 1 && (
+                  {history.status === COMBAT_STATUS.ENDED && (
                     <div className="absolute top-0 left-0 w-2.5 h-2.5 bg-red-600 rounded-full" />
                   )}
 

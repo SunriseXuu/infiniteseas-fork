@@ -7,7 +7,7 @@ import { useCurrentAccount } from "@mysten/dapp-kit";
 import AppLoading from "@/components/ui/AppLoading";
 
 import { getPointsPairs } from "@/actions/quest.action";
-import { getCurrentPlayerId, suiPlayerInfo } from "@/actions/player.action";
+// import { getCurrentPlayerId, suiPlayerInfo } from "@/actions/player.action";
 
 export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () => void }) {
   const [rankList, setRankList] = useState<any[]>([]);
@@ -20,26 +20,19 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
     async function initRankList() {
       setPending(true);
 
+      // For other players
       const pairs = await getPointsPairs();
       const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
-
-      const rankings = (
-        await Promise.all(
-          sortedPairs.map(async ({ _id: owner, totalRewardPoints: points }: any) => {
-            const playerId = await getCurrentPlayerId({ owner });
-            if (!playerId) return { playerName: null, points: null };
-
-            const { name: playerName } = await suiPlayerInfo({ playerId });
-            return { playerName, points };
-          })
-        )
-      ).filter(({ playerName, points }) => playerName !== null && points !== null);
+      const rankings = sortedPairs.map((pair) => {
+        return { playerName: "", points: pair.totalRewardPoints };
+      });
       setRankList(rankings);
 
+      // For the current player
       const cpRank = sortedPairs.findIndex(({ _id }: { _id: string }) => _id === currentAccount?.address);
       const cpPoints = sortedPairs.filter(({ _id }: { _id: string }) => _id === currentAccount?.address)[0]
         .totalRewardPoints;
-      setCurrentPlayerRank({ rank: cpRank, points: cpPoints });
+      setCurrentPlayerRank({ cpRank, cpPoints });
 
       setPending(false);
     }
@@ -88,9 +81,9 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
 
       {!pending && (
         <div className="flex justify-between items-center border-t-[1px] border-t-yellow-600 text-yellow-400 font-semibold px-9 pt-2 pb-6 mx-1 z-40">
-          <p>{currentPlayerRank?.rank}</p>
+          <p>{currentPlayerRank?.cpRank}</p>
           <p>You</p>
-          <p>{currentPlayerRank?.points}</p>
+          <p>{currentPlayerRank?.cpPoints}</p>
         </div>
       )}
     </div>

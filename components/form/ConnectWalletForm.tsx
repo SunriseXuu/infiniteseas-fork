@@ -51,10 +51,6 @@ export default function ConnectWalletForm({
       toast.error("Failed to connect your wallet!");
       handleConnectError();
     }
-
-    setTimeout(() => {
-      handlePending(false);
-    }, 6000);
   }
 
   return (

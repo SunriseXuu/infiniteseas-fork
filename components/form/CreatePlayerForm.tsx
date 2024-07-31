@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import { Transaction } from "@mysten/sui/transactions";
@@ -10,7 +10,7 @@ import toast from "react-hot-toast";
 import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
-import { addWalletToQuest, getPointsPairs } from "@/actions/quest.action";
+import { addWalletToQuest } from "@/actions/quest.action";
 import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
@@ -18,12 +18,19 @@ import { MAIN_PACKAGE_ID } from "@/constant";
 
 export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModal: () => void }) {
   const [username, setUsername] = useState<string>("");
+  const [newPlayerId, setNewPlayerId] = useState<string>("");
 
   const router = useRouter();
   const currentAccount = useCurrentAccount();
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { refetchPlayer, refetchEnergy } = useGlobalContext();
+
+  useEffect(() => {
+    if (!currentAccount) return;
+    // Register this new player to the independent database
+    addWalletToQuest({ playerAddr: currentAccount.address, playerId: newPlayerId, playerName: username });
+  }, [newPlayerId]);
 
   async function createAction() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");
@@ -44,14 +51,9 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
-        const newPlayerId = created[0].reference.objectId;
+        setNewPlayerId(created[0].reference.objectId);
 
-        // Register this new wallet address to Quest database
-        const pairs = await getPointsPairs();
-        if (!pairs.some(({ _id }: { _id: string }) => _id === currentAccount.address))
-          await addWalletToQuest({ playerAddr: currentAccount.address, playerObjectId: newPlayerId });
-
-        await refetchPlayer(undefined, newPlayerId);
+        await refetchPlayer(undefined, created[0].reference.objectId);
         await refetchEnergy();
 
         router.replace("/game");

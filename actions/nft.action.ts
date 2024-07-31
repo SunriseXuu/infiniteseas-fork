@@ -9,8 +9,7 @@ export async function getAllNfts() {
   return data;
 }
 
-// TODO
-export async function getNftUrlByAddr({ playerAddr }: { playerAddr: string }) {
-  const { data } = await axios.get(`${QUEST_BASE_URL}/nft-by-address?address=${playerAddr}`);
+export async function getNftUrlByPlayerId({ playerId }: { playerId: string }) {
+  const { data } = await axios.get(`${QUEST_BASE_URL}/nft-by-playerId?playerId=${playerId}`);
   return data;
 }

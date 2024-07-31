@@ -15,9 +15,8 @@ import ActionQueue from "@/components/shared/ActionQueue";
 import IslandMenu from "@/components/menus/IslandMenu";
 import ShipsMenu from "@/components/menus/ShipsMenu";
 import CombatHistoryMenu from "@/components/menus/CombatHistoryMenu";
-import DailyQuestMenu from "@/components/menus/DailyQuest";
+import DailyQuestMenu from "@/components/menus/DailyQuestMenu";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
-import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 import CombatForm from "@/components/form/CombatForm";
 import CombatResultForm from "@/components/form/CombatResultForm";
 

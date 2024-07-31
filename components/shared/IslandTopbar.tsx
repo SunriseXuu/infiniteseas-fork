@@ -29,7 +29,7 @@ export default function IslandTopbar({
   useEffect(() => {
     async function getIslandOwnerAvater() {
       if (!islandOwnerId) return setPlayerId("");
-      // const avatar = await getNftUrlByPlayerId({ playerObjectId: islandOwnerId });
+      // const avatar = await getNftUrlByPlayerId({ playerId: islandOwnerId });
       // console.log(avatar);
       // setPlayerId(avatar.url);
     }
@@ -55,7 +55,7 @@ export default function IslandTopbar({
             height={48}
             priority
           />
-          
+
           <div className="text-xl text-white">
             {islandOwnerName ? `${islandOwnerName}'s island` : "Island can be claimed"}
           </div>

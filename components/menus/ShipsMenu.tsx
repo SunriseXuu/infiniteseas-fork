@@ -22,7 +22,7 @@ import { useGameContext } from "@/context/GameContext";
 import { MainGame } from "@/game/scenes/MainGame";
 import { IShip } from "@/interface";
 
-interface IShipHere extends IShip { 
+interface IShipHere extends IShip {
   rosterId: string;
   iconUrl: string;
   name: string;
@@ -236,15 +236,12 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
   function startToSail() {
     const selectedRoster = playerRosters.find(({ id_ }) => id_ === rosterToRender()[0].rosterId);
-    if (!selectedRoster) {
-      endSail();
-      return;
-    }
-    if (selectedRoster.status === ROSTER_STATUS.BATTLING || selectedRoster.status === ROSTER_STATUS.DESTROYED) {
-      toast.error("Your ship is in combat state. Please check out your combat history list. Take loots / accept first!");
-      //Todo: perform transation take_look
-      return;
-    }
+    if (!selectedRoster) return endSail();    
+    if (selectedRoster.status === ROSTER_STATUS.BATTLING || selectedRoster.status === ROSTER_STATUS.DESTROYED)
+      return toast.error(
+        "Your ship is in combat state. Please check out your combat history list. Take loots / accept first!"
+      );
+
     EventBus.emit(GameEventType.StartSailing, rosterToRender()[0].rosterId);
     setSailingFlag(true);
     toast("Double click to select your destination!");
@@ -437,7 +434,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                     >
                       Locate
                     </button>
-                    
+
                     <button
                       className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
                       type="button"

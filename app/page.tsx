@@ -14,7 +14,6 @@ import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
 import CreatePlayerForm from "@/components/form/CreatePlayerForm";
 
 import { getPointsPairs } from "@/actions/quest.action";
-import { getCurrentPlayerId, suiPlayerInfo } from "@/actions/player.action";
 
 export default function page() {
   const [rankList, setRankList] = useState<any[]>([]);
@@ -34,18 +33,9 @@ export default function page() {
 
       const pairs = await getPointsPairs();
       const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
-
-      const rankings = (
-        await Promise.all(
-          sortedPairs.map(async ({ _id: owner, totalRewardPoints: points }: any) => {
-            const playerId = await getCurrentPlayerId({ owner });
-            if (!playerId) return { playerName: null, points: null };
-
-            const { name: playerName } = await suiPlayerInfo({ playerId });
-            return { playerName, points };
-          })
-        )
-      ).filter(({ playerName, points }) => playerName !== null && points !== null);
+      const rankings = sortedPairs.map((pair) => {
+        return { playerName: "", points: pair.totalRewardPoints };
+      });
       setRankList(rankings);
 
       setLeaderboardPending(false);
@@ -124,25 +114,29 @@ export default function page() {
           />
 
           <div className="w-1/3 absolute top-3/4 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center font-bold gap-6">
-            {!pending ? (
+            {!newPlayerFlag && (
               <>
-                <ConnectWalletForm
-                  handleConnectError={() => setNoWalletFlag(true)}
-                  handleNewPlayer={() => setNewPlayerFlag(true)}
-                  handlePending={(flag) => setPending(flag)}
-                />
+                {!pending ? (
+                  <>
+                    <ConnectWalletForm
+                      handleConnectError={() => setNoWalletFlag(true)}
+                      handleNewPlayer={() => setNewPlayerFlag(true)}
+                      handlePending={(flag) => setPending(flag)}
+                    />
 
-                <button
-                  className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex flex-col justify-center items-center"
-                  type="button"
-                  onClick={handleFaucetClicked}
-                >
-                  <span className="text-white text-3xl leading-none mt-1">FAUCET</span>
-                  <span className="text-[#D39853] text-sm leading-none mt-1">Move Testnet Faucet</span>
-                </button>
+                    <button
+                      className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex flex-col justify-center items-center"
+                      type="button"
+                      onClick={handleFaucetClicked}
+                    >
+                      <span className="text-white text-3xl leading-none mt-1">FAUCET</span>
+                      <span className="text-[#D39853] text-sm leading-none mt-1">Move Testnet Faucet</span>
+                    </button>
+                  </>
+                ) : (
+                  <AppLoading size={256} />
+                )}
               </>
-            ) : (
-              <AppLoading size={256} />
             )}
           </div>
 
@@ -275,7 +269,7 @@ export default function page() {
                 <p>Points</p>
               </div>
 
-              <div className="min-h-96 flex flex-col items-center text-lg font-medium overflow-y-auto scrollbar-hidden">
+              <div className="h-[560px] flex flex-col items-center text-lg font-medium overflow-y-auto scrollbar-hidden">
                 {!leaderboardpending ? (
                   rankList.map((rank, index) => (
                     <div
@@ -291,6 +285,8 @@ export default function page() {
                   <AppLoading size={150} />
                 )}
               </div>
+
+              <div className="h-[20px]" />
             </div>
           </div>
 

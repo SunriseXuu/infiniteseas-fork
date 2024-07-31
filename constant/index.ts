@@ -9,7 +9,6 @@ export const FAUCET_PACKAGE_ID = "0xc380ec1877bdc53fec0f9bff2cc5411e1122d5b72b8d
 
 export const MAP = "0x455d6bceb7c78c939f4e8b41b33ed9833f64b799515789382d381c669977ef7f";
 export const MAP_FRIEND_CONFIG = "0x29f15916c348cf8686c2552370fc5c95b4621ec4357210f93cb1eec98ca6ca40";
-export const MAP_ADMIN_CAP = "0xd076edb2fb9fc0f8295135af34c32951da5f9f98cec68865f5e17cb09b5b6eef";
 export const ENERGY_FAUCET = "0x2b28b2d35f831a42075b9c58d55d16d2efdb0a1a1383b6cafe8abdcee906ebdc";
 
 export const EXPERIENCE_TABLE = "0x1e55fe797ab885a39ff8a5bc43836732955f05b73b7629cfbe341715880fa737";
@@ -26,9 +25,5 @@ export const ENOKI_PUBLIC_API_KEY = "enoki_public_302d5b323504ef6b5914e69d835d0e
 export const REDIRECT_URL = "https://game.infiniteseas.io/";
 
 export const ITEM_CODE_LIST = [301, 200, 102];
-export const ROSTER_STATUS = {
-  STOP: 1,
-  SAILING: 2,
-  BATTLING: 3,
-  DESTROYED: 4,
-} as const;
+export const ROSTER_STATUS = { STOP: 0, SAILING: 1, BATTLING: 2, DESTROYED: 3 };
+export const COMBAT_STATUS = { BATTLING: 0, ENDED: 1, CLEANED: 2 };

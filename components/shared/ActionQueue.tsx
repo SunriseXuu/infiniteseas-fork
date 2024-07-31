@@ -7,6 +7,7 @@ import Countdown from "@/components/ui/Countdown";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { calculateTimeLeftInSec } from "@/utils/tools";
+import { ROSTER_STATUS } from "@/constant";
 import { IRoster } from "@/interface";
 
 export default function ActionQueue() {
@@ -69,8 +70,8 @@ export default function ActionQueue() {
       );
 
       // Index 0 is the unassigned roster that we don't render
-      // And we render those are sailing now / status === 1
-      const queueToRender = queue.slice(1).filter(({ status }) => status === 1);
+      // And we render those rosters are sailing currently
+      const queueToRender = queue.slice(1).filter(({ status }) => status === ROSTER_STATUS.SAILING);
       setSailingQueue(queueToRender);
     }
 
