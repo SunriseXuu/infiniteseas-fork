@@ -42,8 +42,8 @@
 		},
 		"big-boat-sailing-anim-f2.png": {
 			"frame": {
-				"x": 1,
-				"y": 1027,
+				"x": 2053,
+				"y": 1,
 				"w": 1024,
 				"h": 1024
 			},
@@ -62,7 +62,7 @@
 		},
 		"big-boat-sailing-anim-f3.png": {
 			"frame": {
-				"x": 1027,
+				"x": 1,
 				"y": 1027,
 				"w": 1024,
 				"h": 1024
@@ -82,8 +82,8 @@
 		},
 		"big-boat-sailing-anim-f4.png": {
 			"frame": {
-				"x": 2053,
-				"y": 1,
+				"x": 1027,
+				"y": 1027,
 				"w": 1024,
 				"h": 1024
 			},
@@ -159,6 +159,66 @@
 				"w": 1024,
 				"h": 1024
 			}
+		},
+		"big-boat-sailing-anim-f8.png": {
+			"frame": {
+				"x": 2053,
+				"y": 2053,
+				"w": 1024,
+				"h": 1024
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 1024,
+				"h": 1024
+			},
+			"sourceSize": {
+				"w": 1024,
+				"h": 1024
+			}
+		},
+		"big-boat-sailing-anim-f9.png": {
+			"frame": {
+				"x": 3079,
+				"y": 1,
+				"w": 1024,
+				"h": 1024
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 1024,
+				"h": 1024
+			},
+			"sourceSize": {
+				"w": 1024,
+				"h": 1024
+			}
+		},
+		"big-boat-sailing-anim-f10.png": {
+			"frame": {
+				"x": 3079,
+				"y": 1027,
+				"w": 1024,
+				"h": 1024
+			},
+			"rotated": false,
+			"trimmed": false,
+			"spriteSourceSize": {
+				"x": 0,
+				"y": 0,
+				"w": 1024,
+				"h": 1024
+			},
+			"sourceSize": {
+				"w": 1024,
+				"h": 1024
+			}
 		}
 	},
 	"meta": {
@@ -167,7 +227,7 @@
 		"image": "big-boat-ship.png",
 		"format": "RGBA8888",
 		"size": {
-			"w": 3078,
+			"w": 4104,
 			"h": 3078
 		},
 		"scale": "1"

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
+import { useCurrentWallet } from '@mysten/dapp-kit';
 
 import { EventBus } from "@/game/EventBus";
 import { getWorldCoordinate, getWorldDistance } from "@/game/utils/math";
@@ -17,7 +18,6 @@ import ShipsMenu from "@/components/menus/ShipsMenu";
 import CombatHistoryMenu from "@/components/menus/CombatHistoryMenu";
 import DailyQuestMenu from "@/components/menus/DailyQuest";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
-import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 import CombatForm from "@/components/form/CombatForm";
 import CombatResultForm from "@/components/form/CombatResultForm";
 
@@ -67,11 +67,17 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const { currentPlayerId, currentPlayerInfo, skillProcesses, playerRosters } = useGlobalContext();
   const { setSailDestinationCoordinate, setCollidedRosters } = useGameContext();
 
+  //connection hook
+  const { connectionStatus } = useCurrentWallet();
+
   // Use useRef to store the latest data that we need
   const islandsInfoRef = useRef<IIsland[]>([]);
   const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
 
-  if (!currentPlayerId) router.replace("/");
+  if (connectionStatus !== 'connected'|| !currentPlayerId) {
+    router.replace("/");
+    return;
+  }
   const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
 
   // Check if any of the rosters ship is damaged or not
