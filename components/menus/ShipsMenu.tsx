@@ -20,16 +20,10 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { ITEM_CODE_LIST, ROSTER_STATUS } from "@/constant";
 import { useGameContext } from "@/context/GameContext";
 import { MainGame } from "@/game/scenes/MainGame";
+import { IShip } from "@/interface";
 
-// Interfaces
-interface IShip {
-  id_: string;
-  attack: any;
-  defense: any;
-  speed: any;
-  hp: any;
+interface IShipHere extends IShip { 
   rosterId: string;
-  inventory: any;
   iconUrl: string;
   name: string;
 }
@@ -46,12 +40,12 @@ const shipTags = [
 
 export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => void }) {
   // Rosters to display
-  const [allRoster, setAllRoster] = useState<IShip[]>([]);
-  const [roster1, setRoster1] = useState<IShip[]>([]);
-  const [roster2, setRoster2] = useState<IShip[]>([]);
-  const [roster3, setRoster3] = useState<IShip[]>([]);
-  const [roster4, setRoster4] = useState<IShip[]>([]);
-  const [unassignedRoster, setUnassignedRoster] = useState<IShip[]>([]);
+  const [allRoster, setAllRoster] = useState<IShipHere[]>([]);
+  const [roster1, setRoster1] = useState<IShipHere[]>([]);
+  const [roster2, setRoster2] = useState<IShipHere[]>([]);
+  const [roster3, setRoster3] = useState<IShipHere[]>([]);
+  const [roster4, setRoster4] = useState<IShipHere[]>([]);
+  const [unassignedRoster, setUnassignedRoster] = useState<IShipHere[]>([]);
   const [currentTag, setCurrentTag] = useState<number>(0); // 0, 1, 2, 3, 4, 5
   const [pending, setPending] = useState<boolean>(false);
 
@@ -139,7 +133,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
     return [];
   }, [allRoster, currentTag, roster1, roster2, roster3, roster4, unassignedRoster]);
 
-  function handleShipInventory(ship: IShip) {
+  function handleShipInventory(ship: IShipHere) {
     setShipInventoryFlag(true);
     setTransferRosterId(ship.rosterId);
     setCol1ShipId(ship.id_);

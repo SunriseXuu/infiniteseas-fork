@@ -25,3 +25,20 @@ export interface ISailCost {
   durationLeft: number;
   energyCost: number;
 }
+
+export interface IShip {
+  id_: string;
+  attack: any;
+  defense: any;
+  speed: any;
+  hp: any;
+  inventory: any;
+}
+
+export interface ICollidedShip {
+  shipId: string;
+  killed: boolean;
+  copper?: number;
+  tree?: number;
+  cotton?: number;
+}

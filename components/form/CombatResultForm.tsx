@@ -16,6 +16,7 @@ import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { formatInventory } from "@/utils/tools";
 import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID } from "@/constant";
+import { ICollidedShip } from "@/interface";
 
 export default function CombatResultForm({
   combatId,
@@ -29,7 +30,7 @@ export default function CombatResultForm({
   const [initiatorRosterId, setInitiatorRosterId] = useState<string>("");
   const [responderRosterId, setResponderRosterId] = useState<string>("");
   const [yourShips, setYourShips] = useState<any[]>([]);
-  const [enemyShips, setEnemyShips] = useState<any[]>([]);
+  const [enemyShips, setEnemyShips] = useState<ICollidedShip[]>([]);
   const [capturedLoots, setCapturedLoots] = useState<any[]>([]);
   const [rewardPoints, setRewardPoints] = useState<number>(0);
   const [combatResultFlag, setCombatResultFlag] = useState<boolean>(false);
@@ -71,7 +72,7 @@ export default function CombatResultForm({
             return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false };
           })
         );
-        const responderShips = await Promise.all(
+        const responderShips:ICollidedShip[] = await Promise.all(
           responder.shipIds.map(async (shipId: string) => {
             const shipInfo = await suiShipInfo({ shipId });
             const { copper, tree, cotton } = formatInventory(shipInfo.inventory);
@@ -84,9 +85,9 @@ export default function CombatResultForm({
         responder.environmentOwned ? setRewardPoints(15) : setRewardPoints(20);
 
         responderShips.forEach((ship) => {
-          captures[0].quantity += ship.copper;
-          captures[1].quantity += ship.tree;
-          captures[2].quantity += ship.cotton;
+          captures[0].quantity += ship.copper || 0;
+          captures[1].quantity += ship.tree || 0;
+          captures[2].quantity += ship.cotton || 0;
         });
         setCapturedLoots(captures);
 
@@ -94,7 +95,7 @@ export default function CombatResultForm({
       }
       // If won as responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0) {
-        const initiatorShips = await Promise.all(
+        const initiatorShips: ICollidedShip[] = await Promise.all(
           initiator.shipIds.map(async (shipId: string) => {
             const shipInfo = await suiShipInfo({ shipId });
             const { copper, tree, cotton } = formatInventory(shipInfo.inventory);
@@ -113,9 +114,9 @@ export default function CombatResultForm({
         initiator.environmentOwned ? setRewardPoints(15) : setRewardPoints(20);
 
         initiatorShips.forEach((ship) => {
-          captures[0].quantity += ship.copper;
-          captures[1].quantity += ship.tree;
-          captures[2].quantity += ship.cotton;
+          captures[0].quantity += ship.copper || 0;
+          captures[1].quantity += ship.tree || 0;
+          captures[2].quantity += ship.cotton || 0;
         });
         setCapturedLoots(captures);
 
@@ -243,7 +244,7 @@ export default function CombatResultForm({
                 <div className="flex items-center">
                   {enemyShips.map((ship) => (
                     <div
-                      key={ship}
+                      key={ship.shipId}
                       className="relative flex-1 aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
                     >
                       {ship.killed && <div className="w-full h-full absolute top-0 left-0 bg-red-600/50" />}
@@ -336,7 +337,7 @@ export default function CombatResultForm({
                 <div className="w-full flex items-center">
                   {enemyShips.map((ship) => (
                     <div
-                      key={ship.id_}
+                      key={ship.shipId}
                       className="relative flex-1 aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
                     >
                       {ship.killed && <div className="w-full h-full absolute top-0 left-0 bg-red-600/50" />}
