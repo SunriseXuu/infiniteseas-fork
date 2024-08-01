@@ -10,6 +10,7 @@ import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { extractMoveAbortCode } from "@/utils/tools";
 import { ITEM_PRODUCTION_CRAFTING, MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
 export default function StartCraftForm({
@@ -83,9 +84,13 @@ export default function StartCraftForm({
         await refetchEnergy();
 
         toast.custom(<TxToast title="Craft started successfully!" digest={digest} />);
-      } else toast.error(`Failed to start crafting: ${error}!`);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to start crafting: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
-      toast.error(`Failed to start crafting: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to start crafting: ${readableErrMsg}!`);
     }
   }
 

@@ -16,6 +16,7 @@ import {
   MAIN_PACKAGE_ID,
 } from "@/constant";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { extractMoveAbortCode } from "@/utils/tools";
 
 export default function HarvestProductForm({
   processId,
@@ -121,9 +122,13 @@ export default function HarvestProductForm({
       if (status === "success") {
         await refetchPlayer();
         toast.custom(<TxToast title="Creation Harvested successfully!" digest={digest} />);
-      } else toast.error(`Failed to harvest creation: ${error}!`);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to harvest creation: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
-      toast.error(`Failed to harvest creation: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to harvest creation: ${readableErrMsg}!`);
     }
   }
 

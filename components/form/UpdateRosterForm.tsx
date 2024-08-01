@@ -10,10 +10,12 @@ import toast from "react-hot-toast";
 import { MainGame } from "@/game/scenes/MainGame";
 
 import { waitForReceipt } from "@/actions/system.action";
-import { MAIN_PACKAGE_ID } from "@/constant";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
+
+import { extractMoveAbortCode } from "@/utils/tools";
+import { MAIN_PACKAGE_ID } from "@/constant";
 
 export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
@@ -46,7 +48,8 @@ export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
       // in the context, which will be shared to all components
       await refetchPlayer();
     } catch (error: any) {
-      toast.error(`Failed to update roster: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to update roster: ${readableErrMsg}!`);
     }
   }
 

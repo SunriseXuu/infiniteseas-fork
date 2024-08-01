@@ -14,7 +14,7 @@ import { suiRosterInfo, suiShipInfo } from "@/actions/ship.action";
 import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { formatInventory } from "@/utils/tools";
+import { extractMoveAbortCode, formatInventory } from "@/utils/tools";
 import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID } from "@/constant";
 import { ICollidedShip } from "@/interface";
 
@@ -31,7 +31,7 @@ export default function CombatResultForm({
   const [responderRosterId, setResponderRosterId] = useState<string>("");
   const [yourShips, setYourShips] = useState<any[]>([]);
   const [enemyShips, setEnemyShips] = useState<ICollidedShip[]>([]);
-  const [capturedLoots, setCapturedLoots] = useState<any[]>([]);
+  const [lootList, setLootList] = useState<any[]>([]);
   const [rewardPoints, setRewardPoints] = useState<number>(0);
   const [combatResultFlag, setCombatResultFlag] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);
@@ -55,7 +55,7 @@ export default function CombatResultForm({
       setInitiatorRosterId(initiator.id_);
       setResponderRosterId(responder.id_);
 
-      const captures = ITEM_CODE_LIST.map((itemId) => {
+      const loot = ITEM_CODE_LIST.map((itemId) => {
         let iconUrl = "";
         if (itemId === 301) iconUrl = "/frontend/resource/copper.png";
         else if (itemId === 200) iconUrl = "/frontend/resource/tree.png";
@@ -72,7 +72,7 @@ export default function CombatResultForm({
             return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false };
           })
         );
-        const responderShips:ICollidedShip[] = await Promise.all(
+        const responderShips: ICollidedShip[] = await Promise.all(
           responder.shipIds.map(async (shipId: string) => {
             const shipInfo = await suiShipInfo({ shipId });
             const { copper, tree, cotton } = formatInventory(shipInfo.inventory);
@@ -85,11 +85,11 @@ export default function CombatResultForm({
         responder.environmentOwned ? setRewardPoints(15) : setRewardPoints(20);
 
         responderShips.forEach((ship) => {
-          captures[0].quantity += ship.copper || 0;
-          captures[1].quantity += ship.tree || 0;
-          captures[2].quantity += ship.cotton || 0;
+          loot[0].quantity += ship.copper || 0;
+          loot[1].quantity += ship.tree || 0;
+          loot[2].quantity += ship.cotton || 0;
         });
-        setCapturedLoots(captures);
+        setLootList(loot);
 
         setCombatResultFlag(true);
       }
@@ -114,11 +114,11 @@ export default function CombatResultForm({
         initiator.environmentOwned ? setRewardPoints(15) : setRewardPoints(20);
 
         initiatorShips.forEach((ship) => {
-          captures[0].quantity += ship.copper || 0;
-          captures[1].quantity += ship.tree || 0;
-          captures[2].quantity += ship.cotton || 0;
+          loot[0].quantity += ship.copper || 0;
+          loot[1].quantity += ship.tree || 0;
+          loot[2].quantity += ship.cotton || 0;
         });
-        setCapturedLoots(captures);
+        setLootList(loot);
 
         setCombatResultFlag(true);
       }
@@ -170,10 +170,10 @@ export default function CombatResultForm({
   }, [combatId]);
 
   // Choice 0 means cancel collect, 1 means collect
-  async function collectCaptureAction(choice: 0 | 1) {
+  async function takeLootAction(choice: 0 | 1) {
     if (!currentPlayerId) return toast.error("Please login first!");
 
-    toast.loading("Collecting captures, it may take a while...");
+    toast.loading("Taking loot, it may take a while...");
 
     try {
       const tx = new Transaction();
@@ -199,10 +199,14 @@ export default function CombatResultForm({
 
       if (status === "success") {
         await refetchPlayer();
-        toast.custom(<TxToast title="Captures collected successfully!" digest={digest} />);
-      } else toast.error(`Failed to collect captures: ${error}!`);
+        toast.custom(<TxToast title="Loot taken successfully!" digest={digest} />);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to take loot: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
-      toast.error(`Failed to collect captures: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to take loot: ${readableErrMsg}!`);
     }
 
     handleCloseModal();
@@ -286,13 +290,13 @@ export default function CombatResultForm({
                 </h2>
 
                 <div className="w-full grid grid-cols-4">
-                  {capturedLoots.map((capture) => (
+                  {lootList.map((loot) => (
                     <div
-                      key={capture.itemId}
+                      key={loot.itemId}
                       className="relative w-full aspect-[1] flex justify-center items-center bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
                     >
-                      <p className="absolute bottom-3 right-6 text-xl">{capture.quantity}</p>
-                      <Image className="w-1/3" src={capture.iconUrl} alt="inventory" width={60} height={60} priority />
+                      <p className="absolute bottom-3 right-6 text-xl">{loot.quantity}</p>
+                      <Image className="w-1/3" src={loot.iconUrl} alt="inventory" width={60} height={60} priority />
                     </div>
                   ))}
 
@@ -359,7 +363,7 @@ export default function CombatResultForm({
               {combatResultFlag && (
                 <div
                   className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center text-2xl cursor-pointer py-3"
-                  onClick={() => collectCaptureAction(1)}
+                  onClick={() => takeLootAction(1)}
                 >
                   Take All
                 </div>
@@ -367,7 +371,7 @@ export default function CombatResultForm({
 
               <div
                 className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center text-2xl cursor-pointer py-3"
-                onClick={() => collectCaptureAction(0)}
+                onClick={() => takeLootAction(0)}
               >
                 {combatResultFlag ? "Give Up" : "Accept"}
               </div>

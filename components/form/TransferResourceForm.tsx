@@ -10,11 +10,14 @@ import toast from "react-hot-toast";
 
 import { MainGame } from "@/game/scenes/MainGame";
 import TxToast from "@/components/shared/TxToast";
+
 import { waitForReceipt } from "@/actions/system.action";
-import { MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
+
+import { extractMoveAbortCode } from "@/utils/tools";
+import { MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
 export default function TransferResourceForm({
   rosterId,
@@ -49,6 +52,9 @@ export default function TransferResourceForm({
       const tx = new Transaction();
 
       const inventory = bcs.vector(bcs.u32()).serialize(ITEM_CODE_LIST).toBytes();
+
+      // These two move calls can be existed at the same time.
+      // Because they are two different directions of transfer.
 
       if (forwardPath.some((quantity) => quantity !== 0)) {
         const quantities = bcs.vector(bcs.u32()).serialize(forwardPath).toBytes();
@@ -90,9 +96,13 @@ export default function TransferResourceForm({
       if (status === "success") {
         await refetchPlayer();
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
-      } else toast.error(`Failed to transfer inventory: ${error}!`);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
-      toast.error(`Failed to transfer inventory: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
     }
   }
 
@@ -113,6 +123,9 @@ export default function TransferResourceForm({
       const tx = new Transaction();
 
       const inventory = bcs.vector(bcs.u32()).serialize(ITEM_CODE_LIST).toBytes();
+
+      // These two move calls can be existed at the same time.
+      // Because they are two different directions of transfer.
 
       if (forwardPath.some((quantity) => quantity !== 0)) {
         const quantities = bcs.vector(bcs.u32()).serialize(forwardPath).toBytes();
@@ -157,11 +170,14 @@ export default function TransferResourceForm({
 
       if (status === "success") {
         await refetchPlayer();
-
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
-      } else toast.error(`Failed to transfer inventory: ${error}!`);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
-      toast.error(`Failed to transfer inventory: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
     }
   }
 

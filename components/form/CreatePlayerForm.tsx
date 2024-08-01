@@ -14,6 +14,7 @@ import { addWalletToQuest } from "@/actions/quest.action";
 import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
+import { extractMoveAbortCode } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
 
 export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModal: () => void }) {
@@ -59,9 +60,13 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
         router.replace("/game");
 
         toast.custom(<TxToast title="New player registered successfully!" digest={digest} />);
-      } else toast.error(`Failed to create new player: ${error}!`);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to create new player: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
-      toast.error(`Failed to create new player: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to create new player: ${readableErrMsg}!`);
     }
 
     handleCloseModal();

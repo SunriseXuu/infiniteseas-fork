@@ -14,6 +14,7 @@ import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { extractMoveAbortCode } from "@/utils/tools";
 import { MAIN_PACKAGE_ID, MAP, MAP_FRIEND_CONFIG, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
 
 export default function ClaimIslandForm({
@@ -57,7 +58,7 @@ export default function ClaimIslandForm({
           tx.object(SKILL_PROCESS_TABLE),
         ],
       });
-      
+
       // tx.moveCall({
       //   target: `${MAIN_PACKAGE_ID}::player_aggregate::nft_holder_claim_island`,
       //   arguments: [
@@ -91,9 +92,13 @@ export default function ClaimIslandForm({
         handleClaimSucceeded(coordinateX, coordinateY);
 
         toast.custom(<TxToast title="Island claimed successfully!" digest={digest} />);
-      } else toast.error(`Failed to claim island: ${error}!`);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to claim island: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
-      toast.error(`Failed to claim island: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to claim island: ${readableErrMsg}}!`);
     }
 
     handleCloseModal();

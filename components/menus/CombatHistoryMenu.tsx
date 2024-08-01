@@ -59,7 +59,7 @@ export default function CombatHistoryMenu({
 
   // Currently, only the last combat can be clicked
   function handleCombatClicked(combatId: string, status: number) {
-    if (status === COMBAT_STATUS.ENDED) return;
+    if (status === COMBAT_STATUS.CLEANED) return;
     showCombatResults(combatId);
   }
 

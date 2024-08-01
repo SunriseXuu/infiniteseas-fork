@@ -11,7 +11,7 @@ import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
 
-import { calculateTimeLeftInSec, formatTimeFromSec } from "@/utils/tools";
+import { calculateTimeLeftInSec, extractMoveAbortCode, formatTimeFromSec } from "@/utils/tools";
 import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
 
 export default function EnergyOnboardingForm() {
@@ -72,9 +72,13 @@ export default function EnergyOnboardingForm() {
       if (status === "success") {
         await initTimeLeft();
         toast.custom(<TxToast title="50 ENERGY token claimed!" digest={digest} />);
-      } else toast.error(`Failed to use the faucet: ${error}!`);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to use the faucet: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
-      toast.error(`Failed to use the faucet: ${error}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to use the faucet: ${readableErrMsg}!`);
     }
   }
 

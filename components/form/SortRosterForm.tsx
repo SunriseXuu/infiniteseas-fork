@@ -10,8 +10,9 @@ import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
-import { MAIN_PACKAGE_ID } from "@/constant";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { extractMoveAbortCode } from "@/utils/tools";
+import { MAIN_PACKAGE_ID } from "@/constant";
 
 export default function SortRosterForm({
   rosterId,
@@ -40,7 +41,7 @@ export default function SortRosterForm({
         .vector(bcs.u64())
         .serialize(Array.from({ length: newRosterShipIds.length }, (_, i) => i))
         .toBytes();
-      const shipIds = bcs.vector(bcs.address()).serialize(newRosterShipIds).toBytes();
+      const shipIds = bcs.vector(bcs.u256()).serialize(newRosterShipIds).toBytes();
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_aggregate::adjust_ships_position`,
@@ -56,9 +57,13 @@ export default function SortRosterForm({
         await refetchPlayer();
 
         toast.custom(<TxToast title="Roster sorted successfully!" digest={digest} />);
-      } else toast.error(`Failed to sort the roster: ${error}!`);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to sort the roster: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
-      toast.error(`Failed to sort the roster: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to sort the roster: ${readableErrMsg}!`);
     }
   }
 

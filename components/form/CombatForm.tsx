@@ -12,10 +12,12 @@ import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
-import { MAIN_PACKAGE_ID } from "@/constant";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
+
+import { extractMoveAbortCode } from "@/utils/tools";
+import { MAIN_PACKAGE_ID } from "@/constant";
 
 export default function CombatForm({
   handleAfterCombat,
@@ -74,9 +76,13 @@ export default function CombatForm({
         handleAfterCombat(created[0].reference.objectId);
 
         toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
-      } else toast.error(`Failed to execute combat: ${error}!`);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to execute combat: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
-      toast.error(`Failed to execute combat: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to execute combat: ${readableErrMsg}!`);
     }
 
     handleCloseModal();

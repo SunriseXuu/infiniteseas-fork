@@ -1,3 +1,5 @@
+import { ABORT_MAP } from "@/constant/MoveAbortCode";
+
 export function formatSui(amount: string): number {
   // Check if the input is a valid number string
   if (!/^\d+$/.test(amount)) throw new Error("Invalid input: must be a number or numeric string");
@@ -78,4 +80,26 @@ export function truncateString(input: string): string {
 
 export async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function extractMoveAbortCode(abortMsg: string): string {
+  const identifierRegex = /Identifier\("(.+?)"\)/;
+  const codeRegex = /MoveAbort.+,\s(\d+)\)/;
+
+  const identifierMatch = abortMsg.match(identifierRegex);
+  const codeMatch = abortMsg.match(codeRegex);
+
+  const identifier = identifierMatch ? identifierMatch[1] : undefined;
+  const code = codeMatch ? codeMatch[1] : undefined;
+
+  if (!(identifier && code && ABORT_MAP[identifier] && ABORT_MAP[identifier][code]))
+    return "An unknown error has occurred, please contact the administrator";
+
+  const abortCode = ABORT_MAP[identifier][code];
+  return abortCode
+    .substring(1) // Remove the leading 'E'
+    .replace(/([A-Z])/g, " $1") // Add a space before each uppercase letter
+    .trim() // Trim any leading/trailing whitespace
+    .toLowerCase()
+    .replace(/^\w/, (c) => c.toUpperCase());
 }

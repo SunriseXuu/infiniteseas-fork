@@ -10,6 +10,7 @@ import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { extractMoveAbortCode } from "@/utils/tools";
 import { ITEM_CREATION_MINING, ITEM_CREATION_WOODING, ITEM_PRODUCTION_FARMING, MAIN_PACKAGE_ID } from "@/constant";
 
 export default function StartProductForm({
@@ -121,9 +122,13 @@ export default function StartProductForm({
         await refetchEnergy();
 
         toast.custom(<TxToast title="Creation started successfully!" digest={digest} />);
-      } else toast.error(`Failed to start creation: ${error}!`);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to start creation: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
-      toast.error(`Failed to start creation: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to start creation: ${readableErrMsg}!`);
     }
   }
 

@@ -13,8 +13,9 @@ import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
-import { MAIN_PACKAGE_ID } from "@/constant";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { extractMoveAbortCode } from "@/utils/tools";
+import { MAIN_PACKAGE_ID } from "@/constant";
 
 export default function TransferShipForm({
   fromRosterId,
@@ -37,7 +38,7 @@ export default function TransferShipForm({
     if (!currentPlayerId) return toast.error("Please login first!");
 
     // Validation when the action is adding
-    if (actionFlag && toPosition >= 4) return toast.error("A roster can only contain 4 ships!");
+    if (actionFlag && toPosition >= 4) return toast.error("A roster can contain up to 4 ships only!");
     else if (actionFlag && !shipId) return toast.error("No ship is available from your Unassigned Roster!");
 
     toast.loading("Ship transferring, it may take a while...");
@@ -67,9 +68,13 @@ export default function TransferShipForm({
         await refetchPlayer();
 
         toast.custom(<TxToast title="Ship transferred successfully!" digest={digest} />);
-      } else toast.error(`Failed to transfer ship: ${error}!`);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to transfer ship: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
-      toast.error(`Failed to transfer ship: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to transfer ship: ${readableErrMsg}!`);
     }
   }
 

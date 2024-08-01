@@ -67,21 +67,24 @@ export default function page() {
   }
 
   async function claimMove() {
-    if (!currentAccount?.address) return;
+    if (!currentAccount) return;
+    toast.loading("Claiming MOVE token...");
 
     try {
-      toast.loading("Claiming MOVE token...");
-
       // TODO: This one is for Sui Testnet
       await requestSuiFromFaucetV0({
         host: getFaucetHost("testnet"),
         recipient: currentAccount.address,
       });
 
-      toast.success("One MOVE token claimed!");
+      toast.success("1 MOVE token claimed!");
     } catch (error: any) {
-      toast.error("Failed to claim MOVE token! Please do this later.");
+      toast.error("Failed to claim MOVE token! Please come back later.");
     }
+  }
+
+  function handleNoWallet(code: string) {
+    if (code === "NO_WALLET") setNoWalletFlag(true);
   }
 
   return (
@@ -93,6 +96,7 @@ export default function page() {
       {/* No wallet menu */}
       {noWalletFlag && <NoWalletMenu handleCloseModal={() => setNoWalletFlag(false)} />}
 
+      {/* Create new player */}
       {newPlayerFlag && <CreatePlayerForm handleCloseModal={() => setNewPlayerFlag(false)} />}
 
       {!faucetMenuFlag ? (
@@ -119,7 +123,7 @@ export default function page() {
                 {!pending ? (
                   <>
                     <ConnectWalletForm
-                      handleConnectError={() => setNoWalletFlag(true)}
+                      handleNoWallet={handleNoWallet}
                       handleNewPlayer={() => setNewPlayerFlag(true)}
                       handlePending={(flag) => setPending(flag)}
                     />
@@ -154,6 +158,7 @@ export default function page() {
                     <h2 className="text-3xl font-bold">Infinite Seas Faucet</h2>
                     <Image src="/frontend/onboarding/skeleton-right.png" alt="bone" width={100} height={25} priority />
                   </div>
+
                   <Image
                     className="w-full"
                     src="/frontend/onboarding/stick.png"
@@ -162,6 +167,7 @@ export default function page() {
                     height={25}
                     priority
                   />
+
                   <p className="text-sm text-[#FFCD92]">Only for Infinite Sea Batch 0 NFT holders</p>
                 </div>
 

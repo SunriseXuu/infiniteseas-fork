@@ -8,11 +8,11 @@ import { getCurrentPlayerId } from "@/actions/player.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 
 export default function ConnectWalletForm({
-  handleConnectError,
+  handleNoWallet,
   handleNewPlayer,
   handlePending,
 }: {
-  handleConnectError: () => void;
+  handleNoWallet: (code: string) => void;
   handleNewPlayer: () => void;
   handlePending: (flag: boolean) => void;
 }) {
@@ -31,6 +31,14 @@ export default function ConnectWalletForm({
 
       const { accounts } = await connectAsync({ wallet: wallets[0] });
 
+      // If on a wrong network
+      if (!accounts[0].chains.includes("sui:testnet")) {
+        handlePending(false);
+        return toast.error(
+          "Your wallet is connected to a different network. Please switch to `Sui Testnet` manually in your wallet plugin."
+        );
+      }
+
       setTimeout(() => {
         toast.loading("Loading your data and assets... it may take a while please be patient and wait!");
       }, 6000);
@@ -44,12 +52,12 @@ export default function ConnectWalletForm({
         toast.success("Welcome aboard, Captain!");
         router.replace("/game");
       } else {
-        toast("Seems you are a new player, please create your profile.");
+        toast("Seems like you are a new player, please create your profile.");
         handleNewPlayer();
       }
     } catch (error: any) {
       toast.error("Failed to connect your wallet!");
-      handleConnectError();
+      if (error.message === "Cannot read properties of undefined (reading 'features')") handleNoWallet("NO_WALLET");
     }
   }
 

@@ -22,7 +22,7 @@ import { getSailDurationAndCost } from "@/actions/ship.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
-import { formatSui } from "@/utils/tools";
+import { extractMoveAbortCode, formatSui } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { ISailCost } from "@/interface";
 
@@ -62,6 +62,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
   ]);
 
   async function sailAction() {
+    if (sailingCost.durationLeft === 0) return;
     if (!currentPlayerId) return toast.error("Please login first!");
 
     toast.loading("Starting sailing, it may take a while...");
@@ -106,12 +107,14 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
         // EventBus.emit(GameEventType.ConfirmedSailing);
         toast.custom(<TxToast title="Sailing started successfully!" digest={digest} />);
         endSail(true);
-      } else {
-        toast.error(`Failed to start sailing: ${error}!`);
+      } else if (error) {
+        const readableErrMsg = extractMoveAbortCode(error);
+        toast.error(`Failed to start sailing: ${readableErrMsg}!`);
         endSail();
       }
     } catch (error: any) {
-      toast.error(`Failed to start sailing: ${error.message}!`);
+      const readableErrMsg = extractMoveAbortCode(error.message);
+      toast.error(`Failed to start sailing: ${readableErrMsg}!`);
       endSail();
     }
   }
@@ -127,17 +130,29 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
               <p>
                 Destination: (X: {x}, Y: {y})
               </p>
-              <p>Costs {formatSui(sailingCost.energyCost.toString())} energy token</p>
-              <p>{sailingCost?.durationLeft} seconds duration</p>
+
+              {sailingCost.durationLeft > 0 ? (
+                <>
+                  <p>Costs {formatSui(sailingCost.energyCost.toString())} energy token</p>
+                  <p>{sailingCost.durationLeft} seconds duration</p>
+                </>
+              ) : (
+                <>
+                  <p>Too closed to sail</p>
+                  <p>Please select another destination</p>
+                </>
+              )}
             </div>
 
             <div className="flex w-full items-center">
-              <div
-                className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
-                onClick={sailAction}
-              >
-                Yes
-              </div>
+              {sailingCost.durationLeft > 0 && (
+                <div
+                  className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
+                  onClick={sailAction}
+                >
+                  Sail
+                </div>
+              )}
 
               <div
                 className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
@@ -146,7 +161,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
                   setSailDestinationCoordinate(null);
                 }}
               >
-                No
+                Cancel
               </div>
             </div>
           </>
