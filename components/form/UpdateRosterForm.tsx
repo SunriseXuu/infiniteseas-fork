@@ -20,11 +20,13 @@ import { MAIN_PACKAGE_ID } from "@/constant";
 export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, refetchPlayer } = useGlobalContext();
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
   const { gameRef } = useGameContext();
 
   async function updateRosterAction() {
     if (!currentPlayerId) return;
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
 
@@ -51,6 +53,8 @@ export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to update roster: ${readableErrMsg}!`);
     }
+
+    toggleTxLock();
   }
 
   // TODO: this components can be integrated with other UI, or used with special use case

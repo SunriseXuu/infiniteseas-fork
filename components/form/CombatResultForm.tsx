@@ -38,7 +38,7 @@ export default function CombatResultForm({
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, playerRosters, refetchPlayer } = useGlobalContext();
+  const { txLock, currentPlayerId, playerRosters, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   // Init combat results
   useEffect(() => {
@@ -172,6 +172,8 @@ export default function CombatResultForm({
   // Choice 0 means cancel collect, 1 means collect
   async function takeLootAction(choice: 0 | 1) {
     if (!currentPlayerId) return toast.error("Please login first!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     toast.loading("Taking loot, it may take a while...");
 
@@ -193,7 +195,7 @@ export default function CombatResultForm({
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -210,6 +212,7 @@ export default function CombatResultForm({
     }
 
     handleCloseModal();
+    toggleTxLock();
   }
 
   return (

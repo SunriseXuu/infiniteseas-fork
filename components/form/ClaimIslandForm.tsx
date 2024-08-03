@@ -33,12 +33,14 @@ export default function ClaimIslandForm({
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, refetchPlayer } = useGlobalContext();
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   const { x, y } = getLocalCoordinate(coordinateX, coordinateY);
 
   async function claimIslandAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     toast.loading("Claiming the island, it may take a while...");
 
@@ -75,7 +77,7 @@ export default function ClaimIslandForm({
       // });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -102,6 +104,7 @@ export default function ClaimIslandForm({
     }
 
     handleCloseModal();
+    toggleTxLock();
   }
 
   return (

@@ -11,6 +11,7 @@ import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
 
+import { useGlobalContext } from "@/context/GlobalContext";
 import { calculateTimeLeftInSec, extractMoveAbortCode, formatTimeFromSec } from "@/utils/tools";
 import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
 
@@ -21,6 +22,8 @@ export default function EnergyOnboardingForm() {
 
   const currentAccount = useCurrentAccount();
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
+
+  const { txLock, toggleTxLock } = useGlobalContext();
 
   const initTimeLeft = useCallback(async () => {
     if (!currentAccount?.address) return;
@@ -53,6 +56,8 @@ export default function EnergyOnboardingForm() {
   async function faucetAction() {
     if (!currentAccount?.address) return toast.error("Please connect your wallet first!");
     if (timeLeftInSec > 0) return toast.error(`You can only claim this after ${formatTimeFromSec(timeLeftInSec)}.`);
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     toast.loading("Requesting testnet energy coins, it may take a while...");
 
@@ -65,7 +70,7 @@ export default function EnergyOnboardingForm() {
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -80,6 +85,8 @@ export default function EnergyOnboardingForm() {
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to use the faucet: ${readableErrMsg}!`);
     }
+
+    toggleTxLock();
   }
 
   return (

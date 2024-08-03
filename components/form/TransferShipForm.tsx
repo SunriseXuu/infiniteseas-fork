@@ -32,7 +32,7 @@ export default function TransferShipForm({
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, refetchPlayer } = useGlobalContext();
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   async function transferAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -40,6 +40,9 @@ export default function TransferShipForm({
     // Validation when the action is adding
     if (actionFlag && toPosition >= 4) return toast.error("A roster can contain up to 4 ships only!");
     else if (actionFlag && !shipId) return toast.error("No ship is available from your Unassigned Roster!");
+
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     toast.loading("Ship transferring, it may take a while...");
 
@@ -60,7 +63,7 @@ export default function TransferShipForm({
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -76,6 +79,8 @@ export default function TransferShipForm({
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to transfer ship: ${readableErrMsg}!`);
     }
+
+    toggleTxLock();
   }
 
   return (

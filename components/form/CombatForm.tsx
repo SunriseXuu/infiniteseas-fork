@@ -33,12 +33,14 @@ export default function CombatForm({
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, refetchPlayer } = useGlobalContext();
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
   const { collidedRosters, setCollidedRosters, gameRef } = useGameContext();
 
   async function combatAction() {
     if (!collidedRosters?.initiatorRosterId || !collidedRosters?.responderRosterId) return;
     if (!currentPlayerId) return toast.error("Please login first!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     toast.loading("Starting combat, it may take a while...");
 
@@ -69,7 +71,7 @@ export default function CombatForm({
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       // TODO? Get the events initiating a battle from combatForm to get result and show the animation
       const { created, events, status, error } = await waitForReceipt({ digest });
@@ -101,6 +103,7 @@ export default function CombatForm({
     }
 
     handleCloseModal();
+    toggleTxLock();
   }
 
   // Check if any of the roster belongs to me or not

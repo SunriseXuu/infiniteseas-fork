@@ -23,7 +23,7 @@ export default function EnergyFaucetForm() {
   const currentAccount = useCurrentAccount();
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, refetchEnergy } = useGlobalContext();
+  const { txLock, currentPlayerId, toggleTxLock, refetchEnergy } = useGlobalContext();
 
   const initTimeLeft = useCallback(async () => {
     if (!currentAccount) return;
@@ -34,7 +34,7 @@ export default function EnergyFaucetForm() {
 
     setStartedAt(grantedAt);
     setTimeLeftInSec(timeInSec);
-    
+
     setPending(false);
   }, [currentAccount]);
 
@@ -57,6 +57,8 @@ export default function EnergyFaucetForm() {
     if (pending) return;
     if (!currentPlayerId) return toast.error("Please login first!");
     if (timeLeftInSec > 0) return toast.error(`You can only claim this after ${formatTimeFromSec(timeLeftInSec)}.`);
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     toast.loading("Requesting testnet energy coins, it may take a while...");
 
@@ -69,7 +71,7 @@ export default function EnergyFaucetForm() {
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -86,6 +88,8 @@ export default function EnergyFaucetForm() {
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to use the faucet: ${readableErrMsg}!`);
     }
+
+    toggleTxLock();
   }
 
   return (

@@ -93,7 +93,7 @@ export function extractMoveAbortCode(abortMsg: string): string {
   const code = codeMatch ? codeMatch[1] : undefined;
 
   if (!(identifier && code && ABORT_MAP[identifier] && ABORT_MAP[identifier][code]))
-    return "An unknown error has occurred, please contact the administrator";
+    return "An unknown error occurred, please try again later. If the issue persists, contact the administrator";
 
   const abortCode = ABORT_MAP[identifier][code];
   return abortCode

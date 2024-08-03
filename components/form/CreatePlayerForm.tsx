@@ -25,7 +25,7 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
   const currentAccount = useCurrentAccount();
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { refetchPlayer, refetchEnergy } = useGlobalContext();
+  const { txLock, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
 
   useEffect(() => {
     if (!currentAccount) return;
@@ -35,6 +35,8 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
 
   async function createAction() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     toast.loading("Creating a new player, it may take a while...");
 
@@ -47,7 +49,7 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       const { created, status, error } = await waitForReceipt({ digest });
 
@@ -57,9 +59,8 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
         await refetchPlayer(undefined, created[0].reference.objectId);
         await refetchEnergy();
 
-        router.replace("/game");
-
         toast.custom(<TxToast title="New player registered successfully!" digest={digest} />);
+        router.replace("/game");
       } else if (error) {
         const readableErrMsg = extractMoveAbortCode(error);
         toast.error(`Failed to create new player: ${readableErrMsg}!`);
@@ -70,6 +71,7 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
     }
 
     handleCloseModal();
+    toggleTxLock();
   }
 
   return (
