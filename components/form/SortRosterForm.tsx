@@ -23,7 +23,7 @@ export default function SortRosterForm({
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, refetchPlayer } = useGlobalContext();
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   // The execution logic of the contract function is to sequentially execute the
   // "ship position adjustment commands" composed of the parameters shipIds and positions.
@@ -31,6 +31,8 @@ export default function SortRosterForm({
   // all the ships' positions in the roster in order into the shipIds and positions arrays.
   async function sortAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     toast.loading("Sorting the roster, it may take a while...");
 
@@ -49,7 +51,7 @@ export default function SortRosterForm({
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -65,14 +67,16 @@ export default function SortRosterForm({
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to sort the roster: ${readableErrMsg}!`);
     }
+
+    toggleTxLock();
   }
 
   return (
     <button
       className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
       type="button"
-      onClick={sortAction}
-      // onClick={() => toast("This feature is coming soon!")}
+      // onClick={sortAction}
+      onClick={() => toast("This feature is coming soon!")}
     >
       Sort
     </button>

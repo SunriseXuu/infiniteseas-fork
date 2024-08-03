@@ -47,7 +47,7 @@ export default function ActionQueue() {
       };
     });
 
-    setProductQueue(queue);
+    setProductQueue(queue.reverse());
   }, [skillProcesses]);
 
   // Rosters watcher for sailing countdown

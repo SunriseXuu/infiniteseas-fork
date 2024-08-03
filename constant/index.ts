@@ -1,4 +1,8 @@
-export const SUI_TESTNET_JSON_RPC = "https://fullnode.testnet.sui.io/";
+import { getFullnodeUrl } from "@mysten/sui/client";
+
+// export const SUI_TESTNET_JSON_RPC = "https://fullnode.testnet.sui.io/";
+// export const SUI_TESTNET_JSON_RPC = "https://sui-api.rpcpool.com/";
+export const SUI_TESTNET_JSON_RPC = getFullnodeUrl("testnet");
 export const MOVEMENT_M2_DEVNET_JSON_RPC = "https://sui.devnet.m2.movementlabs.xyz:443";
 export const INDEXER_BASE_URL = "http://ec2-34-222-163-11.us-west-2.compute.amazonaws.com:8090/api";
 export const QUEST_BASE_URL = "http://34.83.252.6:3000";

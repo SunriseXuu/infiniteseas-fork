@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
-import { useCurrentWallet } from '@mysten/dapp-kit';
+import { useCurrentWallet } from "@mysten/dapp-kit";
+import toast from "react-hot-toast";
 
 import { EventBus } from "@/game/EventBus";
 import { getWorldCoordinate, getWorldDistance } from "@/game/utils/math";
@@ -16,7 +16,7 @@ import ActionQueue from "@/components/shared/ActionQueue";
 import IslandMenu from "@/components/menus/IslandMenu";
 import ShipsMenu from "@/components/menus/ShipsMenu";
 import CombatHistoryMenu from "@/components/menus/CombatHistoryMenu";
-import DailyQuestMenu from "@/components/menus/DailyQuestMenu";
+import QuestsMenu from "@/components/menus/QuestsMenu";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
 import CombatForm from "@/components/form/CombatForm";
 import CombatResultForm from "@/components/form/CombatResultForm";
@@ -30,6 +30,16 @@ import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
 
 export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsland[]; rosters: IRoster[] }) {
+  const router = useRouter();
+
+  // Contexts
+  const { currentPlayerId, currentPlayerInfo, playerRosters } = useGlobalContext();
+  const { setSailDestinationCoordinate, setCollidedRosters } = useGameContext();
+
+  // Connection hook
+  const { connectionStatus } = useCurrentWallet();
+  if (connectionStatus !== "connected" || !currentPlayerId) return router.replace("/");
+
   // Selected island's info
   const [islandOwnerId, setIslandOwnerId] = useState<string>("");
   const [islandOwnerName, setIslandOwnerName] = useState<string>("");
@@ -43,9 +53,6 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const [oreLeft, setOreLeft] = useState<number>(0);
   const [woodLeft, setWoodLeft] = useState<number>(0);
   const [seedsLeft, setSeedsLeft] = useState<number>(0);
-  const [copperLeft, setCopperLeft] = useState<number>(0);
-  const [logLeft, setLogLeft] = useState<number>(0);
-  const [cottonLeft, setCottonLeft] = useState<number>(0);
 
   // Combat data
   const [currentCombatId, setCurrentCombatId] = useState<string>("");
@@ -59,25 +66,12 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const [combatFormFlag, setCombatFormFlag] = useState<boolean>(false);
   const [combatResultFlag, setCombatResultFlag] = useState<boolean>(false);
   const [combatHistoryFlag, setCombatHistoryFlag] = useState<boolean>(false);
-  const [dailyQuestFlag, setDailyQuestFlag] = useState<boolean>(false);
-
-  const router = useRouter();
-
-  // Contexts
-  const { currentPlayerId, currentPlayerInfo, skillProcesses, playerRosters } = useGlobalContext();
-  const { setSailDestinationCoordinate, setCollidedRosters } = useGameContext();
-
-  //connection hook
-  const { connectionStatus } = useCurrentWallet();
+  const [questsMenuFlag, setQuestsMenuFlag] = useState<boolean>(false);
 
   // Use useRef to store the latest data that we need
   const islandsInfoRef = useRef<IIsland[]>([]);
   const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
 
-  if (connectionStatus !== 'connected'|| !currentPlayerId) {
-    router.replace("/");
-    return;
-  }
   const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
 
   // Check if any of the rosters ship is damaged or not
@@ -94,13 +88,12 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   useEffect(() => {
     islandsInfoRef.current = islandsInfo;
     currentPlayerInfoRef.current = currentPlayerInfo;
-  }, [islandsInfo, currentPlayerInfo]);
 
-  // Skill processes watcher
-  useEffect(() => {
-    setCurrentPlayerResources();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [skillProcesses]);
+    const { ore, wood, seed } = formatResource(currentPlayerInfoRef.current.inventory);
+    setOreLeft(ore);
+    setWoodLeft(wood);
+    setSeedsLeft(seed);
+  }, [islandsInfo, currentPlayerInfo]);
 
   // Menus toggler
   useEffect(() => {
@@ -225,7 +218,10 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     setIslandTopbarFlag(false);
     setShipsMenuFlag(false);
 
-    setCurrentPlayerResources();
+    const { ore, wood, seed } = formatResource(currentPlayerInfoRef.current.inventory);
+    setOreLeft(ore);
+    setWoodLeft(wood);
+    setSeedsLeft(seed);
 
     let count = 0;
     const rosters = await suiPlayerRosters({ playerId: currentPlayerId });
@@ -244,14 +240,14 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
   // Click combat history button
   function handleCombatHistoryClicked() {
-    if (dailyQuestFlag) return;
+    if (questsMenuFlag) return;
     setCombatHistoryFlag(true);
   }
 
-  // Click daily quest button
-  function HandleDailyQuestClicked() {
+  // Click quest button
+  function HandleQuestsClicked() {
     if (combatHistoryFlag) return;
-    setDailyQuestFlag(true);
+    setQuestsMenuFlag(true);
   }
 
   // A temporary way to rerender owner after an island is claimed
@@ -265,24 +261,11 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     handleIslandClicked(coordinateX, coordinateY);
   }
 
-  function setCurrentPlayerResources() {
-    if (!currentPlayerInfoRef.current) return;
-
-    currentPlayerInfoRef.current.inventory.forEach((inv: any) => {
-      if (inv.fields.item_id === 2000000003) setOreLeft(inv.fields.quantity);
-      else if (inv.fields.item_id === 2000000001) setWoodLeft(inv.fields.quantity);
-      else if (inv.fields.item_id === 2) setSeedsLeft(inv.fields.quantity);
-      else if (inv.fields.item_id === 301) setCopperLeft(inv.fields.quantity);
-      else if (inv.fields.item_id === 200) setLogLeft(inv.fields.quantity);
-      else if (inv.fields.item_id === 102) setCottonLeft(inv.fields.quantity);
-    });
-  }
-
   return (
     <>
       <NavItems
         getCombatHistoryClicked={handleCombatHistoryClicked}
-        getDailyQuestClicked={HandleDailyQuestClicked}
+        getQuestsClicked={HandleQuestsClicked}
         getIslandClicked={handleIslandCardClicked}
         getShipsClicked={handleShipsClicked}
       />
@@ -296,7 +279,6 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
         />
       )}
 
-      {/* Single topbar for checking other island */}
       {(islandMenuFlag || islandTopbarFlag) && (
         <IslandTopbar
           islandOwnerId={islandOwnerId}
@@ -310,17 +292,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
         />
       )}
 
-      {/* Island Menu */}
-      {islandMenuFlag && (
-        <IslandMenu
-          oreLeft={oreLeft}
-          woodLeft={woodLeft}
-          seedsLeft={seedsLeft}
-          copperLeft={copperLeft}
-          logLeft={logLeft}
-          cottonLeft={cottonLeft}
-        />
-      )}
+      {islandMenuFlag && <IslandMenu />}
 
       {actionQueueFlag && <ActionQueue />}
 
@@ -349,7 +321,8 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
         />
       )}
 
-      {dailyQuestFlag && <DailyQuestMenu handleCloseMenu={() => setDailyQuestFlag(false)} />}
+      {questsMenuFlag && <QuestsMenu handleCloseMenu={() => setQuestsMenuFlag(false)} />}
+
       <Game
         rosters={rosters}
         currentRosterIds={currentRosterIds}

@@ -41,7 +41,9 @@ export default function InventoryMenu({
           key={space.id}
           className="w-full aspect-[1] relative flex justify-center items-center border-2 border-transparent bg-center bg-no-repeat bg-frame-sm bg-[length:100%_100%] cursor-pointer"
         >
-          {space.iconUrl && <Image className="w-1/2" src={space.iconUrl} alt="resource-icon" width={100} height={100} priority />}
+          {space.iconUrl && (
+            <Image className="w-1/2" src={space.iconUrl} alt="resource-icon" width={100} height={100} priority />
+          )}
           <span className="absolute bottom-1 right-2">{space.count}</span>
         </div>
       ))}

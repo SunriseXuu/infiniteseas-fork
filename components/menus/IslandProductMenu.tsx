@@ -4,7 +4,18 @@ import { useState } from "react";
 import Image from "next/image";
 
 import StartProductForm from "@/components/form/StartProductForm";
-import { productImgs, unlockedProductImgs } from "@/constant/mappings";
+
+const productImgs = {
+  ore: "/frontend/resource/copper.png",
+  wood: "/frontend/resource/tree.png",
+  seed: "/frontend/resource/cotton.png",
+} as any;
+
+const unlockedProductImgs = {
+  ore: "/frontend/product/copper-locked.png",
+  wood: "/frontend/product/tree-locked.png",
+  seed: "/frontend/product/cotton-locked.png",
+} as any;
 
 export default function IslandProductMenu({
   productType,

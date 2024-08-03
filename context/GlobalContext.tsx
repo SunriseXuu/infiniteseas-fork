@@ -7,9 +7,11 @@ import { getCurrentPlayerId, suiPlayerInfo, suiPlayerRosters, suiPlayerSkillProc
 import { suixEnergyCoins } from "@/actions/coin.action";
 
 import { formatSui } from "@/utils/tools";
-import { IIsland, IRoster } from "@/interface";
+import { IRoster } from "@/interface";
 
 type GlobalContextType = {
+  txLock: boolean;
+  toggleTxLock: () => void;
   currentPlayerId: string;
   currentPlayerInfo?: any;
   skillProcesses: any[];
@@ -30,6 +32,9 @@ export function useGlobalContext(): GlobalContextType {
 }
 
 export default function GlobalContextProvider({ children }: { children: React.ReactNode }) {
+  // Allow users to send transactions serially only.
+  const [txLock, setTxLock] = useState<boolean>(false);
+
   const [currentPlayerId, setCurrentPlayerId] = useState<string>("");
   const [currentPlayerInfo, setCurrentPlayerInfo] = useState<any>();
   const [skillProcesses, setSkillProcesses] = useState<any[]>([]);
@@ -39,6 +44,10 @@ export default function GlobalContextProvider({ children }: { children: React.Re
   const [energyBalance, setEnergyBalance] = useState<number>(0);
 
   const currentAccount = useCurrentAccount();
+
+  function toggleTxLock() {
+    setTxLock((prev) => !prev);
+  }
 
   async function refetchPlayer(playerAddr?: string, newPlayerId?: string) {
     let address = "";
@@ -81,6 +90,8 @@ export default function GlobalContextProvider({ children }: { children: React.Re
   return (
     <GlobalContext.Provider
       value={{
+        txLock,
+        toggleTxLock,
         currentPlayerId,
         currentPlayerInfo,
         skillProcesses,

@@ -34,19 +34,21 @@ export default function TransferResourceForm({
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, refetchPlayer } = useGlobalContext();
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
   const { gameRef } = useGameContext();
 
   // This action can transfer inventory among ships.
   // Only ships belong to one roster can execute this action.
   async function transferBetweenShipsAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
-
     if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
-    toast.loading("Inventory transferring, it may take a while...");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     const forwardPath: number[] = transferPath.map((path) => (path.quantity > 0 ? path.quantity : 0));
     const reversePath: number[] = transferPath.map((path) => (path.quantity < 0 ? Math.abs(path.quantity) : 0));
+
+    toast.loading("Inventory transferring, it may take a while...");
 
     try {
       const tx = new Transaction();
@@ -89,7 +91,7 @@ export default function TransferResourceForm({
       }
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -104,20 +106,25 @@ export default function TransferResourceForm({
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
     }
+
+    toggleTxLock();
   }
 
   // Inventory on the player's own ships docked near their island can be transferred to their island.
   // Similarly, players can transfer inventory from their island to their ships docked nearby.
   async function transferBetweenIslandAndShipsAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
-    toast.loading("Inventory transferring, it may take a while...");
 
     const forwardPath: number[] = transferPath.map((path) => (path.quantity > 0 ? path.quantity : 0));
     const reversePath: number[] = transferPath.map((path) => (path.quantity < 0 ? Math.abs(path.quantity) : 0));
 
     const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
+
+    toast.loading("Inventory transferring, it may take a while...");
 
     try {
       const tx = new Transaction();
@@ -164,7 +171,7 @@ export default function TransferResourceForm({
       }
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -179,6 +186,8 @@ export default function TransferResourceForm({
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
     }
+
+    toggleTxLock();
   }
 
   return (

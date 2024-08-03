@@ -30,15 +30,16 @@ export default function StartProductForm({
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, skillProcesses, energyObjectIds, energyBalance, refetchPlayer, refetchEnergy } =
-    useGlobalContext();
-
-  function getProductName() {
-    if (productType === "ore") return "Ore";
-    else if (productType === "wood") return "Wood";
-    else if (productType === "seed") return "Seeds";
-    else return "Unknown Product";
-  }
+  const {
+    txLock,
+    currentPlayerId,
+    skillProcesses,
+    energyObjectIds,
+    energyBalance,
+    toggleTxLock,
+    refetchPlayer,
+    refetchEnergy,
+  } = useGlobalContext();
 
   async function startProductAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -51,7 +52,7 @@ export default function StartProductForm({
     if (productType === "ore") {
       if (Number(batchSize) > oreLeft) return toast.error("Not enough ore left!");
       if (Number(batchSize) > energyBalance)
-        return toast.error("You don't have enough energy coin, please claim it first!");
+        return toast.error("You don't have enough energy coin, please claim some first!");
 
       const miningProcess = skillProcesses.filter((process) => process.skillType === 3)[0];
       if (!miningProcess?.completed)
@@ -66,7 +67,7 @@ export default function StartProductForm({
     else if (productType === "wood") {
       if (Number(batchSize) > woodLeft) return toast.error("Not enough wood left!");
       if (Number(batchSize) > energyBalance)
-        return toast.error("You don't have enough energy coin, please claim it first!");
+        return toast.error("You don't have enough energy coin, please claim some first!");
 
       const woodCuttingProcess = skillProcesses.filter((process) => process.skillType === 1)[0];
       if (!woodCuttingProcess.completed)
@@ -81,7 +82,7 @@ export default function StartProductForm({
     else if (productType === "seed") {
       if (Number(batchSize) > seedsLeft) return toast.error("Not enough cotton seed left!");
       if (Number(batchSize) * 5 > energyBalance)
-        return toast.error("You don't have enough energy coin, please claim it first!");
+        return toast.error("You don't have enough energy coin, please claim some first!");
 
       const seedingProcesses: any[2] = skillProcesses.filter((process) => process.skillType === 0);
       if (seedingProcesses[0].completed) skillProcessId = seedingProcesses[0].id_;
@@ -92,8 +93,10 @@ export default function StartProductForm({
       itemFormulaId = ITEM_PRODUCTION_FARMING;
     }
 
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
+
     toast.loading("Starting creation, it may take a while...");
-    handleCloseModal();
 
     try {
       const tx = new Transaction();
@@ -113,7 +116,7 @@ export default function StartProductForm({
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -130,6 +133,16 @@ export default function StartProductForm({
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to start creation: ${readableErrMsg}!`);
     }
+
+    handleCloseModal();
+    toggleTxLock();
+  }
+
+  function getProductName() {
+    if (productType === "ore") return "Ore";
+    else if (productType === "wood") return "Wood";
+    else if (productType === "seed") return "Seeds";
+    else return "Unknown";
   }
 
   return (

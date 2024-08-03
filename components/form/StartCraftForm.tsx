@@ -32,8 +32,16 @@ export default function StartCraftForm({
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, skillProcesses, energyObjectIds, energyBalance, refetchPlayer, refetchEnergy } =
-    useGlobalContext();
+  const {
+    txLock,
+    currentPlayerId,
+    skillProcesses,
+    energyObjectIds,
+    energyBalance,
+    toggleTxLock,
+    refetchPlayer,
+    refetchEnergy,
+  } = useGlobalContext();
 
   async function startCraftAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -48,10 +56,12 @@ export default function StartCraftForm({
       return toast.error("Please wait for the end of the crafting process and harvest first!");
     const processId = craftingProcess.id_;
 
-    if (energyBalance < 5) return toast.error("You don't have enough energy coin, please claim it first!");
+    if (energyBalance < 5) return toast.error("You don't have enough energy coin, please claim some first!");
+
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     toast.loading("Starting crafting, it may take a while...");
-    handleCloseModal();
 
     try {
       const tx = new Transaction();
@@ -75,7 +85,7 @@ export default function StartCraftForm({
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -92,6 +102,9 @@ export default function StartCraftForm({
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to start crafting: ${readableErrMsg}!`);
     }
+
+    handleCloseModal();
+    toggleTxLock();
   }
 
   return (

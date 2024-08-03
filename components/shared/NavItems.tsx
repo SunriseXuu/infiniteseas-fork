@@ -11,12 +11,12 @@ import { PLAY_NORMAL_CLICK } from "./audio";
 
 export default function NavItems({
   getCombatHistoryClicked,
-  getDailyQuestClicked,
+  getQuestsClicked,
   getIslandClicked,
   getShipsClicked,
 }: {
   getCombatHistoryClicked: () => void;
-  getDailyQuestClicked: () => void;
+  getQuestsClicked: () => void;
   getIslandClicked: () => void;
   getShipsClicked: () => void;
 }) {
@@ -56,12 +56,12 @@ export default function NavItems({
         />
         <Image
           className="cursor-pointer"
-          src="/frontend/home/daily-quest.png"
-          alt="daily-quest-button"
+          src="/frontend/home/quest.png"
+          alt="quest-button"
           width={50}
           height={50}
           priority
-          onClick={getDailyQuestClicked}
+          onClick={getQuestsClicked}
         />
       </div>
 

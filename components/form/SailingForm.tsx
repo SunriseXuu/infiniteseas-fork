@@ -32,7 +32,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { currentPlayerId, energyObjectIds, refetchPlayer, refetchEnergy } = useGlobalContext();
+  const { txLock, currentPlayerId, energyObjectIds, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
   const { sailDestinationCoordinate, setSailDestinationCoordinate, gameRef } = useGameContext();
 
   const { x, y } = getLocalCoordinate(sailDestinationCoordinate?.x, sailDestinationCoordinate?.y);
@@ -64,6 +64,8 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
   async function sailAction() {
     if (sailingCost.durationLeft === 0) return;
     if (!currentPlayerId) return toast.error("Please login first!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    toggleTxLock();
 
     toast.loading("Starting sailing, it may take a while...");
 
@@ -95,7 +97,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("The transaction is sent to the blockchain, checking the result...");
+      toast.loading("Transaction sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -117,6 +119,8 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
       toast.error(`Failed to start sailing: ${readableErrMsg}!`);
       endSail();
     }
+
+    toggleTxLock();
   }
 
   if (!sailDestinationCoordinate) return null;
