@@ -149,7 +149,10 @@ export class MainGame extends Phaser.Scene {
       .setOrigin(0)
       .setDepth(0)
       .setName("map")
-      .setInteractive();
+      .setInteractive()
+      .on("pointerdown", (pointer: any) => {
+        if (pointer.leftButtonDown()) console.log("map:", getWorldCoordinate(this.map.x, this.map.y));
+      });
 
     this.waves = new Waves(this);
     this.clouds = new Clouds(this);
@@ -250,7 +253,7 @@ export class MainGame extends Phaser.Scene {
         .setName("ship")
         .setInteractive({ useHandCursor: true })
         .on("pointerdown", (pointer: any) => {
-          if (pointer.leftButtonDown()) console.log("Clicked Roseter Id:", id);
+          if (pointer.leftButtonDown()) console.log("Clicked Roseter Id:", id, getWorldCoordinate(ship.x, ship.y));
         });
     return ship;
   }
@@ -262,7 +265,11 @@ export class MainGame extends Phaser.Scene {
       .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
       .setInteractive({ useHandCursor: true })
       .on("pointerdown", (pointer: any) => {
-        if (pointer.leftButtonDown()) onClick();
+        if (pointer.leftButtonDown()) {
+          onClick();
+          console.log('island', getWorldCoordinate(island.x, island.y));
+          
+        }
       });
       if(occupied){
         const fx = island.postFX.addGlow(0xFFD700);

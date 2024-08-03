@@ -72,6 +72,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
   // Use useRef to store the latest data that we need
   const islandsInfoRef = useRef<IIsland[]>([]);
+  const rosterInfoRef = useRef<IRoster[]>([]);
   const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
 
   if (connectionStatus !== 'connected'|| !currentPlayerId) {
@@ -80,21 +81,22 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   }
   const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
 
-  // Check if any of the rosters ship is damaged or not
-  const isDamaged = useCallback(
-    (rostersArr: string[]) => {
-      return rosters
-        .filter(({ id_ }) => rostersArr.includes(id_))
-        .some(({ status }) => status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED);
-    },
-    [rosters]
-  );
-
   // Watcher to keep some latest data
   useEffect(() => {
     islandsInfoRef.current = islandsInfo;
+    rosterInfoRef.current = rosters;
     currentPlayerInfoRef.current = currentPlayerInfo;
   }, [islandsInfo, currentPlayerInfo]);
+
+    // Check if any of the rosters ship is damaged or not
+    const isDamaged = useCallback(
+      (rostersArr: string[]) => {
+        return rosterInfoRef.current
+          .filter(({ id_ }) => rostersArr.includes(id_))
+          .some(({ status }) => status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED);
+      },
+      [rosterInfoRef.current]
+    );
 
   // Skill processes watcher
   useEffect(() => {
@@ -111,12 +113,13 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   // Register all the event here in order to capture all game event otherwise it may miss the event
   useEffect(() => {
     // Add sailing listeners
-    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: number) => {
+    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: number, nearbyShipId: string) => {
       const { x, y } = getWorldCoordinate(destination.x, destination.y);
       setSailDestinationCoordinate({
         x: Math.round(x),
         y: Math.round(y),
         distance: Math.round(getWorldDistance(distance)),
+        nearbyShipId
       });
     });
 
@@ -332,6 +335,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
             setCurrentCombatId(combatId);
             setCombatResultFlag(true);
           }}
+          rosterInfoRef={rosterInfoRef}
           handleCloseModal={() => setCombatFormFlag(false)}
         />
       )}
@@ -351,7 +355,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
       {dailyQuestFlag && <DailyQuestMenu handleCloseMenu={() => setDailyQuestFlag(false)} />}
       <Game
-        rosters={rosters}
+        rosters={rosterInfoRef.current}
         currentRosterIds={currentRosterIds}
         islandsInfo={islandsInfoRef.current}
         getIslandClicked={handleIslandClicked}
