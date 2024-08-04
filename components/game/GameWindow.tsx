@@ -68,35 +68,34 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const [combatHistoryFlag, setCombatHistoryFlag] = useState<boolean>(false);
   const [questsMenuFlag, setQuestsMenuFlag] = useState<boolean>(false);
 
-  // Use useRef to store the latest data that we need
-  const islandsInfoRef = useRef<IIsland[]>([]);
-  const rosterInfoRef = useRef<IRoster[]>([]);
+  // Use useRef to keep some latest data that we need
+  const islandsInfoRef = useRef<IIsland[]>(islandsInfo);
+  const rostersInfoRef = useRef<IRoster[]>(rosters);
   const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
 
   const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
 
-  // Watcher to keep some latest data
+  // Watcher to update references
   useEffect(() => {
-    islandsInfoRef.current = islandsInfo;
-    rosterInfoRef.current = rosters;
+    rostersInfoRef.current = rosters;
     currentPlayerInfoRef.current = currentPlayerInfo;
 
     const { ore, wood, seed } = formatResource(currentPlayerInfoRef.current.inventory);
     setOreLeft(ore);
     setWoodLeft(wood);
     setSeedsLeft(seed);
-  }, [islandsInfo, currentPlayerInfo]);
+  }, [rosters, currentPlayerInfo]);
 
   // Check if any of the rosters ship is damaged or not
   const isDamaged = useCallback(
     (rostersArr: string[]) => {
-      return rosterInfoRef.current
+      return rostersInfoRef.current
         .filter(({ id_ }) => rostersArr.includes(id_))
         .some(({ status }) => status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED);
     },
-    [rosterInfoRef.current]
+    [rostersInfoRef.current]
   );
-  
+
   // Menus toggler
   useEffect(() => {
     if (!islandMenuFlag && !shipsMenuFlag) setActionQueueFlag(true);
@@ -106,15 +105,18 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   // Register all the event here in order to capture all game event otherwise it may miss the event
   useEffect(() => {
     // Add sailing listeners
-    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: number, nearbyShipId: string) => {
-      const { x, y } = getWorldCoordinate(destination.x, destination.y);
-      setSailDestinationCoordinate({
-        x: Math.round(x),
-        y: Math.round(y),
-        distance: Math.round(getWorldDistance(distance)),
-        nearbyShipId
-      });
-    });
+    EventBus.on(
+      GameEventType.CallToConfirmSailing,
+      (destination: { x: number; y: number }, distance: number, nearbyShipId: string) => {
+        const { x, y } = getWorldCoordinate(destination.x, destination.y);
+        setSailDestinationCoordinate({
+          x: Math.round(x),
+          y: Math.round(y),
+          distance: Math.round(getWorldDistance(distance)),
+          nearbyShipId,
+        });
+      }
+    );
 
     return () => {
       EventBus.removeListener(GameEventType.CallToConfirmSailing);
@@ -307,7 +309,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
             setCurrentCombatId(combatId);
             setCombatResultFlag(true);
           }}
-          rosterInfoRef={rosterInfoRef}
+          rosters={rostersInfoRef.current}
           handleCloseModal={() => setCombatFormFlag(false)}
         />
       )}
@@ -328,7 +330,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       {questsMenuFlag && <QuestsMenu handleCloseMenu={() => setQuestsMenuFlag(false)} />}
 
       <Game
-        rosters={rosterInfoRef.current}
+        rosters={rostersInfoRef.current}
         currentRosterIds={currentRosterIds}
         islandsInfo={islandsInfoRef.current}
         getIslandClicked={handleIslandClicked}

@@ -11,6 +11,7 @@ import { MainGame } from "@/game/scenes/MainGame";
 import AppModal from "@/components/ui/AppModal";
 import TxToast from "@/components/shared/TxToast";
 
+import { suiRosterInfo } from "@/actions/ship.action";
 import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
@@ -19,17 +20,15 @@ import { useGameContext } from "@/context/GameContext";
 import { extractMoveAbortCode } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { IRoster } from "@/interface";
-import { MutableRefObject } from "react";
-import { suiRosterInfo } from "@/actions/ship.action";
 
 export default function CombatForm({
   handleAfterCombat,
   handleCloseModal,
-  rosterInfoRef
+  rosters,
 }: {
   handleAfterCombat: (combatId: string) => void;
   handleCloseModal: () => void;
-  rosterInfoRef: MutableRefObject<IRoster[]>
+  rosters: IRoster[];
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
@@ -79,20 +78,24 @@ export default function CombatForm({
 
       if (status === "success" && created) {
         await refetchPlayer();
-        //fetch updated roster status
-        const initiatorRosterUpdateData = await suiRosterInfo({rosterId: collidedRosters.initiatorRosterId})
-        const responderRosterUpdateData = await suiRosterInfo({rosterId: collidedRosters.responderRosterId})
-        const initiatorRosterIndex = rosterInfoRef.current.findIndex(item => item.id_ === collidedRosters.initiatorRosterId);
-        if (initiatorRosterIndex !== -1) rosterInfoRef.current[initiatorRosterIndex] = initiatorRosterUpdateData;
-        const responderRosterIndex = rosterInfoRef.current.findIndex(item => item.id_ === collidedRosters.responderRosterId);
-        if (responderRosterIndex !== -1) rosterInfoRef.current[responderRosterIndex] = responderRosterUpdateData; 
+
+        // Fetch updated roster status
+        const initiatorRosterUpdateData = await suiRosterInfo({ rosterId: collidedRosters.initiatorRosterId });
+        const responderRosterUpdateData = await suiRosterInfo({ rosterId: collidedRosters.responderRosterId });
+
+        const initiatorRosterIndex = rosters.findIndex((item) => item.id_ === collidedRosters.initiatorRosterId);
+        if (initiatorRosterIndex !== -1) rosters[initiatorRosterIndex] = initiatorRosterUpdateData;
+        const responderRosterIndex = rosters.findIndex((item) => item.id_ === collidedRosters.responderRosterId);
+        if (responderRosterIndex !== -1) rosters[responderRosterIndex] = responderRosterUpdateData;
 
         EventBus.emit(GameEventType.ConfirmCombat);
-        handleAfterCombat(created[0].reference.objectId);
         EventBus.emit(GameEventType.ResumeShipSailing, collidedRosters);
+        handleAfterCombat(created[0].reference.objectId);
+
+        // Set collided to null
+        setCollidedRosters(null);
+
         toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
-        //set collided to null
-        setCollidedRosters(null)
       } else if (error) {
         const readableErrMsg = extractMoveAbortCode(error);
         toast.error(`Failed to execute combat: ${readableErrMsg}!`);
