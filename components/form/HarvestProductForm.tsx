@@ -53,7 +53,7 @@ export default function HarvestProductForm({
 
   async function harvestProductAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
     let functionName = "";
@@ -118,7 +118,7 @@ export default function HarvestProductForm({
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("Transaction sent, please wait for results...");
+      toast.loading("Tx sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -130,6 +130,7 @@ export default function HarvestProductForm({
         toast.error(`Failed to harvest creation: ${readableErrMsg}!`);
       }
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to harvest creation: ${readableErrMsg}!`);
     }

@@ -31,7 +31,7 @@ export default function SortRosterForm({
   // all the ships' positions in the roster in order into the shipIds and positions arrays.
   async function sortAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
     toast.loading("Sorting the roster, it may take a while...");
@@ -51,7 +51,7 @@ export default function SortRosterForm({
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("Transaction sent, please wait for results...");
+      toast.loading("Tx sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -64,6 +64,7 @@ export default function SortRosterForm({
         toast.error(`Failed to sort the roster: ${readableErrMsg}!`);
       }
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to sort the roster: ${readableErrMsg}!`);
     }

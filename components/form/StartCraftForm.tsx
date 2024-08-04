@@ -58,7 +58,7 @@ export default function StartCraftForm({
 
     if (energyBalance < 5) return toast.error("You don't have enough energy coin, please claim some first!");
 
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
     toast.loading("Starting crafting, it may take a while...");
@@ -85,7 +85,7 @@ export default function StartCraftForm({
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("Transaction sent, please wait for results...");
+      toast.loading("Tx sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -99,6 +99,7 @@ export default function StartCraftForm({
         toast.error(`Failed to start crafting: ${readableErrMsg}!`);
       }
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to start crafting: ${readableErrMsg}!`);
     }

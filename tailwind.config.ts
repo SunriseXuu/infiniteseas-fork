@@ -23,6 +23,7 @@ const config: Config = {
         "frame-btn": "url('/frontend/frame/btn-frame.png')",
         "frame-prod": "url('/frontend/frame/prod-frame.png')",
         "frame-login": "url('/frontend/frame/login-frame.png')",
+        "frame-toast": "url('/frontend/frame/toast-frame.png')",
       },
       scrollbarHide: {
         "&::-webkit-scrollbar": { display: "none" },

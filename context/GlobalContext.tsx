@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useState, useContext } from "react";
+import { createContext, useState, useContext, useEffect } from "react";
 import { useCurrentAccount } from "@mysten/dapp-kit";
 
 import { getCurrentPlayerId, suiPlayerInfo, suiPlayerRosters, suiPlayerSkillProcesses } from "@/actions/player.action";
@@ -44,6 +44,14 @@ export default function GlobalContextProvider({ children }: { children: React.Re
   const [energyBalance, setEnergyBalance] = useState<number>(0);
 
   const currentAccount = useCurrentAccount();
+
+  // Prevent lock tx for too long
+  useEffect(() => {
+    if (txLock)
+      setTimeout(() => {
+        toggleTxLock();
+      }, 5000);
+  }, [txLock]);
 
   function toggleTxLock() {
     setTxLock((prev) => !prev);

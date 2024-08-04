@@ -39,7 +39,7 @@ export default function ClaimIslandForm({
 
   async function claimIslandAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
     toast.loading("Claiming the island, it may take a while...");
@@ -77,7 +77,7 @@ export default function ClaimIslandForm({
       // });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("Transaction sent, please wait for results...");
+      toast.loading("Tx sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -99,6 +99,7 @@ export default function ClaimIslandForm({
         toast.error(`Failed to claim island: ${readableErrMsg}!`);
       }
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to claim island: ${readableErrMsg}}!`);
     }

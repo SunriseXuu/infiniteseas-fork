@@ -41,7 +41,7 @@ export default function TransferShipForm({
     if (actionFlag && toPosition >= 4) return toast.error("A roster can contain up to 4 ships only!");
     else if (actionFlag && !shipId) return toast.error("No ship is available from your Unassigned Roster!");
 
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
     toast.loading("Ship transferring, it may take a while...");
@@ -63,7 +63,7 @@ export default function TransferShipForm({
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("Transaction sent, please wait for results...");
+      toast.loading("Tx sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -76,6 +76,7 @@ export default function TransferShipForm({
         toast.error(`Failed to transfer ship: ${readableErrMsg}!`);
       }
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to transfer ship: ${readableErrMsg}!`);
     }

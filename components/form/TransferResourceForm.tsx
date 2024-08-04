@@ -42,7 +42,7 @@ export default function TransferResourceForm({
   async function transferBetweenShipsAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
     if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
     const forwardPath: number[] = transferPath.map((path) => (path.quantity > 0 ? path.quantity : 0));
@@ -91,7 +91,7 @@ export default function TransferResourceForm({
       }
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("Transaction sent, please wait for results...");
+      toast.loading("Tx sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -103,6 +103,7 @@ export default function TransferResourceForm({
         toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
       }
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
     }
@@ -114,7 +115,7 @@ export default function TransferResourceForm({
   // Similarly, players can transfer inventory from their island to their ships docked nearby.
   async function transferBetweenIslandAndShipsAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
     if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
@@ -171,7 +172,7 @@ export default function TransferResourceForm({
       }
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("Transaction sent, please wait for results...");
+      toast.loading("Tx sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -183,6 +184,7 @@ export default function TransferResourceForm({
         toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
       }
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
     }

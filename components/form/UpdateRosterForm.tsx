@@ -25,7 +25,7 @@ export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
 
   async function updateRosterAction() {
     if (!currentPlayerId) return;
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
     const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
@@ -50,6 +50,7 @@ export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
       // in the context, which will be shared to all components
       await refetchPlayer();
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to update roster: ${readableErrMsg}!`);
     }

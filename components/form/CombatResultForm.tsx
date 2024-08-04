@@ -169,10 +169,10 @@ export default function CombatResultForm({
     initCombatResults();
   }, [combatId]);
 
-  // Choice 0 means cancel collect, 1 means collect
+  // Choice 0 means to cancel collect, 1 means to collect
   async function takeLootAction(choice: 0 | 1) {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
     toast.loading("Taking loot, it may take a while...");
@@ -195,7 +195,7 @@ export default function CombatResultForm({
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("Transaction sent, please wait for results...");
+      toast.loading("Tx sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -207,6 +207,7 @@ export default function CombatResultForm({
         toast.error(`Failed to take loot: ${readableErrMsg}!`);
       }
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to take loot: ${readableErrMsg}!`);
     }
@@ -242,6 +243,13 @@ export default function CombatResultForm({
                       />
                     </div>
                   ))}
+
+                  {Array.from({ length: 4 - yourShips.length }, (_, i) => i).map((id) => (
+                    <div
+                      key={id}
+                      className="relative flex-1 aspect-[1] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
+                    />
+                  ))}
                 </div>
               </div>
 
@@ -264,6 +272,13 @@ export default function CombatResultForm({
                         priority
                       />
                     </div>
+                  ))}
+
+                  {Array.from({ length: 4 - enemyShips.length }, (_, i) => i).map((id) => (
+                    <div
+                      key={id}
+                      className="relative flex-1 aspect-[1] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
+                    />
                   ))}
                 </div>
               </div>
@@ -335,6 +350,13 @@ export default function CombatResultForm({
                       />
                     </div>
                   ))}
+
+                  {Array.from({ length: 4 - yourShips.length }, (_, i) => i).map((id) => (
+                    <div
+                      key={id}
+                      className="relative flex-1 aspect-[1] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
+                    />
+                  ))}
                 </div>
 
                 <h2 className="w-full bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-center text-2xl py-2">
@@ -358,6 +380,13 @@ export default function CombatResultForm({
                       />
                     </div>
                   ))}
+
+                  {Array.from({ length: 4 - enemyShips.length }, (_, i) => i).map((id) => (
+                    <div
+                      key={id}
+                      className="relative flex-1 aspect-[1] bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
+                    />
+                  ))}
                 </div>
               </>
             )}
@@ -376,8 +405,17 @@ export default function CombatResultForm({
                 className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center text-2xl cursor-pointer py-3"
                 onClick={() => takeLootAction(0)}
               >
-                {combatResultFlag ? "Give Up" : "Accept"}
+                {combatResultFlag ? "Give Up" : "Clean Up"}
               </div>
+
+              {!combatResultFlag && (
+                <div
+                  className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center text-2xl cursor-pointer py-3"
+                  onClick={handleCloseModal}
+                >
+                  Cancel
+                </div>
+              )}
             </div>
           </div>
 

@@ -64,7 +64,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
   async function sailAction() {
     if (sailingCost.durationLeft === 0) return;
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
     toast.loading("Starting sailing, it may take a while...");
@@ -97,7 +97,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("Transaction sent, please wait for results...");
+      toast.loading("Tx sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -115,6 +115,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
         endSail();
       }
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to start sailing: ${readableErrMsg}!`);
       endSail();
@@ -142,7 +143,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
                 </>
               ) : (
                 <>
-                  <p>Too closed to sail</p>
+                  <p>Too close to sail</p>
                   <p>Please select another destination</p>
                 </>
               )}

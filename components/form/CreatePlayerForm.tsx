@@ -35,7 +35,7 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
 
   async function createAction() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
     toast.loading("Creating a new player, it may take a while...");
@@ -49,7 +49,7 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("Transaction sent, please wait for results...");
+      toast.loading("Tx sent, please wait for results...");
 
       const { created, status, error } = await waitForReceipt({ digest });
 
@@ -66,6 +66,7 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
         toast.error(`Failed to create new player: ${readableErrMsg}!`);
       }
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to create new player: ${readableErrMsg}!`);
     }

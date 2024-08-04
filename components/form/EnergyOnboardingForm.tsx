@@ -56,7 +56,7 @@ export default function EnergyOnboardingForm() {
   async function faucetAction() {
     if (!currentAccount?.address) return toast.error("Please connect your wallet first!");
     if (timeLeftInSec > 0) return toast.error(`You can only claim this after ${formatTimeFromSec(timeLeftInSec)}.`);
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous transaction!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
     toast.loading("Requesting testnet energy coins, it may take a while...");
@@ -70,7 +70,7 @@ export default function EnergyOnboardingForm() {
       });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("Transaction sent, please wait for results...");
+      toast.loading("Tx sent, please wait for results...");
 
       const { status, error } = await waitForReceipt({ digest });
 
@@ -82,6 +82,7 @@ export default function EnergyOnboardingForm() {
         toast.error(`Failed to use the faucet: ${readableErrMsg}!`);
       }
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       const readableErrMsg = extractMoveAbortCode(error.message);
       toast.error(`Failed to use the faucet: ${readableErrMsg}!`);
     }

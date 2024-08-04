@@ -4,17 +4,19 @@ export default function AppToaster() {
   return (
     <Toaster
       toastOptions={{
-        className: "text-body-normal shadow-lg",
+        className: "text-sm",
         duration: 5000,
         style: {
-          padding: "12px 18px",
+          maxWidth: "300px",
+          padding: "12px 24px",
+          backgroundImage: "url('/frontend/frame/toast-frame.png')",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+          backgroundSize: "100% 100%",
         },
       }}
       position="bottom-left"
-      containerStyle={{
-        bottom: 30,
-        left: 40,
-      }}
+      containerStyle={{ bottom: 30, left: 40 }}
     />
   );
 }

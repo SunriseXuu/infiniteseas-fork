@@ -56,6 +56,7 @@ export default function ConnectWalletForm({
         handleNewPlayer();
       }
     } catch (error: any) {
+      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
       toast.error("Failed to connect your wallet!");
       if (error.message === "Cannot read properties of undefined (reading 'features')") handleNoWallet("NO_WALLET");
     }
