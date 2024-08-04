@@ -6,14 +6,14 @@ import { EventBus } from "../EventBus";
 
 export class PathFinding {
   gridCount: number;
-  occupancy: number[];
+  occupancy: Uint8Array;
   overlay!: Phaser.GameObjects.Graphics;
   easystar = new Easystar.js();
   initialized = false;
 
   constructor(private world: MainGame) {
     this.gridCount = Math.ceil(this.world.size / PATHFINDING_GRID_SIZE);
-    this.occupancy = new Array(this.gridCount * this.gridCount).fill(0);
+    this.occupancy = new Uint8Array(this.gridCount * this.gridCount).fill(0);
   }
 
   // center, size
@@ -67,7 +67,7 @@ export class PathFinding {
 
         const maskShape = this.world.make.graphics({ x: 0, y: 0 });
         occupiedTiles.forEach((value) => {
-          maskShape.setDepth(4).fillStyle(0xffffff, 0.8).beginPath().fillRect(value.x, value.y, 50, 50).fillPath();
+          maskShape.setDepth(4).fillStyle(0xffffff, 0.8).beginPath().fillRect(value.x, value.y, PATHFINDING_GRID_SIZE, PATHFINDING_GRID_SIZE).fillPath();
         });
 
         this.overlay.setMask(maskShape.createGeometryMask().setInvertAlpha());
@@ -82,7 +82,8 @@ export class PathFinding {
     endY: number,
     displacement: number,
     curve: Curves,
-    showCurve = false
+    nearbyShipId: string,
+    showCurve = false,
   ) {
     this.easystar.findPath(
       Math.round(startX / PATHFINDING_GRID_SIZE),
@@ -99,12 +100,13 @@ export class PathFinding {
           this.findDistance(
             startX,
             startY,
-            endX - direction.x * 10,
-            endY - direction.y * 10,
+            endX - direction.x,
+            endY - direction.y,
             Math.sqrt(
               Math.pow(Phaser.Math.Difference(startX, endX), 2) + Math.pow(Phaser.Math.Difference(startY, endY), 2)
             ),
             curve,
+            nearbyShipId,
             showCurve
           );
           return;
@@ -114,7 +116,7 @@ export class PathFinding {
         actualPath.unshift([startX, startY]);
         curve.createSplineCurve(actualPath, displacement);
         curve.setVisibility(showCurve);
-        EventBus.emit(GameEventType.CallToConfirmSailing, { x: endX, y: endY }, curve.getDistance());
+        EventBus.emit(GameEventType.CallToConfirmSailing, { x: endX, y: endY }, curve.getDistance(), curve.getDistance() < 50 ? nearbyShipId : '');
       }
     );
     return this.easystar.calculate();

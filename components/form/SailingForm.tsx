@@ -158,7 +158,17 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
                   Sail
                 </div>
               )}
-
+              {sailingCost.durationLeft === 0 && !!sailDestinationCoordinate.nearbyShipId && (
+                <div
+                className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
+                onClick={() => {
+                  EventBus.emit(GameEventType.CallToCombat, roster.id_, sailDestinationCoordinate.nearbyShipId);
+                  setSailDestinationCoordinate(null);
+                }}
+                >
+                Battle
+              </div>
+              )}
               <div
                 className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
                 onClick={() => {

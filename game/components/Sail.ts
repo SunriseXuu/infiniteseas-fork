@@ -61,6 +61,7 @@ export default class Sail {
         this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
           obj.setDepth(3).postFX.clear();
         });
+        let nearbyShipId = ''
 
         gameObjects.forEach((obj: Phaser.GameObjects.Sprite) => {
           if (obj.name === "map") {
@@ -80,6 +81,9 @@ export default class Sail {
               loop: -1,
               ease: "sine.inout",
             });
+            if(obj.name === 'ship'){
+              nearbyShipId = (obj as any).id;
+            }
           }
         });
 
@@ -92,7 +96,7 @@ export default class Sail {
         //   distance
         // );
         while (!this.ship?.curve) {}
-        this.ship?.createPathToSail(this.sailDestination, true);
+        this.ship?.createPathToSail(this.sailDestination, nearbyShipId, true);
       }
     });
 
@@ -168,7 +172,7 @@ export default class Sail {
       }
     );
 
-    EventBus.on(GameEventType.ResumeShipSailing, (collidedRosters: ICollidedRoaster,) => {
+    EventBus.on(GameEventType.ResumeShipSailing, (collidedRosters: ICollidedRoaster) => {
       let firstShip = this.world.shipsGroup.children.get("id", collidedRosters.initiatorRosterId as any) as Ship;
       let secondShip = this.world.shipsGroup.children.get("id", collidedRosters.responderRosterId as any) as Ship;
 

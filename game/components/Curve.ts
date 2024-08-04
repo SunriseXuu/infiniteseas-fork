@@ -72,7 +72,7 @@ export class Curves {
 
     this.graphic.clear();
 
-    this.graphic.lineStyle(3, 0xffffff, 1);
+    this.graphic.lineStyle(1, 0xffffff, 1);
 
     this.curve.draw(this.graphic, numberOfPoints);
 
