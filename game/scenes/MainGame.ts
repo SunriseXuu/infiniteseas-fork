@@ -252,8 +252,11 @@ export class MainGame extends Phaser.Scene {
         // .setDrag(100)
         .setName("ship")
         .setInteractive({ useHandCursor: true })
-        .on("pointerdown", (pointer: any) => {
-          if (pointer.leftButtonDown()) console.log("Clicked Roseter Id:", id, getWorldCoordinate(ship.x, ship.y));
+        .on("pointerdown", (pointer: any, gameObjects: any) => {
+          if (pointer.leftButtonDown()){
+            EventBus.emit(GameEventType.InvokeBattleIfPossible, id)
+            console.log("Clicked Roseter Id:", id, getWorldCoordinate(ship.x, ship.y));
+          } 
         });
     return ship;
   }
@@ -271,18 +274,14 @@ export class MainGame extends Phaser.Scene {
           
         }
       });
-      if(occupied){
-        const fx = island.postFX.addGlow(0xFFD700);
-        this.tweens.add({
-          targets: fx,
-          outerStrength: 1,
-          yoyo: true,
-          loop: -1,
-          ease: "sine.inout",
-        });
-      }
+    if(occupied) island.toggleIslandGlow(true)
     this.pathfinding.addRect(x, y, width / SCALING_FACTOR, height / SCALING_FACTOR);
     return island;
+  }
+
+  turnOffIslandGlow(x: number, y: number){
+    const localcoordinate = getLocalCoordinate(x, y)
+    this.islandsGroup.children?.iterate((island: any) => island.x === localcoordinate.x && island.y === localcoordinate.y && island.toggleIslandGlow(false))
   }
 
   getSpriteWorldPosition(object: "ship" | "island", id: string) {
@@ -322,12 +321,12 @@ export class MainGame extends Phaser.Scene {
 
   toggleInteraction(value: boolean) {
     if (value) {
-      this.islandsGroup.getChildren().forEach((obj) => obj.setInteractive());
-      this.shipsGroup.getChildren().forEach((obj) => obj.setInteractive());
+      this.islandsGroup.children?.iterate((obj: any) => obj.setInteractive());
+      this.shipsGroup.children?.iterate((obj: any) => obj.setInteractive());
       // this.map.setInteractive()
     } else {
-      this.islandsGroup.getChildren().forEach((obj) => obj.disableInteractive());
-      this.shipsGroup.getChildren().forEach((obj) => obj.disableInteractive());
+      this.islandsGroup.children?.iterate((obj: any) => obj.disableInteractive());
+      this.shipsGroup.children?.iterate((obj: any) => obj.disableInteractive());
       // this.map.disableInteractive()
     }
   }

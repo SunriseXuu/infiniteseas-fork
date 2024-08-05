@@ -7,7 +7,6 @@ interface ICoordinate {
   x: number;
   y: number;
   distance: number;
-  nearbyShipId: string;
 }
 
 export interface ICollidedRoaster {

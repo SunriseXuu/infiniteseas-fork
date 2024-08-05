@@ -28,4 +28,5 @@ export enum GameEventType {
   ResumeShipSailing = "resume-ship-sailing",
   ToggleInteraction = "toggle-interaction",
   SetCameraPosition = "set-camera-position",
+  InvokeBattleIfPossible = "invoke-battle-if-possible",
 }

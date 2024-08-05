@@ -45,7 +45,7 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
     this.isEnvironmentShip = isEnvironmentShip
   }
 
-  createPathToSail(destination: { x: number; y: number }, nearbyShipId = '', showCurve = false) {
+  createPathToSail(destination: { x: number; y: number }, showCurve = false) {
     this.curve.destroy();
     const displacement = Math.sqrt(
       Math.pow(Phaser.Math.Difference(this.x, destination.x), 2) +
@@ -58,7 +58,6 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
       destination.y,
       displacement,
       this.curve,
-      nearbyShipId,
       showCurve,
     );
   }

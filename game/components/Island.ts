@@ -9,13 +9,13 @@ declare global {
         y: number,
         texture: string,
         frame?: string | number
-      ): Island
+      ): Island;
     }
   }
 }
 
 export default class Island extends Phaser.Physics.Arcade.Sprite {
-  owner: string
+  owner: string;
   constructor(
     scene: Phaser.Scene,
     x: number,
@@ -24,10 +24,24 @@ export default class Island extends Phaser.Physics.Arcade.Sprite {
     frame?: string | number,
     owner = "0x00"
   ) {
-    super(scene, x, y, texture, frame)
-    this.owner = owner
+    super(scene, x, y, texture, frame);
+    this.owner = owner;
   }
 
+  toggleIslandGlow(glow = false) {
+    if (glow) {
+      const fx = this.postFX.addGlow(0xffd700);
+      this.scene.tweens.add({
+        targets: fx,
+        outerStrength: 1,
+        yoyo: true,
+        loop: -1,
+        ease: "sine.inout",
+      });
+    } else {
+      this.setDepth(2).postFX.clear();
+    }
+  }
 }
 
 Phaser.GameObjects.GameObjectFactory.register(
@@ -39,11 +53,13 @@ Phaser.GameObjects.GameObjectFactory.register(
     texture: string,
     frame?: string | number
   ) {
-    const sprite = new Island(this.scene, x, y, texture, frame).setDepth(2).setName("island")
+    const sprite = new Island(this.scene, x, y, texture, frame)
+      .setDepth(2)
+      .setName("island");
 
-    sprite.postFX?.addShadow(0,0, 0.05, 1, 0x000, 3, 1);
+    sprite.postFX?.addShadow(0, 0, 0.05, 1, 0x000, 3, 1);
 
-    sprite.postFX?.addShadow(0,0, 0.05, 1, 0x000, 3, 1);
+    sprite.postFX?.addShadow(0, 0, 0.05, 1, 0x000, 3, 1);
 
     this.displayList.add(sprite);
     this.updateList.add(sprite);
@@ -54,7 +70,6 @@ Phaser.GameObjects.GameObjectFactory.register(
       Phaser.Physics.Arcade.STATIC_BODY //Making the island static in world
     );
 
-
-    return sprite
+    return sprite;
   }
-)
+);

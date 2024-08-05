@@ -28,10 +28,10 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
   const { txLock, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
 
   useEffect(() => {
-    if (!currentAccount) return;
+    if (!currentAccount || !newPlayerId) return;
     // Register this new player to the independent database
     addWalletToQuest({ playerAddr: currentAccount.address, playerId: newPlayerId, playerName: username });
-  }, [newPlayerId]);
+  }, [newPlayerId, currentAccount]);
 
   async function createAction() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");

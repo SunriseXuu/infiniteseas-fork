@@ -129,7 +129,6 @@ export default function Game({
         .forEach((roster) => {
           const { id_, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, coordinatesUpdatedAt } =
             roster;
-            if(id_ === '0x861a726bd4fab500ccc3b355b3729a86a2414a95e2cf16f45198c5d1363e0f3d') console.log({updatedCoordinates})
           const shipOriginPosition = getLocalCoordinate(updatedCoordinates.x, updatedCoordinates.y);
           // for (let i = 0; i < currentRosterIds.length; i++) {
           //   const rosterCoordinate = rosters.find(
@@ -174,7 +173,6 @@ export default function Game({
         });
     }
   }, [hasMapLoaded, filterdPlayerRoster]);
-  console.log(isAudioPlaying, isFullscreenMode);
   
   useEffect(() => {
     if (hasMapLoaded) {
