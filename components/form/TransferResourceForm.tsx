@@ -147,8 +147,8 @@ export default function TransferResourceForm({
             tx.object(col1ShipId),
             tx.pure(inventory),
             tx.pure(quantities),
-            tx.pure.u32(rosterPosition.x),
-            tx.pure.u32(rosterPosition.y),
+            tx.pure.u32(Math.round(rosterPosition.x)),
+            tx.pure.u32(Math.round(rosterPosition.y)),
           ],
         });
       }
@@ -165,8 +165,8 @@ export default function TransferResourceForm({
             tx.object(col1ShipId),
             tx.pure(inventory),
             tx.pure(quantities),
-            tx.pure.u32(rosterPosition.x),
-            tx.pure.u32(rosterPosition.y),
+            tx.pure.u32(Math.round(rosterPosition.x)),
+            tx.pure.u32(Math.round(rosterPosition.y)),
           ],
         });
       }

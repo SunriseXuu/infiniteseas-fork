@@ -1,0 +1,232 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ConnectModal, useCurrentAccount } from "@mysten/dapp-kit";
+import { getFaucetHost, requestSuiFromFaucetV0 } from "@mysten/sui/faucet";
+import toast from "react-hot-toast";
+
+import ContactButtons from "@/components/shared/ContactButtons";
+import AppLoading from "@/components/ui/AppLoading";
+import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
+
+import { getPointsPairs } from "@/actions/quest.action";
+
+export default function page() {
+  const [rankList, setRankList] = useState<any[]>([]);
+  const [leaderboardpending, setLeaderboardPending] = useState<boolean>(false);
+  const [open, setOpen] = useState<boolean>(false);
+
+  const currentAccount = useCurrentAccount();
+
+  useEffect(() => {
+    async function initRankList() {
+      setLeaderboardPending(true);
+
+      const pairs = await getPointsPairs();
+      const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
+      const rankings = sortedPairs.map((pair) => {
+        return { playerName: "", points: pair.totalRewardPoints };
+      });
+      setRankList(rankings);
+
+      setLeaderboardPending(false);
+    }
+
+    initRankList();
+  }, []);
+
+  async function claimMove() {
+    if (!currentAccount) return toast.error("Please connect your wallet first!");
+    toast.loading("Claiming MOVE token...");
+
+    try {
+      // TODO: This one is for Sui Testnet
+      await requestSuiFromFaucetV0({
+        host: getFaucetHost("testnet"),
+        recipient: currentAccount.address,
+      });
+
+      toast.success("1 MOVE token claimed!");
+    } catch (error: any) {
+      toast.error("Failed to claim MOVE token! Please come back later.");
+    }
+  }
+
+  return (
+    <div className="w-full h-screen relative flex justify-center items-center bg-[#060615]">
+      <div className="w-2/3 flex relative text-white gap-4">
+        <div className="basis-3/5 flex flex-col gap-4">
+          {/* Faucets */}
+          <div className="flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] px-16 py-8 gap-4">
+            <div className="w-full flex flex-col items-center">
+              <div className="flex justify-between items-end">
+                <Image src="/frontend/onboarding/skeleton-left.png" alt="bone" width={100} height={25} priority />
+                <h2 className="text-3xl font-bold">Infinite Seas Faucet</h2>
+                <Image src="/frontend/onboarding/skeleton-right.png" alt="bone" width={100} height={25} priority />
+              </div>
+
+              <Image
+                className="w-full"
+                src="/frontend/onboarding/stick.png"
+                alt="stick"
+                width={100}
+                height={25}
+                priority
+              />
+
+              <p className="text-sm text-[#FFCD92]">Only for Infinite Sea Batch 0 NFT holders</p>
+            </div>
+
+            <div className="w-full rounded-lg bg-[#3C3C3C] px-4 py-2">
+              <input
+                className="w-full bg-transparent placeholder:text-[#777777] outline-none py-1"
+                type="text"
+                placeholder="Please connect your wallet first!"
+                defaultValue={currentAccount?.address}
+                disabled
+              />
+            </div>
+
+            <div className="flex flex-col items-center font-bold gap-3">
+              <button
+                className="w-64 h-16 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
+                type="button"
+                onClick={claimMove}
+              >
+                <Image src="/frontend/onboarding/movement.png" alt="movement" width={42} height={42} priority />
+                <span className="text-xl leading-none mt-1">GLAIM MOVE</span>
+              </button>
+
+              <EnergyOnboardingForm />
+            </div>
+          </div>
+
+          {/* Top players */}
+          <div className="relative flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] p-8 gap-4">
+            <Image
+              className="absolute -top-8 -left-16"
+              src="/frontend/onboarding/face.png"
+              alt="face-img"
+              width={128}
+              height={128}
+              priority
+            />
+
+            <h2 className="text-3xl font-bold">TOP PLAYERS</h2>
+
+            <div className="w-full h-full flex justify-between gap-2">
+              <div className="basis-3/5 flex flex-col justify-between items-center bg-[#FFB800] rounded-xl p-4">
+                <div className="w-full flex justify-between items-center">
+                  <h1 className="text-5xl font-bold">#1</h1>
+                  <div className="flex items-center gap-1">
+                    <Image src="/frontend/icon/avatar.png" alt="avatar-img" width={42} height={42} priority />
+                    <h2 className="text-3xl font-bold">KEVIN</h2>
+                  </div>
+                </div>
+
+                <h2 className="text-3xl font-bold">POINTS: 293847</h2>
+              </div>
+
+              <div className="basis-2/5 flex flex-col gap-2">
+                <div className="flex-1 flex flex-col justify-between items-center bg-[#535353] rounded-xl px-4 py-2">
+                  <div className="w-full flex flex-col justify-between items-center gap-3">
+                    <div className="w-full flex justify-between items-center">
+                      <h3 className="text-xl font-bold">#2</h3>
+                      <div className="flex items-center gap-1">
+                        <Image src="/frontend/icon/avatar.png" alt="avatar-img" width={24} height={24} priority />
+                        <h3 className="text-xl font-bold">Sunil</h3>
+                      </div>
+                    </div>
+
+                    <h3 className="text-xl">POINTS: 293847</h3>
+                  </div>
+                </div>
+
+                <div className="flex-1 flex flex-col justify-between items-center bg-[#535353] rounded-xl px-4 py-2">
+                  <div className="w-full flex flex-col justify-between items-center gap-3">
+                    <div className="w-full flex justify-between items-center">
+                      <h3 className="text-xl font-bold">#3</h3>
+                      <div className="flex items-center gap-1">
+                        <Image src="/frontend/icon/avatar.png" alt="avatar-img" width={24} height={24} priority />
+                        <h3 className="text-xl font-bold">Mich</h3>
+                      </div>
+                    </div>
+
+                    <h3 className="text-xl">POINTS: 293847</h3>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Leaderboard */}
+        <div className="relative basis-2/5 bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-white">
+          <Image
+            className="absolute -top-9 -right-12 rotate-[27deg]"
+            src="/frontend/onboarding/cron.png"
+            alt="cron-img"
+            width={128}
+            height={128}
+            priority
+          />
+
+          <div className="bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%]">
+            <h1 className="text-center text-3xl py-4">Leaderboard</h1>
+          </div>
+
+          <div className="flex justify-between items-center border-b-[1px] border-b-yellow-600 text-lg px-8 py-3">
+            <p>Ranking</p>
+            <p>Player</p>
+            <p>Points</p>
+          </div>
+
+          <div className="h-[560px] flex flex-col items-center text-lg font-medium overflow-y-auto scrollbar-hidden">
+            {!leaderboardpending ? (
+              rankList.map((rank, index) => (
+                <div
+                  key={index}
+                  className="w-full flex justify-between items-center border-b-[1px] border-b-yellow-600 px-12 py-3"
+                >
+                  <p>{index + 1}</p>
+                  <p>{rank.playerName}</p>
+                  <p>{rank.points}</p>
+                </div>
+              ))
+            ) : (
+              <AppLoading size={150} />
+            )}
+          </div>
+
+          <div className="h-[20px]" />
+        </div>
+      </div>
+
+      <div className="absolute top-6 left-6 flex items-center gap-3">
+        <Link
+          href="/"
+          className="w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
+        >
+          <span className="text-white text-lg leading-none mt-1">GO BACK</span>
+        </Link>
+
+        <ConnectModal
+          trigger={
+            <button
+              className="w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
+              type="button"
+            >
+              <span className="text-white text-lg leading-none mt-1">CONNECT</span>
+            </button>
+          }
+          open={open}
+          onOpenChange={(isOpen) => setOpen(isOpen)}
+        />
+      </div>
+
+      <ContactButtons />
+    </div>
+  );
+}

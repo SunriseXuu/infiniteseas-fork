@@ -9,7 +9,7 @@ import toast from "react-hot-toast";
 import TxToast from "@/components/shared/TxToast";
 import AppLoading from "@/components/ui/AppLoading";
 
-import { suiCombatInfo } from "@/actions/combat.action";
+import { getCombatShipBasedLoots, suiCombatInfo } from "@/actions/combat.action";
 import { suiRosterInfo, suiShipInfo } from "@/actions/ship.action";
 import { waitForReceipt } from "@/actions/system.action";
 
@@ -42,7 +42,7 @@ export default function CombatResultForm({
 
   // Init combat results
   useEffect(() => {
-    async function initCombatResults() {
+    (async () => {
       setPending(true);
 
       const { initiator: initiatorRosterId, responder: responderRosterId, winner } = await suiCombatInfo({ combatId });
@@ -55,7 +55,22 @@ export default function CombatResultForm({
       setInitiatorRosterId(initiator.id_);
       setResponderRosterId(responder.id_);
 
-      const loot = ITEM_CODE_LIST.map((itemId) => {
+      const initiatorShips = await Promise.all(
+        initiator.shipIds.map(async (shipId: string) => {
+          const shipInfo = await suiShipInfo({ shipId });
+          const { copper, tree, cotton } = formatInventory(shipInfo.inventory);
+          return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false, copper, tree, cotton };
+        })
+      );
+      const responderShips = await Promise.all(
+        responder.shipIds.map(async (shipId: string) => {
+          const shipInfo = await suiShipInfo({ shipId });
+          const { copper, tree, cotton } = formatInventory(shipInfo.inventory);
+          return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false, copper, tree, cotton };
+        })
+      );
+
+      const loots = ITEM_CODE_LIST.map((itemId) => {
         let iconUrl = "";
         if (itemId === 301) iconUrl = "/frontend/resource/copper.png";
         else if (itemId === 200) iconUrl = "/frontend/resource/tree.png";
@@ -64,109 +79,55 @@ export default function CombatResultForm({
         return { itemId, iconUrl, quantity: 0 };
       });
 
-      // If won as initiator
+      // If won as an initiator
       if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 1) {
-        const initiatorShips = await Promise.all(
-          initiator.shipIds.map(async (shipId: string) => {
-            const shipInfo = await suiShipInfo({ shipId });
-            return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false };
-          })
-        );
-        const responderShips: ICollidedShip[] = await Promise.all(
-          responder.shipIds.map(async (shipId: string) => {
-            const shipInfo = await suiShipInfo({ shipId });
-            const { copper, tree, cotton } = formatInventory(shipInfo.inventory);
-            return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false, copper, tree, cotton };
-          })
-        );
         setYourShips(initiatorShips);
         setEnemyShips(responderShips);
-
         responder.environmentOwned ? setRewardPoints(15) : setRewardPoints(20);
+        setCombatResultFlag(true);
+
+        const shipBasedLoots = await getCombatShipBasedLoots({ loserRosterId: responder.id_ });
+        loots.forEach((loot) => (loot.quantity += shipBasedLoots[loot.itemId.toString()] || 0));
 
         responderShips.forEach((ship) => {
-          loot[0].quantity += ship.copper || 0;
-          loot[1].quantity += ship.tree || 0;
-          loot[2].quantity += ship.cotton || 0;
+          loots[0].quantity += ship.copper || 0;
+          loots[1].quantity += ship.tree || 0;
+          loots[2].quantity += ship.cotton || 0;
         });
-        setLootList(loot);
 
-        setCombatResultFlag(true);
+        setLootList(loots);
       }
-      // If won as responder
+      // If won as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0) {
-        const initiatorShips: ICollidedShip[] = await Promise.all(
-          initiator.shipIds.map(async (shipId: string) => {
-            const shipInfo = await suiShipInfo({ shipId });
-            const { copper, tree, cotton } = formatInventory(shipInfo.inventory);
-            return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false, copper, tree, cotton };
-          })
-        );
-        const responderShips = await Promise.all(
-          responder.shipIds.map(async (shipId: string) => {
-            const shipInfo = await suiShipInfo({ shipId });
-            return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false };
-          })
-        );
         setYourShips(responderShips);
         setEnemyShips(initiatorShips);
-
         initiator.environmentOwned ? setRewardPoints(15) : setRewardPoints(20);
+        setCombatResultFlag(true);
+
+        const shipBasedLoots = await getCombatShipBasedLoots({ loserRosterId: initiator.id_ });
+        loots.forEach((loot) => (loot.quantity += shipBasedLoots[loot.itemId.toString()] || 0));
 
         initiatorShips.forEach((ship) => {
-          loot[0].quantity += ship.copper || 0;
-          loot[1].quantity += ship.tree || 0;
-          loot[2].quantity += ship.cotton || 0;
+          loots[0].quantity += ship.copper || 0;
+          loots[1].quantity += ship.tree || 0;
+          loots[2].quantity += ship.cotton || 0;
         });
-        setLootList(loot);
 
-        setCombatResultFlag(true);
+        setLootList(loots);
       }
-      // If defeated as initiator
+      // If defeated as an initiator
       else if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 0) {
-        const initiatorShips = await Promise.all(
-          initiator.shipIds.map(async (shipId: string) => {
-            const shipInfo = await suiShipInfo({ shipId });
-            return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false };
-          })
-        );
-        const responderShips = await Promise.all(
-          responder.shipIds.map(async (shipId: string) => {
-            const shipInfo = await suiShipInfo({ shipId });
-            return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false };
-          })
-        );
-
         setYourShips(initiatorShips);
         setEnemyShips(responderShips);
-        setRewardPoints(0);
-        setCombatResultFlag(false);
       }
-      // If defeated as responder
+      // If defeated as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 1) {
-        const initiatorShips = await Promise.all(
-          initiator.shipIds.map(async (shipId: string) => {
-            const shipInfo = await suiShipInfo({ shipId });
-            return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false };
-          })
-        );
-        const responderShips = await Promise.all(
-          responder.shipIds.map(async (shipId: string) => {
-            const shipInfo = await suiShipInfo({ shipId });
-            return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false };
-          })
-        );
-
         setYourShips(responderShips);
         setEnemyShips(initiatorShips);
-        setRewardPoints(0);
-        setCombatResultFlag(false);
       }
 
       setPending(false);
-    }
-
-    initCombatResults();
+    })();
   }, [combatId]);
 
   // Choice 0 means to cancel collect, 1 means to collect

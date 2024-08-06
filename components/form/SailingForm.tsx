@@ -93,14 +93,14 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
         arguments: [
           tx.object(roster.id_),
           tx.object(currentPlayerId),
-          tx.pure.u32(sailDestinationCoordinate?.x),
-          tx.pure.u32(sailDestinationCoordinate?.y),
+          tx.pure.u32(Math.round(sailDestinationCoordinate?.x)),
+          tx.pure.u32(Math.round(sailDestinationCoordinate?.y)),
           tx.object("0x6"),
           tx.object(energyObjectIds[0]),
           tx.pure.u64(sailingCost.energyCost),
           tx.pure.u64(sailingCost.durationLeft),
-          tx.pure.u32(rosterPosition.x),
-          tx.pure.u32(rosterPosition.y),
+          tx.pure.u32(Math.round(rosterPosition.x)),
+          tx.pure.u32(Math.round(rosterPosition.y)),
         ],
       });
 

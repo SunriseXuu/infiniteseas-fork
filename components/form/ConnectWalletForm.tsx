@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useConnectWallet, useWallets } from "@mysten/dapp-kit";
+import { ConnectModal, useCurrentAccount } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import { getCurrentPlayerId } from "@/actions/player.action";
@@ -16,59 +17,69 @@ export default function ConnectWalletForm({
   handleNewPlayer: () => void;
   handlePending: (flag: boolean) => void;
 }) {
+  const [loginFlag, setLoginFlag] = useState<boolean>(false);
+  const [open, setOpen] = useState<boolean>(false);
+
   const router = useRouter();
 
-  const wallets = useWallets();
-  const { mutateAsync: connectAsync } = useConnectWallet();
+  const currentAccount = useCurrentAccount();
 
   const { refetchPlayer, refetchEnergy } = useGlobalContext();
 
-  async function connectAction() {
-    handlePending(true);
+  useEffect(() => {
+    if (!currentAccount || !loginFlag) return;
 
-    try {
-      toast.loading("Try to connect your wallet...");
+    (async () => {
+      handlePending(true);
 
-      const { accounts } = await connectAsync({ wallet: wallets[0] });
+      try {
+        toast.loading("Try to connect your wallet...");
 
-      // If on a wrong network
-      if (!accounts[0].chains.includes("sui:testnet")) {
-        handlePending(false);
-        return toast.error(
-          "Your wallet is connected to a different network. Please switch to `Sui Testnet` manually in your wallet plugin."
-        );
+        // If on a wrong network
+        if (!currentAccount.chains.includes("sui:testnet")) {
+          handlePending(false);
+          return toast.error(
+            "Your wallet is connected to a different network. Please switch to `Sui Testnet` manually in your wallet plugin."
+          );
+        }
+
+        setTimeout(() => {
+          toast.loading("Loading your data and assets... it may take a while please be patient and wait!");
+        }, 6000);
+
+        await refetchPlayer(currentAccount.address);
+        await refetchEnergy(currentAccount.address);
+
+        // Check if current player is a new player
+        const playerId = await getCurrentPlayerId({ owner: currentAccount.address });
+        if (playerId) {
+          toast.success("Welcome aboard, Captain!");
+          router.replace("/game");
+        } else {
+          toast("Seems like you are a new player, please create your profile.");
+          handleNewPlayer();
+        }
+      } catch (error: any) {
+        if (error.message === "Rejected from user") return toast.error("Rejected from user!");
+        toast.error("Failed to connect your wallet!");
+        if (error.message === "Cannot read properties of undefined (reading 'features')") handleNoWallet("NO_WALLET");
       }
-
-      setTimeout(() => {
-        toast.loading("Loading your data and assets... it may take a while please be patient and wait!");
-      }, 6000);
-
-      await refetchPlayer(accounts[0].address);
-      await refetchEnergy(accounts[0].address);
-
-      // Check if current player is a new player
-      const playerId = await getCurrentPlayerId({ owner: accounts[0].address });
-      if (playerId) {
-        toast.success("Welcome aboard, Captain!");
-        router.replace("/game");
-      } else {
-        toast("Seems like you are a new player, please create your profile.");
-        handleNewPlayer();
-      }
-    } catch (error: any) {
-      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
-      toast.error("Failed to connect your wallet!");
-      if (error.message === "Cannot read properties of undefined (reading 'features')") handleNoWallet("NO_WALLET");
-    }
-  }
+    })();
+  }, [currentAccount, loginFlag]);
 
   return (
-    <button
-      className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
-      type="button"
-      onClick={connectAction}
-    >
-      <span className="text-white cursor-pointer text-3xl leading-none mt-1">LOGIN</span>
-    </button>
+    <ConnectModal
+      trigger={
+        <button
+          className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
+          type="button"
+          onClick={() => setLoginFlag(true)}
+        >
+          <span className="text-white cursor-pointer text-3xl leading-none mt-1">LOGIN</span>
+        </button>
+      }
+      open={open}
+      onOpenChange={(isOpen) => setOpen(isOpen)}
+    />
   );
 }
