@@ -23,7 +23,7 @@ import { PaginatedEvents } from "@mysten/sui/dist/cjs/client";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
-const SHIPS = {
+export const SHIPS = {
   BIG_SHIP: "big-boat-ship",
   MEDIUM_SHIP: "medium-boat-ship",
   SMALL_SHIP: "small-boat-ship",
@@ -124,6 +124,8 @@ export default function Game({
         return acc;
       }, { rosterToRender: [], rosterToHide: [] });
 
+      console.log({rosterToRender, rosterToHide});
+
       rosterToHide
       .forEach((roster: IRoster) => {
         (gameRef?.scene as MainGame).shipsGroup.getChildren().forEach((gameRoster: any) => {
@@ -159,51 +161,51 @@ export default function Game({
           }
         });
     }
-  }, [rosters, hasMapLoaded, playerRosters]);
+  }, [hasMapLoaded, rosters, playerRosters]);
   
   useEffect(() => {
     if (hasMapLoaded) {
       EventBus.on(GameEventType.AudioClickResponse, (isAudioPlaying: boolean) => setIsAudioPlaying(isAudioPlaying));
       EventBus.on(GameEventType.FullScreenClickResponse, (isFullScreen: boolean) => setIsFullscreenMode(isFullScreen));
       //Make query to chain for new sailing and batteling events
-      const SuiClient = new SuiClientService();
-      setInterval(
-        () =>
-          SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
-            if (sailEvent.data.length === 0) return;
-            const sailData: {
-              energy_cost: string;
-              id: string;
-              roster_id: {
-                player_id: string;
-                sequence_number: 1;
-              };
-              sail_duration: string;
-              set_sail_at: string;
-              target_coordinates: {
-                x: number;
-                y: number;
-              };
-              updated_coordinates: {
-                x: number;
-                y: number;
-              };
-            } = sailEvent.data[0].parsedJson as any;
-            const shipOriginPosition = getLocalCoordinate(
-              sailData.updated_coordinates.x,
-              sailData.updated_coordinates.y
-            );
-            makeShipSail(
-              sailData.id,
-              false,
-              sailData.sail_duration,
-              sailData.target_coordinates,
-              sailData.set_sail_at,
-              shipOriginPosition
-            );
-          }),
-        1000
-      );
+      // const SuiClient = new SuiClientService();
+      // setInterval(
+      //   () =>
+      //     SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
+      //       if (sailEvent.data.length === 0) return;
+      //       const sailData: {
+      //         energy_cost: string;
+      //         id: string;
+      //         roster_id: {
+      //           player_id: string;
+      //           sequence_number: 1;
+      //         };
+      //         sail_duration: string;
+      //         set_sail_at: string;
+      //         target_coordinates: {
+      //           x: number;
+      //           y: number;
+      //         };
+      //         updated_coordinates: {
+      //           x: number;
+      //           y: number;
+      //         };
+      //       } = sailEvent.data[0].parsedJson as any;
+      //       const shipOriginPosition = getLocalCoordinate(
+      //         sailData.updated_coordinates.x,
+      //         sailData.updated_coordinates.y
+      //       );
+      //       makeShipSail(
+      //         sailData.id,
+      //         false,
+      //         sailData.sail_duration,
+      //         sailData.target_coordinates,
+      //         sailData.set_sail_at,
+      //         shipOriginPosition
+      //       );
+      //     }),
+      //   1000
+      // );
     }
   }, [hasMapLoaded]);
 

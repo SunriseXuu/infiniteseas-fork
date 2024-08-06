@@ -15,8 +15,9 @@ import { createCamera } from "../components/Camera";
 import { createInputs } from "../components/Inputs";
 import Sail from "../components/Sail";
 import { PathFinding } from "../components/Path";
-import { GameEventType, SCALING_FACTOR, WORLD_SIZE } from "../constant";
+import { GameEventType, SCALING_FACTOR, SHIP_HEIGHT, SHIP_WIDTH, WORLD_SIZE } from "../constant";
 import { getLocalCoordinate, getUniqueId, getWorldCoordinate } from "../utils/math";
+import { SHIPS } from "@/components/game/Game";
 
 export class MainGame extends Phaser.Scene {
   size = WORLD_SIZE / (SCALING_FACTOR || 1);
@@ -36,6 +37,7 @@ export class MainGame extends Phaser.Scene {
   audioManager!: AudioManager;
   fullScreenManager!: FullScreenManager
   updateLoopStartTimestamp!: number
+  ghostShip!: Ship;
 
   constructor() {
     super("MainGame");
@@ -129,6 +131,15 @@ export class MainGame extends Phaser.Scene {
   create() {
     this.shipsGroup = this.add.group();
     this.islandsGroup = this.add.group();
+    this.ghostShip = this.createShip('0x0', 0,0, 
+      SHIP_WIDTH,
+      SHIP_HEIGHT,
+      SHIPS.SMALL_SHIP,
+      false
+    )
+    .setVisible(false)
+    .setDepth(6)
+    .setAlpha(0.5);
     this.createSceneElements();
     EventBus.on(GameEventType.ToggleInteraction, (value: boolean) => this.toggleInteraction(value));
     EventBus.on(GameEventType.ConfirmCombat, () => {
@@ -354,7 +365,7 @@ export class MainGame extends Phaser.Scene {
     // console.log("time", this.time.now); 
     if(!this.updateLoopStartTimestamp) this.updateLoopStartTimestamp = this.time.now   
 
-    this.shipsGroup.children?.iterate((ship: any) => ship.update());
+    this.shipsGroup.children?.each((ship: any) => ship.update());
 
     //CLOUDS FLY
     this.clouds.update();

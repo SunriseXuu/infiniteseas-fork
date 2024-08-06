@@ -91,8 +91,10 @@ export default class Sail {
         //   this.sailDestination,
         //   distance
         // );
-        while (!this.ship?.curve) {}
-        this.ship?.createPathToSail(this.sailDestination, true);
+        // while (!this.ship?.curve) {}
+        this.world.ghostShip.setPosition(this.ship.x, this.ship.y).setVisible(true);
+        this.world.ghostShip.createPathToSail(this.sailDestination, true);
+        this.world.ghostShip.startSailing(5);
       }
     });
 
@@ -110,6 +112,8 @@ export default class Sail {
     });
 
     EventBus.on(GameEventType.CancelSailing, () => {
+      this.world.ghostShip.curve.destroy();
+      this.world.ghostShip.setVisible(false);
       this.canSail = false;
       this.overlay.clearMask();
       this.overlay.setVisible(false);
@@ -117,7 +121,7 @@ export default class Sail {
         obj.setDepth(3).postFX.clear();
       });
       this.sprites = [];
-      this.ship?.curve?.destroy();
+      // this.ship?.curve?.destroy();
       this.sailDestination = null;
     });
 
@@ -134,12 +138,14 @@ export default class Sail {
     // });
 
     EventBus.on(GameEventType.CallToDiscardSailing, () => {
+      this.world.ghostShip.curve.destroy();
+      this.world.ghostShip.setVisible(false);
       this.overlay.clearMask();
       this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
         obj.setDepth(3).postFX.clear();
       });
       this.sprites = [];
-      this.ship?.curve?.destroy();
+      // this.ship?.curve?.destroy();
       this.sailDestination = null;
     });
 
@@ -161,8 +167,12 @@ export default class Sail {
           SHIP_HEIGHT,
           type,
           isEnvironmentShip
-        );
+        )
+       .setCollideWorldBounds(true);
+       this.world.shipsGroup.add(ship);
         if (!destination) return;
+        console.log('position', origin, destination);
+        
         ship.createPathToSail({ x: destination.x, y: destination.y });
         ship.startSailing(destination.totalDuration, destination.durationLeft);
       }

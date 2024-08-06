@@ -7,7 +7,7 @@ export class Curves {
   graphic!: Phaser.GameObjects.Graphics;
   curve!: Phaser.Curves.Spline;
   path = { t: 0, vec: new Phaser.Math.Vector2() };
-  iframeShip!: Phaser.GameObjects.Sprite;
+  // iframeShip!: Phaser.GameObjects.Sprite;
   tween!: Phaser.Tweens.Tween;
   objectToSail!: Ship | Phaser.GameObjects.Sprite;
 
@@ -62,11 +62,11 @@ export class Curves {
     this.graphic = this.world.add.graphics();
     this.curve = new Phaser.Curves.Spline(points);
     this.path = { t: 0, vec: new Phaser.Math.Vector2() };
-    this.iframeShip = this.world.add
-      .sprite(0, 0, "medium-boat-ship")
-      .setDisplaySize(SHIP_WIDTH / SCALING_FACTOR, SHIP_HEIGHT / SCALING_FACTOR)
-      .setDepth(6)
-      .setAlpha(0.5);
+    // this.iframeShip = this.world.add
+    //   .sprite(0, 0, "medium-boat-ship")
+    //   .setDisplaySize(SHIP_WIDTH / SCALING_FACTOR, SHIP_HEIGHT / SCALING_FACTOR)
+    //   .setDepth(6)
+    //   .setAlpha(0.5);
 
     const numberOfPoints = displacement > 2500 ? 256 : displacement > 1000 ? 128 : displacement > 500 ? 64 : 32;
 
@@ -79,12 +79,13 @@ export class Curves {
     this.graphic.fillStyle(0x000, 1);
 
     this.graphic.setDepth(6);
-    this.updateSailingObject();
+    // this.updateSailingObject();
   }
 
   destroy() {
     this.graphic?.destroy();
-    this.iframeShip?.destroy();
+    this.tween?.destroy();
+    // this.iframeShip?.destroy();
   }
 
   getDistance() {
@@ -93,10 +94,10 @@ export class Curves {
 
   setVisibility(visibility: boolean) {
     this.graphic?.setVisible(visibility);
-    this.iframeShip?.setVisible(visibility);
+    // this.iframeShip?.setVisible(visibility);
   }
 
-  updateSailingObject(object = this.iframeShip, totalDuration = 5, remainingDuration = 5, loopOnce = false) {
+  updateSailingObject(object: any, totalDuration = 5, remainingDuration = 5, loopOnce = false) {
     this.tween?.destroy();
     this.objectToSail = object;
     this.path.t = (totalDuration - remainingDuration) / totalDuration;
@@ -106,18 +107,19 @@ export class Curves {
       ease: "Sine.easeInOut",
       duration: remainingDuration * 1000,
       repeat: loopOnce ? 0 : -1,
+      yoyo: loopOnce
     });
-
-    this.tween.on("complete", () => {
-      // console.log('complete', this.world.ship.x, this.world.ship.y)
-      this.destroy();
-    });
+    
+    // this.tween.on("complete", () => {
+    //   // console.log('complete', this.world.ship.x, this.world.ship.y)
+    //   this.destroy();
+    // });
   }
 
   update() {
     if (this.curve && this.path && this.objectToSail) {
       this.curve.getPoint(this.path.t, this.path.vec);
-      // console.log(`sailing path : ${this.path.vec.x}, ${this.path.vec.y}`);
+      // console.log(`sailing path : ${(this.objectToSail as Ship).id || '0x00'} ${this.path.t}`);
       this.objectToSail.setPosition(this.path.vec.x, this.path.vec.y);
     }
   }

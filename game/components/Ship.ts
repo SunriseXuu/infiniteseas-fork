@@ -46,7 +46,7 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
   }
 
   createPathToSail(destination: { x: number; y: number }, showCurve = false) {
-    this.curve.destroy();
+    // this.curve.destroy();
     const displacement = Math.sqrt(
       Math.pow(Phaser.Math.Difference(this.x, destination.x), 2) +
         Math.pow(Phaser.Math.Difference(this.y, destination.y), 2)
@@ -77,14 +77,14 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
   }
 
   update() {
-    if (this.shouldStartSailing && this.curve) {
+    if (this.shouldStartSailing && this.curve.curve) {
+      this.shouldStartSailing = false;
       this.curve.updateSailingObject(
         this,
         this.totalDuration,
         this.durationLeft,
-        true
+        this.id === '0x0' ? false : true
       );
-      this.shouldStartSailing = false;
     }
     this.curve.update();
 
@@ -140,13 +140,6 @@ Phaser.GameObjects.GameObjectFactory.register(
       sprite,
       Phaser.Physics.Arcade.DYNAMIC_BODY
     );
-
-    // sprite.body?.setSize(sprite.width * 1.5, sprite.height * 1.5);
-
-    //Ship colliding with the world
-    sprite.setCollideWorldBounds(true);
-
-    (this.scene as MainGame).shipsGroup.add(sprite);
 
     return sprite;
   }
