@@ -27,8 +27,9 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
 
   const { txLock, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
 
+  // Just aim to make that registering tge new player to database avoids try-catch block
   useEffect(() => {
-    if (!currentAccount) return;
+    if (!currentAccount || !newPlayerId) return;
     // Register this new player to the independent database
     addWalletToQuest({ playerAddr: currentAccount.address, playerId: newPlayerId, playerName: username });
   }, [newPlayerId]);

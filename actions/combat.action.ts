@@ -1,8 +1,9 @@
 "use server";
 
 import { SuiClient } from "@mysten/sui/client";
+import axios from "axios";
 
-import { SUI_TESTNET_JSON_RPC } from "@/constant";
+import { INDEXER_BASE_URL, SUI_TESTNET_JSON_RPC } from "@/constant";
 
 const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
 
@@ -24,4 +25,9 @@ export async function suiCombatInfo({ combatId }: { combatId: string }) {
     status: res.status,
     winner: res.winner,
   };
+}
+
+export async function getCombatShipBasedLoots({ loserRosterId }: { loserRosterId: string }) {
+  const { data: loots } = await axios.get(`${INDEXER_BASE_URL}/rosterExtends/getLoots?rosterId=${loserRosterId}`);
+  return loots;
 }

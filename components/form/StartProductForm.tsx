@@ -43,6 +43,8 @@ export default function StartProductForm({
 
   async function startProductAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
+    toggleTxLock();
 
     let functionName = "";
     let skillProcessId = "";
@@ -92,9 +94,6 @@ export default function StartProductForm({
       functionName = "start_production";
       itemFormulaId = ITEM_PRODUCTION_FARMING;
     }
-
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
-    toggleTxLock();
 
     toast.loading("Starting creation, it may take a while...");
 
