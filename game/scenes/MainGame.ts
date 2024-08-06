@@ -35,6 +35,7 @@ export class MainGame extends Phaser.Scene {
   isColliding: Map<string, boolean> = new Map();
   audioManager!: AudioManager;
   fullScreenManager!: FullScreenManager
+  updateLoopStartTimestamp!: number
 
   constructor() {
     super("MainGame");
@@ -218,16 +219,18 @@ export class MainGame extends Phaser.Scene {
       return;
     }
 
-    //For battle trigger in Frontend
-    if (ship1.id === ship2.id) return;
-    const id = getUniqueId(ship1.id, ship2.id);
-    if (!this.isColliding.get(id)) {
-      this.isColliding.set(id, true);
-      //Play collision effect
-      this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5, id);
-      (ship1 as Ship).pauseSailing();
-      (ship2 as Ship).pauseSailing();
-      EventBus.emit(GameEventType.CallToCombat, ship1.id, ship2.id);
+    //For battle trigger in Frontend with some delay
+    if(this.time.now - this.updateLoopStartTimestamp > 4000){
+      if (ship1.id === ship2.id) return;
+      const id = getUniqueId(ship1.id, ship2.id);
+      if (!this.isColliding.get(id)) {
+        this.isColliding.set(id, true);
+        //Play collision effect
+        this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5, id);
+        (ship1 as Ship).pauseSailing();
+        (ship2 as Ship).pauseSailing();
+        EventBus.emit(GameEventType.CallToCombat, ship1.id, ship2.id);
+      }
     }
   }
 
@@ -281,7 +284,9 @@ export class MainGame extends Phaser.Scene {
 
   turnOffIslandGlow(x: number, y: number){
     const localcoordinate = getLocalCoordinate(x, y)
-    this.islandsGroup.children?.iterate((island: any) => island.x === localcoordinate.x && island.y === localcoordinate.y && island.toggleIslandGlow(false))
+    this.islandsGroup.getChildren().forEach((island: any) => {
+      if(island.x === localcoordinate.x && island.y === localcoordinate.y) island.toggleIslandGlow(false)
+    })
   }
 
   getSpriteWorldPosition(object: "ship" | "island", id: string) {
@@ -345,7 +350,9 @@ export class MainGame extends Phaser.Scene {
   }
 
   update(_t: number, _dt: number) {
-    // console.log("fps", this.game.loop.actualFps);
+    // console.log("fps", this.game.loop.actualFps);    
+    // console.log("time", this.time.now); 
+    if(!this.updateLoopStartTimestamp) this.updateLoopStartTimestamp = this.time.now   
 
     this.shipsGroup.children?.iterate((ship: any) => ship.update());
 

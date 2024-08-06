@@ -172,7 +172,7 @@ export default function Game({
           }
         });
     }
-  }, [hasMapLoaded, filterdPlayerRoster]);
+  }, [rosters, hasMapLoaded, filterdPlayerRoster]);
   
   useEffect(() => {
     if (hasMapLoaded) {
