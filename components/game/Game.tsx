@@ -21,6 +21,7 @@ import SuiClientService from "@/utils/sui.client";
 import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { PaginatedEvents } from "@mysten/sui/dist/cjs/client";
 import { useGlobalContext } from "@/context/GlobalContext";
+import { useGameContext } from "@/context/GameContext";
 
 const SHIPS = {
   BIG_SHIP: "big-boat-ship",
@@ -46,11 +47,7 @@ export default function Game({
   const [isAudioPlaying, setIsAudioPlaying] = useState(true);
   const [isFullscreenMode, setIsFullscreenMode] = useState(false);
   const { playerRosters, currentPlayerId } = useGlobalContext();
-  const filterdPlayerRoster = useMemo(() => {
-    if (playerRosters.length > 0)
-      return playerRosters.filter(({ shipsCount, sequenceNumber }) => shipsCount > 0 && sequenceNumber !== 0);
-    else return [];
-  }, [playerRosters]);
+  const { gameRef } = useGameContext();
 
   const onSceneActive = async (scene: Phaser.Scene) => {
     if (scene.scene.key === "MainGame") {
@@ -75,7 +72,6 @@ export default function Game({
   ) => {
     const shipDestinationPosition = getLocalCoordinate(targetCoordinates.x, targetCoordinates.y);
     const timeLeftToSail = calculateTimeLeftInSec(coordinatesUpdatedAt, durationLeft);
-    if(id_ === '0x861a726bd4fab500ccc3b355b3729a86a2414a95e2cf16f45198c5d1363e0f3d') console.log({targetCoordinates})
 
     if (timeLeftToSail) {
       EventBus.emit(
@@ -112,43 +108,34 @@ export default function Game({
   // useEffect(() => {
   //   EventBus.emit(GameEventType.LoadMainGame);
   // }, [isPlayerConnected]);
+  const shouldRender = (roster : IRoster) => (roster.status !== ROSTER_STATUS.BATTLING || roster.status !== ROSTER_STATUS.DESTROYED) &&  roster.shipsCount > 0 && roster.sequenceNumber !== 0;
 
   useEffect(() => {
     if (hasMapLoaded) {
       //Render the ships
-      const stringRosters = Array.from(
-        new Set([
-          ...rosters.map((item: any) => JSON.stringify(item)),
-          ...filterdPlayerRoster.map((item: any) => JSON.stringify(item)),
-        ])
-      );
-      const rosterToRender = stringRosters.map((item: any) => JSON.parse(item));
+      playerRosters.forEach((playerRoster) => {
+        const playerRosterIndex = rosters.findIndex((item) => item.id_ === playerRoster.id_);
+        if (playerRosterIndex !== -1) rosters[playerRosterIndex] = playerRoster;
+        else rosters.push(playerRoster)
+      })
+
+      const { rosterToRender, rosterToHide } = rosters.reduce((acc, item) => {
+        (shouldRender(item) ? acc.rosterToRender : acc.rosterToHide).push(item as never);
+        return acc;
+      }, { rosterToRender: [], rosterToHide: [] });
+
+      rosterToHide
+      .forEach((roster: IRoster) => {
+        (gameRef?.scene as MainGame).shipsGroup.getChildren().forEach((gameRoster: any) => {
+          if(gameRoster.id === roster.id_) gameRoster?.destroy();
+        })
+      })
 
       rosterToRender
-        .filter(({ status }) => status !== ROSTER_STATUS.BATTLING || status !== ROSTER_STATUS.DESTROYED)
-        .forEach((roster) => {
+        .forEach((roster: IRoster) => {
           const { id_, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, coordinatesUpdatedAt } =
             roster;
           const shipOriginPosition = getLocalCoordinate(updatedCoordinates.x, updatedCoordinates.y);
-          // for (let i = 0; i < currentRosterIds.length; i++) {
-          //   const rosterCoordinate = rosters.find(
-          //     ({ id_ }) => id_ === currentRosterIds[i]
-          //   );
-          //   if (!rosterCoordinate?.updatedCoordinates) return;
-          //   if (
-          //     !between(
-          //       updatedCoordinates.x,
-          //       rosterCoordinate.updatedCoordinates.x - SHIP_VISIBILITY_ZONE,
-          //       rosterCoordinate.updatedCoordinates.x + SHIP_VISIBILITY_ZONE
-          //     ) ||
-          //     !between(
-          //       updatedCoordinates.y,
-          //       rosterCoordinate.updatedCoordinates.y - SHIP_VISIBILITY_ZONE,
-          //       rosterCoordinate.updatedCoordinates.y + SHIP_VISIBILITY_ZONE
-          //     )
-          //   )
-          //     return;
-          // }
           if (targetCoordinates) {
             makeShipSail(
               id_,
@@ -172,7 +159,7 @@ export default function Game({
           }
         });
     }
-  }, [rosters, hasMapLoaded, filterdPlayerRoster]);
+  }, [rosters, hasMapLoaded, playerRosters]);
   
   useEffect(() => {
     if (hasMapLoaded) {
