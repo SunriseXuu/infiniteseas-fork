@@ -61,7 +61,6 @@ export default class Sail {
         this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
           obj.setDepth(3).postFX.clear();
         });
-        let nearbyShipId = ''
 
         gameObjects.forEach((obj: Phaser.GameObjects.Sprite) => {
           if (obj.name === "map") {
@@ -81,9 +80,6 @@ export default class Sail {
               loop: -1,
               ease: "sine.inout",
             });
-            if(obj.name === 'ship'){
-              nearbyShipId = (obj as any).id;
-            }
           }
         });
 
@@ -96,7 +92,7 @@ export default class Sail {
         //   distance
         // );
         while (!this.ship?.curve) {}
-        this.ship?.createPathToSail(this.sailDestination, nearbyShipId, true);
+        this.ship?.createPathToSail(this.sailDestination, true);
       }
     });
 

@@ -35,6 +35,7 @@ export class MainGame extends Phaser.Scene {
   isColliding: Map<string, boolean> = new Map();
   audioManager!: AudioManager;
   fullScreenManager!: FullScreenManager
+  updateLoopStartTimestamp!: number
 
   constructor() {
     super("MainGame");
@@ -218,16 +219,18 @@ export class MainGame extends Phaser.Scene {
       return;
     }
 
-    //For battle trigger in Frontend
-    if (ship1.id === ship2.id) return;
-    const id = getUniqueId(ship1.id, ship2.id);
-    if (!this.isColliding.get(id)) {
-      this.isColliding.set(id, true);
-      //Play collision effect
-      this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5, id);
-      (ship1 as Ship).pauseSailing();
-      (ship2 as Ship).pauseSailing();
-      EventBus.emit(GameEventType.CallToCombat, ship1.id, ship2.id);
+    //For battle trigger in Frontend with some delay
+    if(this.time.now - this.updateLoopStartTimestamp > 4000){
+      if (ship1.id === ship2.id) return;
+      const id = getUniqueId(ship1.id, ship2.id);
+      if (!this.isColliding.get(id)) {
+        this.isColliding.set(id, true);
+        //Play collision effect
+        this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5, id);
+        (ship1 as Ship).pauseSailing();
+        (ship2 as Ship).pauseSailing();
+        EventBus.emit(GameEventType.CallToCombat, ship1.id, ship2.id);
+      }
     }
   }
 
@@ -252,8 +255,11 @@ export class MainGame extends Phaser.Scene {
         // .setDrag(100)
         .setName("ship")
         .setInteractive({ useHandCursor: true })
-        .on("pointerdown", (pointer: any) => {
-          if (pointer.leftButtonDown()) console.log("Clicked Roseter Id:", id, getWorldCoordinate(ship.x, ship.y));
+        .on("pointerdown", (pointer: any, gameObjects: any) => {
+          if (pointer.leftButtonDown()){
+            EventBus.emit(GameEventType.InvokeBattleIfPossible, id)
+            console.log("Clicked Roseter Id:", id, getWorldCoordinate(ship.x, ship.y));
+          } 
         });
     return ship;
   }
@@ -271,18 +277,16 @@ export class MainGame extends Phaser.Scene {
           
         }
       });
-      if(occupied){
-        const fx = island.postFX.addGlow(0xFFD700);
-        this.tweens.add({
-          targets: fx,
-          outerStrength: 1,
-          yoyo: true,
-          loop: -1,
-          ease: "sine.inout",
-        });
-      }
+    if(occupied) island.toggleIslandGlow(true)
     this.pathfinding.addRect(x, y, width / SCALING_FACTOR, height / SCALING_FACTOR);
     return island;
+  }
+
+  turnOffIslandGlow(x: number, y: number){
+    const localcoordinate = getLocalCoordinate(x, y)
+    this.islandsGroup.getChildren().forEach((island: any) => {
+      if(island.x === localcoordinate.x && island.y === localcoordinate.y) island.toggleIslandGlow(false)
+    })
   }
 
   getSpriteWorldPosition(object: "ship" | "island", id: string) {
@@ -322,12 +326,12 @@ export class MainGame extends Phaser.Scene {
 
   toggleInteraction(value: boolean) {
     if (value) {
-      this.islandsGroup.getChildren().forEach((obj) => obj.setInteractive());
-      this.shipsGroup.getChildren().forEach((obj) => obj.setInteractive());
+      this.islandsGroup.children?.iterate((obj: any) => obj.setInteractive());
+      this.shipsGroup.children?.iterate((obj: any) => obj.setInteractive());
       // this.map.setInteractive()
     } else {
-      this.islandsGroup.getChildren().forEach((obj) => obj.disableInteractive());
-      this.shipsGroup.getChildren().forEach((obj) => obj.disableInteractive());
+      this.islandsGroup.children?.iterate((obj: any) => obj.disableInteractive());
+      this.shipsGroup.children?.iterate((obj: any) => obj.disableInteractive());
       // this.map.disableInteractive()
     }
   }
@@ -346,7 +350,9 @@ export class MainGame extends Phaser.Scene {
   }
 
   update(_t: number, _dt: number) {
-    // console.log("fps", this.game.loop.actualFps);
+    // console.log("fps", this.game.loop.actualFps);    
+    // console.log("time", this.time.now); 
+    if(!this.updateLoopStartTimestamp) this.updateLoopStartTimestamp = this.time.now   
 
     this.shipsGroup.children?.iterate((ship: any) => ship.update());
 

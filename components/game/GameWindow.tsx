@@ -28,17 +28,18 @@ import { suiPlayerInfo, suiPlayerRosters } from "@/actions/player.action";
 import { formatResource } from "@/utils/tools";
 import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
+import { MainGame } from "@/game/scenes/MainGame";
 
 export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsland[]; rosters: IRoster[] }) {
   const router = useRouter();
 
   // Contexts
   const { currentPlayerId, currentPlayerInfo, playerRosters } = useGlobalContext();
-  const { setSailDestinationCoordinate, setCollidedRosters } = useGameContext();
+  const { setSailDestinationCoordinate, setCollidedRosters, gameRef } = useGameContext();
 
   // Connection hook
   const { connectionStatus } = useCurrentWallet();
-  if (connectionStatus !== "connected" || !currentPlayerId) return router.replace("/");
+  if (connectionStatus !== "connected" || !currentPlayerId) router.replace("/");
 
   // Selected island's info
   const [islandOwnerId, setIslandOwnerId] = useState<string>("");
@@ -107,13 +108,12 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     // Add sailing listeners
     EventBus.on(
       GameEventType.CallToConfirmSailing,
-      (destination: { x: number; y: number }, distance: number, nearbyShipId: string) => {
+      (destination: { x: number; y: number }, distance: number) => {
         const { x, y } = getWorldCoordinate(destination.x, destination.y);
         setSailDestinationCoordinate({
           x: Math.round(x),
           y: Math.round(y),
           distance: Math.round(getWorldDistance(distance)),
-          nearbyShipId,
         });
       }
     );
@@ -152,6 +152,33 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       EventBus.removeListener(GameEventType.CallToCombat);
     };
   }, [currentRosterIds, isDamaged, setCollidedRosters]);
+
+
+  useEffect(() => {
+    // Remove listener if any
+    EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
+
+    EventBus.on(GameEventType.InvokeBattleIfPossible, (enemyRosterId: string) => {
+      if(currentRosterIds.includes(enemyRosterId)) return toast.error("Clicked your own roster!");
+      const enemyRosterPosition =(gameRef?.scene as MainGame).getSpriteWorldPosition( 'ship', enemyRosterId);
+      
+      currentRosterIds.forEach((ownedRosterId: string) => {
+        const ownedRosterPosition =(gameRef?.scene as MainGame).getSpriteWorldPosition( 'ship', ownedRosterId);
+        const distance = Math.sqrt(
+          Math.pow(Phaser.Math.Difference(enemyRosterPosition.x, ownedRosterPosition.x), 2) + Math.pow(Phaser.Math.Difference(enemyRosterPosition.y, ownedRosterPosition.y), 2)
+        )
+        if(distance < 300){
+          setCollidedRosters({ initiatorRosterId: ownedRosterId, responderRosterId: enemyRosterId });
+          setCombatFormFlag(true);
+        }
+      })
+    })
+
+    return () => {
+      EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
+    };
+  }, [currentRosterIds, gameRef])
+    
 
   // Click island on the game canvas only display the topbar
   async function handleIslandClicked(x: number, y: number) {
@@ -256,15 +283,16 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   }
 
   // A temporary way to rerender owner after an island is claimed
-  function handleClaimSucceeded(coordinateX: number, coordinateY: number) {
+  const handleClaimSucceeded = useCallback((coordinateX: number, coordinateY: number) => {
     islandsInfoRef.current = islandsInfoRef.current.map((island) =>
       island.coordinates.x === coordinateX && island.coordinates.y === coordinateY
         ? { ...island, occupiedBy: currentPlayerId }
         : island
     );
 
+    (gameRef?.scene as MainGame).turnOffIslandGlow(coordinateX, coordinateY)
     handleIslandClicked(coordinateX, coordinateY);
-  }
+  },[islandsInfoRef.current, gameRef])
 
   return (
     <>

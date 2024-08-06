@@ -82,7 +82,6 @@ export class PathFinding {
     endY: number,
     displacement: number,
     curve: Curves,
-    nearbyShipId: string,
     showCurve = false,
   ) {
     this.easystar.findPath(
@@ -106,7 +105,6 @@ export class PathFinding {
               Math.pow(Phaser.Math.Difference(startX, endX), 2) + Math.pow(Phaser.Math.Difference(startY, endY), 2)
             ),
             curve,
-            nearbyShipId,
             showCurve
           );
           return;
@@ -116,7 +114,7 @@ export class PathFinding {
         actualPath.unshift([startX, startY]);
         curve.createSplineCurve(actualPath, displacement);
         curve.setVisibility(showCurve);
-        EventBus.emit(GameEventType.CallToConfirmSailing, { x: endX, y: endY }, curve.getDistance(), curve.getDistance() < 50 ? nearbyShipId : '');
+        EventBus.emit(GameEventType.CallToConfirmSailing, { x: endX, y: endY }, curve.getDistance());
       }
     );
     return this.easystar.calculate();
