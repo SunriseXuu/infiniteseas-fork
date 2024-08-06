@@ -36,7 +36,7 @@ export default function CombatForm({
   const { collidedRosters, setCollidedRosters, gameRef } = useGameContext();
 
   async function combatAction() {
-    if (!collidedRosters?.initiatorRosterId || !collidedRosters?.responderRosterId) return;
+    if (!collidedRosters || !collidedRosters) return;
     if (!currentPlayerId) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
@@ -59,13 +59,13 @@ export default function CombatForm({
         target: `${MAIN_PACKAGE_ID}::ship_battle_service::initiate_battle_and_auto_play_till_end`,
         arguments: [
           tx.object(currentPlayerId),
-          tx.object(collidedRosters?.initiatorRosterId),
-          tx.object(collidedRosters?.responderRosterId),
+          tx.object(collidedRosters.initiatorRosterId),
+          tx.object(collidedRosters.responderRosterId),
           tx.object("0x6"),
-          tx.pure.u32(initiatorRosterPosition.x),
-          tx.pure.u32(initiatorRosterPosition.y),
-          tx.pure.u32(responderRosterPosition.x),
-          tx.pure.u32(responderRosterPosition.y),
+          tx.pure.u32(Math.round(initiatorRosterPosition.x)),
+          tx.pure.u32(Math.round(initiatorRosterPosition.y)),
+          tx.pure.u32(Math.round(responderRosterPosition.x)),
+          tx.pure.u32(Math.round(responderRosterPosition.y)),
         ],
       });
 

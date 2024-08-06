@@ -70,7 +70,7 @@ export default function CombatResultForm({
         })
       );
 
-      const loot = ITEM_CODE_LIST.map((itemId) => {
+      const loots = ITEM_CODE_LIST.map((itemId) => {
         let iconUrl = "";
         if (itemId === 301) iconUrl = "/frontend/resource/copper.png";
         else if (itemId === 200) iconUrl = "/frontend/resource/tree.png";
@@ -87,17 +87,15 @@ export default function CombatResultForm({
         setCombatResultFlag(true);
 
         const shipBasedLoots = await getCombatShipBasedLoots({ loserRosterId: responder.id_ });
-        loot[0].quantity += shipBasedLoots["301"] || 0;
-        loot[1].quantity += shipBasedLoots["200"] || 0;
-        loot[2].quantity += shipBasedLoots["102"] || 0;
+        loots.forEach((loot) => (loot.quantity += shipBasedLoots[loot.itemId.toString()] || 0));
 
         responderShips.forEach((ship) => {
-          loot[0].quantity += ship.copper || 0;
-          loot[1].quantity += ship.tree || 0;
-          loot[2].quantity += ship.cotton || 0;
+          loots[0].quantity += ship.copper || 0;
+          loots[1].quantity += ship.tree || 0;
+          loots[2].quantity += ship.cotton || 0;
         });
 
-        setLootList(loot);
+        setLootList(loots);
       }
       // If won as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0) {
@@ -107,17 +105,15 @@ export default function CombatResultForm({
         setCombatResultFlag(true);
 
         const shipBasedLoots = await getCombatShipBasedLoots({ loserRosterId: initiator.id_ });
-        loot[0].quantity += shipBasedLoots["301"] || 0;
-        loot[1].quantity += shipBasedLoots["200"] || 0;
-        loot[2].quantity += shipBasedLoots["102"] || 0;
+        loots.forEach((loot) => (loot.quantity += shipBasedLoots[loot.itemId.toString()] || 0));
 
         initiatorShips.forEach((ship) => {
-          loot[0].quantity += ship.copper || 0;
-          loot[1].quantity += ship.tree || 0;
-          loot[2].quantity += ship.cotton || 0;
+          loots[0].quantity += ship.copper || 0;
+          loots[1].quantity += ship.tree || 0;
+          loots[2].quantity += ship.cotton || 0;
         });
 
-        setLootList(loot);
+        setLootList(loots);
       }
       // If defeated as an initiator
       else if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 0) {
