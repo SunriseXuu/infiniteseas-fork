@@ -25,8 +25,8 @@ export default function CombatResultForm({
   combatId: string;
   handleCloseModal: () => void;
 }) {
-  const [initiatorPlayerId, setInitiatorPlayerId] = useState<string>("");
-  const [responderPlayerId, setResponderPlayerId] = useState<string>("");
+  const [winnerPlayerId, setWinnerPlayerId] = useState<string>("");
+  const [loserPlayerId, setLoserPlayerId] = useState<string>("");
   const [initiatorRosterId, setInitiatorRosterId] = useState<string>("");
   const [responderRosterId, setResponderRosterId] = useState<string>("");
   const [yourShips, setYourShips] = useState<any[]>([]);
@@ -50,8 +50,6 @@ export default function CombatResultForm({
       const initiator = await suiRosterInfo({ rosterId: initiatorRosterId });
       const responder = await suiRosterInfo({ rosterId: responderRosterId });
 
-      setInitiatorPlayerId(initiator.owner);
-      setResponderPlayerId(responder.owner);
       setInitiatorRosterId(initiator.id_);
       setResponderRosterId(responder.id_);
 
@@ -79,10 +77,13 @@ export default function CombatResultForm({
         return { itemId, iconUrl, quantity: 0 };
       });
 
-      // If won as an initiator
+      // If the current player won as an initiator
       if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 1) {
+        setWinnerPlayerId(initiator.owner);
+        setLoserPlayerId(responder.owner);
         setYourShips(initiatorShips);
         setEnemyShips(responderShips);
+
         responder.environmentOwned ? setRewardPoints(15) : setRewardPoints(20);
         setCombatResultFlag(true);
 
@@ -97,10 +98,13 @@ export default function CombatResultForm({
 
         setLootList(loots);
       }
-      // If won as a responder
+      // If the current player won as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0) {
+        setWinnerPlayerId(responder.owner);
+        setLoserPlayerId(initiator.owner);
         setYourShips(responderShips);
         setEnemyShips(initiatorShips);
+
         initiator.environmentOwned ? setRewardPoints(15) : setRewardPoints(20);
         setCombatResultFlag(true);
 
@@ -115,13 +119,17 @@ export default function CombatResultForm({
 
         setLootList(loots);
       }
-      // If defeated as an initiator
+      // If the current player was defeated as an initiator
       else if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 0) {
+        setWinnerPlayerId(responder.owner);
+        setLoserPlayerId(initiator.owner);
         setYourShips(initiatorShips);
         setEnemyShips(responderShips);
       }
-      // If defeated as a responder
+      // If the current player was defeated as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 1) {
+        setWinnerPlayerId(initiator.owner);
+        setLoserPlayerId(responder.owner);
         setYourShips(responderShips);
         setEnemyShips(initiatorShips);
       }
@@ -366,9 +374,9 @@ export default function CombatResultForm({
 
               <div
                 className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center text-2xl cursor-pointer py-3"
-                onClick={() => takeLootAction(0)}
+                onClick={() => takeLootAction(combatResultFlag ? 0 : 1)}
               >
-                {combatResultFlag ? "Give Up" : "Clean Up"}
+                {combatResultFlag ? "Leave it" : "Clean Up"}
               </div>
 
               {!combatResultFlag && (
