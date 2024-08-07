@@ -3,7 +3,14 @@
 import { createContext, useState, useContext } from "react";
 import { useCurrentAccount } from "@mysten/dapp-kit";
 
-import { getCurrentPlayerId, suiPlayerInfo, suiPlayerRosters, suiPlayerSkillProcesses } from "@/actions/player.action";
+import {
+  getCurrentPlayerId,
+  getPlayerSkillProcesses,
+  suiPlayerInfo,
+  getPlayerRosters,
+  suiPlayerSkillProcesses,
+  suiPlayerRosters,
+} from "@/actions/player.action";
 import { suixEnergyCoins } from "@/actions/coin.action";
 
 import { formatSui } from "@/utils/tools";
@@ -17,6 +24,7 @@ type GlobalContextType = {
   skillProcesses: any[];
   playerRosters: IRoster[];
   refetchPlayer: (playerAddr?: string, newPlayerId?: string) => Promise<void>;
+  refetchPlayerAfterIslandClaimed: (skillProcessIds: string[], rosterIds: string[]) => Promise<void>;
   energyObjectIds: string[];
   energyBalance: number;
   refetchEnergy: (playerAddr?: string) => Promise<void>;
@@ -61,8 +69,22 @@ export default function GlobalContextProvider({ children }: { children: React.Re
     if (!playerId) return;
 
     const playerInfo = await suiPlayerInfo({ playerId });
-    const processes = await suiPlayerSkillProcesses({ playerId });
-    const rosters = await suiPlayerRosters({ playerId });
+    const processes = await getPlayerSkillProcesses({ playerId });
+    const rosters = await getPlayerRosters({ playerId });
+
+    setCurrentPlayerId(playerId);
+    setCurrentPlayerInfo(playerInfo);
+    setSkillProcesses(processes);
+    setPlayerRosters(rosters);
+  }
+
+  async function refetchPlayerAfterIslandClaimed(skillProcessIds: string[], rosterIds: string[]) {
+    if (!currentAccount) return;
+
+    const playerId = await getCurrentPlayerId({ owner: currentAccount.address });
+    const playerInfo = await suiPlayerInfo({ playerId });
+    const processes = await suiPlayerSkillProcesses({ skillProcessIds });
+    const rosters = await suiPlayerRosters({ rosterIds });
 
     setCurrentPlayerId(playerId);
     setCurrentPlayerInfo(playerInfo);
@@ -97,6 +119,7 @@ export default function GlobalContextProvider({ children }: { children: React.Re
         skillProcesses,
         playerRosters,
         refetchPlayer,
+        refetchPlayerAfterIslandClaimed,
         energyBalance,
         energyObjectIds,
         refetchEnergy,

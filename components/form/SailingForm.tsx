@@ -27,8 +27,9 @@ import { MAIN_PACKAGE_ID } from "@/constant";
 import { ISailCost } from "@/interface";
 
 export default function SailingForm({ roster, endSail }: { roster: any; endSail: (closeShipsMenu?: boolean) => void }) {
-  const [sailingCost, setSailingCost] = useState<ISailCost>({ durationLeft: 0, energyCost: 0 });
-  const [pending, setPending] = useState(false);
+  const [sailCostAndDuration, setSailCostAndDuration] = useState<ISailCost>({ durationLeft: 0, energyCost: 0 });
+  const [calculating, setCalculating] = useState<boolean>(false);
+  const [pending, setPending] = useState<boolean>(false);
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
@@ -50,7 +51,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
 
     // Calculate sail Costing
     (async () => {
-      setPending(true);
+      setCalculating(true);
 
       const durationAndCost = await getSailDurationAndCost({
         distance: sailDestinationCoordinate.distance,
@@ -58,8 +59,8 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
         shipsCount: roster.shipsCount,
       });
 
-      setSailingCost(durationAndCost);
-      setPending(false);
+      setSailCostAndDuration(durationAndCost);
+      setCalculating(false);
     })();
   }, [
     roster.shipsCount,
@@ -70,17 +71,18 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
   ]);
 
   async function sailAction() {
-    if (sailingCost.durationLeft === 0) return;
+    if (sailCostAndDuration.durationLeft === 0) return;
     if (!currentPlayerId) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
+    setPending(true);
     toast.loading("Starting sailing, it may take a while...");
 
     const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", roster.id_);
 
     try {
-      if (!sailDestinationCoordinate || !sailingCost) return;
+      if (!sailDestinationCoordinate || !sailCostAndDuration) return;
 
       const tx = new Transaction();
 
@@ -97,8 +99,8 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
           tx.pure.u32(Math.round(sailDestinationCoordinate?.y)),
           tx.object("0x6"),
           tx.object(energyObjectIds[0]),
-          tx.pure.u64(sailingCost.energyCost),
-          tx.pure.u64(sailingCost.durationLeft),
+          tx.pure.u64(sailCostAndDuration.energyCost),
+          tx.pure.u64(sailCostAndDuration.durationLeft),
           tx.pure.u32(Math.round(rosterPosition.x)),
           tx.pure.u32(Math.round(rosterPosition.y)),
         ],
@@ -123,12 +125,15 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
         endSail();
       }
     } catch (error: any) {
-      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
-      const readableErrMsg = extractMoveAbortCode(error.message);
-      toast.error(`Failed to start sailing: ${readableErrMsg}!`);
+      if (error.message === "Rejected from user") toast.error("Rejected from user!");
+      else {
+        const readableErrMsg = extractMoveAbortCode(error.message);
+        toast.error(`Failed to start sailing: ${readableErrMsg}!`);
+      }
       endSail();
     }
 
+    setPending(false);
     toggleTxLock();
   }
 
@@ -136,7 +141,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
 
   return (
     <AppModal frame="bg-frame-prod">
-      <div className="w-96 min-h-48 flex flex-col items-center text-2xl text-white">
+      <div className="w-96 min-h-48 flex flex-col justify-between items-center text-2xl text-white">
         {!pending ? (
           <>
             <div className="flex flex-col items-center pt-8 pb-5 gap-2">
@@ -144,21 +149,27 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
                 Destination: (X: {x}, Y: {y})
               </p>
 
-              {sailingCost.durationLeft > 0 ? (
+              {!calculating ? (
                 <>
-                  <p>Costs {formatSui(sailingCost.energyCost.toString())} energy token</p>
-                  <p>{sailingCost.durationLeft} seconds duration</p>
+                  {sailCostAndDuration.durationLeft > 0 ? (
+                    <>
+                      <p>Costs {formatSui(sailCostAndDuration.energyCost.toString())} energy token</p>
+                      <p>{sailCostAndDuration.durationLeft} seconds duration</p>
+                    </>
+                  ) : (
+                    <>
+                      <p>Too close to sail</p>
+                      <p>Please select another destination</p>
+                    </>
+                  )}
                 </>
               ) : (
-                <>
-                  <p>Too close to sail</p>
-                  <p>Please select another destination</p>
-                </>
+                <AppLoading size={75} />
               )}
             </div>
 
             <div className="flex w-full items-center">
-              {sailingCost.durationLeft > 0 && (
+              {sailCostAndDuration.durationLeft > 0 && (
                 <div
                   className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
                   onClick={sailAction}

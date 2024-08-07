@@ -1,11 +1,13 @@
 "use client";
 
+import { useState } from "react";
 import { Transaction } from "@mysten/sui/transactions";
 import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import { bcs } from "@mysten/bcs";
 import toast from "react-hot-toast";
 
 import AppModal from "@/components/ui/AppModal";
+import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
@@ -30,6 +32,8 @@ export default function StartCraftForm({
   inventoryCotton: number;
   handleCloseModal: () => void;
 }) {
+  const [pending, setPending] = useState<boolean>(false);
+
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const {
@@ -45,6 +49,8 @@ export default function StartCraftForm({
 
   async function startCraftAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
+    toggleTxLock();
 
     if (inventoryCopper < 0) return toast.error("Not enough copper in your inventory!");
     if (inventoryLog < 0) return toast.error("Not enough log in your inventory!");
@@ -58,9 +64,7 @@ export default function StartCraftForm({
 
     if (energyBalance < 5) return toast.error("You don't have enough energy coin, please claim some first!");
 
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
-    toggleTxLock();
-
+    setPending(true);
     toast.loading("Starting crafting, it may take a while...");
 
     try {
@@ -99,38 +103,47 @@ export default function StartCraftForm({
         toast.error(`Failed to start crafting: ${readableErrMsg}!`);
       }
     } catch (error: any) {
-      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
-      const readableErrMsg = extractMoveAbortCode(error.message);
-      toast.error(`Failed to start crafting: ${readableErrMsg}!`);
+      if (error.message === "Rejected from user") toast.error("Rejected from user!");
+      else {
+        const readableErrMsg = extractMoveAbortCode(error.message);
+        toast.error(`Failed to start crafting: ${readableErrMsg}!`);
+      }
     }
 
+    setPending(false);
     handleCloseModal();
     toggleTxLock();
   }
 
   return (
     <AppModal frame="bg-frame-prod">
-      <div className="w-96 flex flex-col items-center text-2xl text-white">
-        <div className="flex flex-col items-center pt-8 pb-5 gap-2">
-          <p>costs 5 energy token</p>
-          <p>15 seconds time duration</p>
-        </div>
+      <div className="w-96 min-h-48 flex flex-col justify-between items-center text-2xl text-white">
+        {!pending ? (
+          <>
+            <div className="flex flex-col items-center pt-8 pb-5 gap-2">
+              <p>costs 5 energy token</p>
+              <p>15 seconds time duration</p>
+            </div>
 
-        <div className="flex w-full items-center">
-          <div
-            className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
-            onClick={startCraftAction}
-          >
-            Create
-          </div>
+            <div className="flex w-full items-center">
+              <div
+                className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
+                onClick={startCraftAction}
+              >
+                Create
+              </div>
 
-          <div
-            className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
-            onClick={() => handleCloseModal()}
-          >
-            Cancel
-          </div>
-        </div>
+              <div
+                className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
+                onClick={() => handleCloseModal()}
+              >
+                Cancel
+              </div>
+            </div>
+          </>
+        ) : (
+          <AppLoading size={100} />
+        )}
       </div>
     </AppModal>
   );

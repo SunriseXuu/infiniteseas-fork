@@ -50,9 +50,11 @@ export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
       // in the context, which will be shared to all components
       await refetchPlayer();
     } catch (error: any) {
-      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
-      const readableErrMsg = extractMoveAbortCode(error.message);
-      toast.error(`Failed to update roster: ${readableErrMsg}!`);
+      if (error.message === "Rejected from user") toast.error("Rejected from user!");
+      else {
+        const readableErrMsg = extractMoveAbortCode(error.message);
+        toast.error(`Failed to update roster: ${readableErrMsg}!`);
+      }
     }
 
     toggleTxLock();

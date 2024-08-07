@@ -8,6 +8,7 @@ import { Transaction } from "@mysten/sui/transactions";
 import toast from "react-hot-toast";
 
 import AppModal from "@/components/ui/AppModal";
+import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
 import { addWalletToQuest } from "@/actions/quest.action";
@@ -20,6 +21,7 @@ import { MAIN_PACKAGE_ID } from "@/constant";
 export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModal: () => void }) {
   const [username, setUsername] = useState<string>("");
   const [newPlayerId, setNewPlayerId] = useState<string>("");
+  const [pending, setPending] = useState<boolean>(false);
 
   const router = useRouter();
   const currentAccount = useCurrentAccount();
@@ -27,7 +29,7 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
 
   const { txLock, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
 
-  // Just aim to make that registering tge new player to database avoids try-catch block
+  // Just want to prevent `registering the new player to database` from the try-catch block below
   useEffect(() => {
     if (!currentAccount || !newPlayerId) return;
     // Register this new player to the independent database
@@ -39,6 +41,7 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
+    setPending(true);
     toast.loading("Creating a new player, it may take a while...");
 
     try {
@@ -67,39 +70,48 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
         toast.error(`Failed to create new player: ${readableErrMsg}!`);
       }
     } catch (error: any) {
-      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
-      const readableErrMsg = extractMoveAbortCode(error.message);
-      toast.error(`Failed to create new player: ${readableErrMsg}!`);
+      if (error.message === "Rejected from user") toast.error("Rejected from user!");
+      else {
+        const readableErrMsg = extractMoveAbortCode(error.message);
+        toast.error(`Failed to create new player: ${readableErrMsg}!`);
+      }
     }
 
+    setPending(false);
     handleCloseModal();
     toggleTxLock();
   }
 
   return (
     <AppModal frame="bg-frame-player">
-      <div className="w-96 flex flex-col items-center text-2xl text-white py-8 gap-6">
-        <div className="flex flex-col items-center gap-1">
-          <h1>Create Your Player Name</h1>
-          <Image src="/frontend/item/player-bar.png" alt="player-bar" width={300} height={10} priority />
-        </div>
+      <div className="w-96 min-h-48 flex flex-col items-center text-2xl text-white py-8 gap-6">
+        {!pending ? (
+          <>
+            <div className="flex flex-col items-center gap-1">
+              <h1>Create Your Player Name</h1>
+              <Image src="/frontend/item/player-bar.png" alt="player-bar" width={300} height={10} priority />
+            </div>
 
-        <div className="flex items-center gap-1">
-          <label htmlFor="newPlayerName">Name: </label>
-          <input
-            id="newPlayerName"
-            className="w-32 bg-transparent border-b-[1px] border-white outline-none"
-            type="text"
-            value={username}
-            onChange={(e) => setUsername(e.target.value)}
-          />
-        </div>
+            <div className="flex items-center gap-1">
+              <label htmlFor="newPlayerName">Name: </label>
+              <input
+                id="newPlayerName"
+                className="w-32 bg-transparent border-b-[1px] border-white outline-none"
+                type="text"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
+            </div>
 
-        <div className="flex items-center cursor-pointer gap-3" onClick={createAction}>
-          <Image src="/frontend/item/left-confirm.png" alt="left-confirm" width={20} height={10} priority />
-          <span>Confirm</span>
-          <Image src="/frontend/item/right-confirm.png" alt="right-confirm" width={20} height={10} priority />
-        </div>
+            <div className="flex items-center cursor-pointer gap-3" onClick={createAction}>
+              <Image src="/frontend/item/left-confirm.png" alt="left-confirm" width={20} height={10} priority />
+              <span>Confirm</span>
+              <Image src="/frontend/item/right-confirm.png" alt="right-confirm" width={20} height={10} priority />
+            </div>
+          </>
+        ) : (
+          <AppLoading size={100} />
+        )}
       </div>
     </AppModal>
   );

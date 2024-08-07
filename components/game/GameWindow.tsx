@@ -24,7 +24,7 @@ import CombatResultForm from "@/components/form/CombatResultForm";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
-import { suiPlayerInfo, suiPlayerRosters } from "@/actions/player.action";
+import { suiPlayerInfo, getPlayerRosters } from "@/actions/player.action";
 import { formatResource } from "@/utils/tools";
 import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
@@ -108,17 +108,14 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   // Register all the event here in order to capture all game event otherwise it may miss the event
   useEffect(() => {
     // Add sailing listeners
-    EventBus.on(
-      GameEventType.CallToConfirmSailing,
-      (destination: { x: number; y: number }, distance: number) => {
-        const { x, y } = getWorldCoordinate(destination.x, destination.y);
-        setSailDestinationCoordinate({
-          x: Math.round(x),
-          y: Math.round(y),
-          distance: Math.round(getWorldDistance(distance)),
-        });
-      }
-    );
+    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: number) => {
+      const { x, y } = getWorldCoordinate(destination.x, destination.y);
+      setSailDestinationCoordinate({
+        x: Math.round(x),
+        y: Math.round(y),
+        distance: Math.round(getWorldDistance(distance)),
+      });
+    });
 
     return () => {
       EventBus.removeListener(GameEventType.CallToConfirmSailing);
@@ -155,34 +152,33 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     };
   }, [currentRosterIds, isDamaged, setCollidedRosters]);
 
-
   useEffect(() => {
     // Remove listener if any
     EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
 
     EventBus.on(GameEventType.InvokeBattleIfPossible, (enemyRosterId: string) => {
-      if(currentRosterIds.includes(enemyRosterId)) return toast.error("Clicked your own roster!");
-      const enemyRosterPosition =(gameRef?.scene as MainGame).getSpriteWorldPosition( 'ship', enemyRosterId);
-      
+      if (currentRosterIds.includes(enemyRosterId)) return toast.error("Clicked your own roster!");
+      const enemyRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", enemyRosterId);
+
       currentRosterIds.forEach((ownedRosterId: string) => {
-        const ownedRosterPosition =(gameRef?.scene as MainGame).getSpriteWorldPosition( 'ship', ownedRosterId);
+        const ownedRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", ownedRosterId);
         const distance = Math.sqrt(
-          Math.pow(Phaser.Math.Difference(enemyRosterPosition.x, ownedRosterPosition.x), 2) + Math.pow(Phaser.Math.Difference(enemyRosterPosition.y, ownedRosterPosition.y), 2)
-        )
-        if(distance < 300){
+          Math.pow(Phaser.Math.Difference(enemyRosterPosition.x, ownedRosterPosition.x), 2) +
+            Math.pow(Phaser.Math.Difference(enemyRosterPosition.y, ownedRosterPosition.y), 2)
+        );
+        if (distance < 300) {
           setCollidedRosters({ initiatorRosterId: ownedRosterId, responderRosterId: enemyRosterId });
           setCombatFormFlag(true);
         }
-      })
-    })
+      });
+    });
 
     return () => {
       EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
     };
-  }, [currentRosterIds, gameRef])
-    
+  }, [currentRosterIds, gameRef]);
 
-  // Click island on the game canvas only display the topbar
+  // Click island on the game canvas, and only display the topbar
   async function handleIslandClicked(x: number, y: number) {
     setIslandTopbarFlag(true);
     setIslandMenuFlag(false);
@@ -209,7 +205,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       setIslandFreeFlag(false);
 
       let count = 0;
-      const rosters = await suiPlayerRosters({ playerId: islands[0].occupiedBy });
+      const rosters = await getPlayerRosters({ playerId: islands[0].occupiedBy });
       rosters.forEach((roster) => (count += roster.shipsCount));
       setIslandShipsCount(count);
     } else {
@@ -258,7 +254,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     setSeedsLeft(seed);
 
     let count = 0;
-    const rosters = await suiPlayerRosters({ playerId: currentPlayerId });
+    const rosters = await getPlayerRosters({ playerId: currentPlayerId });
     rosters.forEach((roster) => (count += roster.shipsCount));
     setIslandShipsCount(count);
   }
@@ -285,16 +281,19 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   }
 
   // A temporary way to rerender owner after an island is claimed
-  const handleClaimSucceeded = useCallback((coordinateX: number, coordinateY: number) => {
-    islandsInfoRef.current = islandsInfoRef.current.map((island) =>
-      island.coordinates.x === coordinateX && island.coordinates.y === coordinateY
-        ? { ...island, occupiedBy: currentPlayerId }
-        : island
-    );
+  const handleClaimSucceeded = useCallback(
+    (coordinateX: number, coordinateY: number) => {
+      islandsInfoRef.current = islandsInfoRef.current.map((island) =>
+        island.coordinates.x === coordinateX && island.coordinates.y === coordinateY
+          ? { ...island, occupiedBy: currentPlayerId }
+          : island
+      );
 
-    (gameRef?.scene as MainGame).turnOffIslandGlow(coordinateX, coordinateY)
-    handleIslandClicked(coordinateX, coordinateY);
-  },[islandsInfoRef.current, gameRef])
+      (gameRef?.scene as MainGame).turnOffIslandGlow(coordinateX, coordinateY);
+      handleIslandClicked(coordinateX, coordinateY);
+    },
+    [islandsInfoRef.current, gameRef]
+  );
 
   return (
     <>

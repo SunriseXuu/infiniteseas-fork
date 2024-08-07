@@ -43,9 +43,9 @@ export default function Game({
   currentRosterIds: string[];
   getIslandClicked: (x: number, y: number) => void;
 }) {
-  const [hasMapLoaded, setHasMapLoaded] = useState(false);
-  const [isAudioPlaying, setIsAudioPlaying] = useState(true);
-  const [isFullscreenMode, setIsFullscreenMode] = useState(false);
+  const [hasMapLoaded, setHasMapLoaded] = useState<boolean>(false);
+  const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(true);
+  const [isFullscreenMode, setIsFullscreenMode] = useState<boolean>(false);
   const { playerRosters, currentPlayerId } = useGlobalContext();
   const { gameRef } = useGameContext();
 
@@ -108,7 +108,10 @@ export default function Game({
   // useEffect(() => {
   //   EventBus.emit(GameEventType.LoadMainGame);
   // }, [isPlayerConnected]);
-  const shouldRender = (roster : IRoster) => (roster.status !== ROSTER_STATUS.BATTLING || roster.status !== ROSTER_STATUS.DESTROYED) &&  roster.shipsCount > 0 && roster.sequenceNumber !== 0;
+  const shouldRender = (roster: IRoster) =>
+    (roster.status !== ROSTER_STATUS.BATTLING || roster.status !== ROSTER_STATUS.DESTROYED) &&
+    roster.shipsCount > 0 &&
+    roster.sequenceNumber !== 0;
 
   useEffect(() => {
     if (hasMapLoaded) {
@@ -116,54 +119,55 @@ export default function Game({
       playerRosters.forEach((playerRoster) => {
         const playerRosterIndex = rosters.findIndex((item) => item.id_ === playerRoster.id_);
         if (playerRosterIndex !== -1) rosters[playerRosterIndex] = playerRoster;
-        else rosters.push(playerRoster)
+        else rosters.push(playerRoster);
       });
 
-      const { rosterToRender, rosterToHide } = rosters.reduce((acc, item) => {
-        (shouldRender(item) ? acc.rosterToRender : acc.rosterToHide).push(item as never);
-        return acc;
-      }, { rosterToRender: [], rosterToHide: [] });
+      const { rosterToRender, rosterToHide } = rosters.reduce(
+        (acc, item) => {
+          (shouldRender(item) ? acc.rosterToRender : acc.rosterToHide).push(item as never);
+          return acc;
+        },
+        { rosterToRender: [], rosterToHide: [] }
+      );
 
       console.log({rosterToRender, rosterToHide});
       // (gameRef?.scene as MainGame).shipsGroup.getChildren().forEach((gameRoster: any) => gameRoster?.destroy())
 
-      rosterToHide
-      .forEach((roster: IRoster) => {
+      rosterToHide.forEach((roster: IRoster) => {
         (gameRef?.scene as MainGame).shipsGroup.getChildren().forEach((gameRoster: any) => {
-          if(gameRoster.id === roster.id_) gameRoster?.destroy();
-        })
-      })
-
-      rosterToRender
-        .forEach((roster: IRoster) => {
-          const { id_, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, coordinatesUpdatedAt } =
-            roster;
-          const shipOriginPosition = getLocalCoordinate(updatedCoordinates.x, updatedCoordinates.y);
-          if (targetCoordinates) {
-            makeShipSail(
-              id_,
-              environmentOwned,
-              durationLeft,
-              targetCoordinates.fields,
-              coordinatesUpdatedAt,
-              shipOriginPosition
-            );
-          } else {
-            EventBus.emit(
-              GameEventType.SailShip,
-              id_,
-              environmentOwned ? SHIPS.SMALL_SHIP : SHIPS.BIG_SHIP,
-              environmentOwned,
-              {
-                x: Math.round(shipOriginPosition.x),
-                y: Math.round(shipOriginPosition.y),
-              }
-            );
-          }
+          if (gameRoster.id === roster.id_) gameRoster?.destroy();
         });
+      });
+
+      rosterToRender.forEach((roster: IRoster) => {
+        const { id_, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, coordinatesUpdatedAt } =
+          roster;
+        const shipOriginPosition = getLocalCoordinate(updatedCoordinates.x, updatedCoordinates.y);
+        if (targetCoordinates) {
+          makeShipSail(
+            id_,
+            environmentOwned,
+            durationLeft,
+            targetCoordinates.fields,
+            coordinatesUpdatedAt,
+            shipOriginPosition
+          );
+        } else {
+          EventBus.emit(
+            GameEventType.SailShip,
+            id_,
+            environmentOwned ? SHIPS.SMALL_SHIP : SHIPS.BIG_SHIP,
+            environmentOwned,
+            {
+              x: Math.round(shipOriginPosition.x),
+              y: Math.round(shipOriginPosition.y),
+            }
+          );
+        }
+      });
     }
   }, [hasMapLoaded, rosters, playerRosters]);
-  
+
   useEffect(() => {
     if (hasMapLoaded) {
       EventBus.on(GameEventType.AudioClickResponse, (isAudioPlaying: boolean) => setIsAudioPlaying(isAudioPlaying));
@@ -212,21 +216,21 @@ export default function Game({
 
   return (
     <>
-    {currentPlayerId && <PhaserGame onSceneActive={onSceneActive} />}
-    <div className="fixed bottom-6 left-6 flex flex-col gap-3 z-40">
-    <Image
+      {currentPlayerId && <PhaserGame onSceneActive={onSceneActive} />}
+      <div className="fixed bottom-6 left-6 flex flex-col gap-3 z-40">
+        <Image
           className="cursor-pointer"
-          id='audio-play'
-          src={isAudioPlaying ? "/frontend/button/play.png" : '/frontend/button/mute.png'}
+          id="audio-play"
+          src={isAudioPlaying ? "/frontend/button/play.png" : "/frontend/button/mute.png"}
           alt="points-button"
           width={50}
           height={50}
           onClick={() => EventBus.emit(GameEventType.AudioClick)}
           priority
         />
-    <Image
+        <Image
           className="cursor-pointer"
-          id='fullscreen-max'
+          id="fullscreen-max"
           src={isFullscreenMode ? "/frontend/button/exit-fullscreen.png" : "/frontend/button/go-fullscreen.png"}
           alt="points-button"
           width={50}
@@ -234,7 +238,7 @@ export default function Game({
           onClick={() => EventBus.emit(GameEventType.FullScreenClick)}
           priority
         />
-    </div>
+      </div>
     </>
   );
 }
