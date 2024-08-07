@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 
 import { PhaserGame } from "@/game/PhaserGame";
@@ -22,6 +22,7 @@ import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { PaginatedEvents } from "@mysten/sui/dist/cjs/client";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
+import { suiRosterInfo } from "@/actions/ship.action";
 
 export const SHIPS = {
   BIG_SHIP: "big-boat-ship",
@@ -43,6 +44,7 @@ export default function Game({
   currentRosterIds: string[];
   getIslandClicked: (x: number, y: number) => void;
 }) {
+  const prevRosterRef = useRef(new Set());
   const [hasMapLoaded, setHasMapLoaded] = useState<boolean>(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(true);
   const [isFullscreenMode, setIsFullscreenMode] = useState<boolean>(false);
@@ -104,10 +106,6 @@ export default function Game({
     }
   };
 
-  //Load game when player is logged in
-  // useEffect(() => {
-  //   EventBus.emit(GameEventType.LoadMainGame);
-  // }, [isPlayerConnected]);
   const shouldRender = (roster: IRoster) =>
     (roster.status !== ROSTER_STATUS.BATTLING || roster.status !== ROSTER_STATUS.DESTROYED) &&
     roster.shipsCount > 0 &&
@@ -122,7 +120,14 @@ export default function Game({
         else rosters.push(playerRoster);
       });
 
-      const { rosterToRender, rosterToHide } = rosters.reduce(
+      //find the change in roster
+      const currentRosters = new Set([...rosters.map((item: any) => JSON.stringify(item))])
+      const changeddRoster =  [...currentRosters].filter(item => !prevRosterRef.current.has(item)).map((item: any) => JSON.parse(item));
+
+      //update change in cached roster
+      prevRosterRef.current = currentRosters;
+
+      const { rosterToRender, rosterToHide } = changeddRoster.reduce(
         (acc, item) => {
           (shouldRender(item) ? acc.rosterToRender : acc.rosterToHide).push(item as never);
           return acc;
@@ -173,44 +178,20 @@ export default function Game({
       EventBus.on(GameEventType.AudioClickResponse, (isAudioPlaying: boolean) => setIsAudioPlaying(isAudioPlaying));
       EventBus.on(GameEventType.FullScreenClickResponse, (isFullScreen: boolean) => setIsFullscreenMode(isFullScreen));
       //Make query to chain for new sailing and batteling events
-      // const SuiClient = new SuiClientService();
-      // setInterval(
-      //   () =>
-      //     SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
-      //       if (sailEvent.data.length === 0) return;
-      //       const sailData: {
-      //         energy_cost: string;
-      //         id: string;
-      //         roster_id: {
-      //           player_id: string;
-      //           sequence_number: 1;
-      //         };
-      //         sail_duration: string;
-      //         set_sail_at: string;
-      //         target_coordinates: {
-      //           x: number;
-      //           y: number;
-      //         };
-      //         updated_coordinates: {
-      //           x: number;
-      //           y: number;
-      //         };
-      //       } = sailEvent.data[0].parsedJson as any;
-      //       const shipOriginPosition = getLocalCoordinate(
-      //         sailData.updated_coordinates.x,
-      //         sailData.updated_coordinates.y
-      //       );
-      //       makeShipSail(
-      //         sailData.id,
-      //         false,
-      //         sailData.sail_duration,
-      //         sailData.target_coordinates,
-      //         sailData.set_sail_at,
-      //         shipOriginPosition
-      //       );
-      //     }),
-      //   1000
-      // );
+      const SuiClient = new SuiClientService();
+      setInterval(
+        () =>
+          SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
+            if (sailEvent.data.length === 0) return;
+            const sailData: { id: string; } = sailEvent.data[0].parsedJson as any;
+            
+            const rosterUpdateData = await suiRosterInfo({ rosterId: sailData.id });
+            const rosterIndex = rosters.findIndex((item) => item.id_ === sailData.id);
+            if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdateData;
+            else rosters.push(rosterUpdateData);
+          }),
+        3000
+      );
     }
   }, [hasMapLoaded]);
 
