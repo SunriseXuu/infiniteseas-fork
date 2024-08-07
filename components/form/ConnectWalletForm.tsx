@@ -43,26 +43,31 @@ export default function ConnectWalletForm({
           );
         }
 
-        setTimeout(() => {
-          toast.loading("Loading your data and assets... it may take a while please be patient and wait!");
-        }, 6000);
-
-        await refetchPlayer(currentAccount.address);
-        await refetchEnergy(currentAccount.address);
-
         // Check if current player is a new player
         const playerId = await getCurrentPlayerId({ owner: currentAccount.address });
+
         if (playerId) {
+          setTimeout(() => {
+            toast.loading("Loading your data and assets... it may take a while please be patient and wait!");
+          }, 6000);
+
+          await refetchPlayer(currentAccount.address);
+          await refetchEnergy(currentAccount.address);
+
           toast.success("Welcome aboard, Captain!");
           router.replace("/game");
         } else {
+          await refetchPlayer(currentAccount.address);
+          await refetchEnergy(currentAccount.address);
+
           toast("Seems like you are a new player, please create your profile.");
           handleNewPlayer();
         }
       } catch (error: any) {
-        if (error.message === "Rejected from user") return toast.error("Rejected from user!");
-        toast.error("Failed to connect your wallet!");
-        if (error.message === "Cannot read properties of undefined (reading 'features')") handleNoWallet("NO_WALLET");
+        if (error.message === "Rejected from user") toast.error("Rejected from user!");
+        else if (error.message === "Cannot read properties of undefined (reading 'features')")
+          handleNoWallet("NO_WALLET");
+        else toast.error("Failed to connect your wallet!");
       }
     })();
   }, [currentAccount, loginFlag]);

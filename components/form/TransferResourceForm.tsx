@@ -103,9 +103,11 @@ export default function TransferResourceForm({
         toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
       }
     } catch (error: any) {
-      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
-      const readableErrMsg = extractMoveAbortCode(error.message);
-      toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
+      if (error.message === "Rejected from user") toast.error("Rejected from user!");
+      else {
+        const readableErrMsg = extractMoveAbortCode(error.message);
+        toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
+      }
     }
 
     toggleTxLock();
@@ -184,9 +186,11 @@ export default function TransferResourceForm({
         toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
       }
     } catch (error: any) {
-      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
-      const readableErrMsg = extractMoveAbortCode(error.message);
-      toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
+      if (error.message === "Rejected from user") toast.error("Rejected from user!");
+      else {
+        const readableErrMsg = extractMoveAbortCode(error.message);
+        toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
+      }
     }
 
     toggleTxLock();

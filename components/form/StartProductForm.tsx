@@ -6,6 +6,7 @@ import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import AppModal from "@/components/ui/AppModal";
+import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
@@ -27,6 +28,7 @@ export default function StartProductForm({
   handleCloseModal: () => void;
 }) {
   const [batchSize, setBatchSize] = useState<string>("");
+  const [pending, setPending] = useState<boolean>(false);
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
@@ -57,7 +59,7 @@ export default function StartProductForm({
         return toast.error("You don't have enough energy coin, please claim some first!");
 
       const miningProcess = skillProcesses.filter((process) => process.skillType === 3)[0];
-      if (!miningProcess?.completed)
+      if (!miningProcess.completed)
         return toast.error("Please wait for the end of the mining process and harvest first!");
 
       functionName = "start_creation";
@@ -95,6 +97,7 @@ export default function StartProductForm({
       itemFormulaId = ITEM_PRODUCTION_FARMING;
     }
 
+    setPending(true);
     toast.loading("Starting creation, it may take a while...");
 
     try {
@@ -129,11 +132,14 @@ export default function StartProductForm({
         toast.error(`Failed to start creation: ${readableErrMsg}!`);
       }
     } catch (error: any) {
-      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
-      const readableErrMsg = extractMoveAbortCode(error.message);
-      toast.error(`Failed to start creation: ${readableErrMsg}!`);
+      if (error.message === "Rejected from user") toast.error("Rejected from user!");
+      else {
+        const readableErrMsg = extractMoveAbortCode(error.message);
+        toast.error(`Failed to start creation: ${readableErrMsg}!`);
+      }
     }
 
+    setPending(false);
     handleCloseModal();
     toggleTxLock();
   }
@@ -147,51 +153,58 @@ export default function StartProductForm({
 
   return (
     <AppModal frame="bg-frame-prod">
-      <div className="w-96 flex flex-col items-center text-2xl text-white">
-        <div className="flex flex-col items-center pt-8 pb-5 gap-2">
-          <div className="flex items-center gap-1">
-            <label htmlFor="newPlayerName">{getProductName()}: </label>
+      <div className="w-96 min-h-48 flex flex-col justify-between items-center text-2xl text-white">
+        {!pending ? (
+          <>
+            <div className="flex flex-col items-center pt-8 pb-5 gap-2">
+              <div className="flex items-center gap-1">
+                <label htmlFor="newPlayerName">{getProductName()}: </label>
 
-            <input
-              id="newPlayerName"
-              className="w-32 bg-transparent text-center border-b-[1px] border-white outline-none"
-              type="text"
-              value={batchSize}
-              onChange={(e) => {
-                if (/^\d*$/.test(e.target.value)) setBatchSize(e.target.value);
-              }}
-            />
-          </div>
+                <input
+                  id="newPlayerName"
+                  className="w-32 bg-transparent text-center border-b-[1px] border-white outline-none"
+                  type="text"
+                  value={batchSize}
+                  onChange={(e) => {
+                    if (/^\d*$/.test(e.target.value)) setBatchSize(e.target.value);
+                  }}
+                />
+              </div>
 
-          <p>Costs {["ore", "wood"].includes(productType) ? batchSize : Number(batchSize) * 5} energy token</p>
+              <p>Costs {["ore", "wood"].includes(productType) ? batchSize : Number(batchSize) * 5} energy token</p>
 
-          {productType === "ore" && <p>Can harvest {batchSize} copper</p>}
-          {productType === "wood" && <p>Can harvest {batchSize} wood</p>}
-          {productType === "seed" && <p>Can harvest {Number(batchSize) * 5} cotton</p>}
+              {productType === "ore" && <p>Can harvest {batchSize} copper</p>}
+              {productType === "wood" && <p>Can harvest {batchSize} wood</p>}
+              {productType === "seed" && <p>Can harvest {Number(batchSize) * 5} cotton</p>}
 
-          <p>
-            {["ore", "wood"].includes(productType) ? Number(batchSize) * 3 : Number(batchSize) * 15} seconds duration
-          </p>
-        </div>
+              <p>
+                {["ore", "wood"].includes(productType) ? Number(batchSize) * 3 : Number(batchSize) * 15} seconds
+                duration
+              </p>
+            </div>
 
-        <div className="flex w-full items-center">
-          <div
-            className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
-            onClick={startProductAction}
-          >
-            Create
-          </div>
+            <div className="flex w-full items-center">
+              <div
+                className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
+                onClick={startProductAction}
+              >
+                Create
+              </div>
 
-          <div
-            className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
-            onClick={() => {
-              handleCloseModal();
-              setBatchSize("");
-            }}
-          >
-            Cancel
-          </div>
-        </div>
+              <div
+                className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
+                onClick={() => {
+                  handleCloseModal();
+                  setBatchSize("");
+                }}
+              >
+                Cancel
+              </div>
+            </div>
+          </>
+        ) : (
+          <AppLoading size={100} />
+        )}
       </div>
     </AppModal>
   );

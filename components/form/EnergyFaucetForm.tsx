@@ -85,9 +85,11 @@ export default function EnergyFaucetForm() {
         toast.error(`Failed to use the faucet: ${readableErrMsg}!`);
       }
     } catch (error: any) {
-      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
-      const readableErrMsg = extractMoveAbortCode(error.message);
-      toast.error(`Failed to use the faucet: ${readableErrMsg}!`);
+      if (error.message === "Rejected from user") toast.error("Rejected from user!");
+      else {
+        const readableErrMsg = extractMoveAbortCode(error.message);
+        toast.error(`Failed to use the faucet: ${readableErrMsg}!`);
+      }
     }
 
     toggleTxLock();

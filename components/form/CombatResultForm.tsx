@@ -168,9 +168,11 @@ export default function CombatResultForm({
         toast.error(`Failed to take loot: ${readableErrMsg}!`);
       }
     } catch (error: any) {
-      if (error.message === "Rejected from user") return toast.error("Rejected from user!");
-      const readableErrMsg = extractMoveAbortCode(error.message);
-      toast.error(`Failed to take loot: ${readableErrMsg}!`);
+      if (error.message === "Rejected from user") toast.error("Rejected from user!");
+      else {
+        const readableErrMsg = extractMoveAbortCode(error.message);
+        toast.error(`Failed to take loot: ${readableErrMsg}!`);
+      }
     }
 
     handleCloseModal();

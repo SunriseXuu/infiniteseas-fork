@@ -24,34 +24,43 @@ export async function suiPlayerInfo({ playerId }: { playerId: string }) {
   return player.data?.content.fields;
 }
 
-export async function suiPlayerSkillProcesses({ playerId }: { playerId: string }) {
-  const { data: processes } = await axios.get(`${INDEXER_BASE_URL}/SkillProcesses?skillProcessId.playerId=${playerId}`);
+export async function suiSkillProcessInfo({ skillProcessId }: { skillProcessId: string }) {
+  const suiData = await client.getObject({ id: skillProcessId, options: { showContent: true } });
+  // @ts-ignore
+  const content = suiData.data?.content.fields;
 
-  const suiProcesses = await Promise.all(
-    processes.map(async (process: { id_: any }) => {
-      const suiData = await client.getObject({ id: process.id_, options: { showContent: true } });
-      // @ts-ignore
-      const content = suiData.data?.content.fields;
+  const suiProcess = {
+    id_: skillProcessId,
+    skillType: content.skill_process_id.fields.skill_type,
+    sequenceNumber: content.skill_process_id.fields.sequence_number,
+    batchSize: content.batch_size,
+    completed: content.completed,
+    creationTime: content.creation_time,
+    startedAt: content.started_at,
+    endedAt: content.ended_at,
+  };
 
-      const suiProcess = {
-        id_: process.id_,
-        skillType: content.skill_process_id.fields.skill_type,
-        sequenceNumber: content.skill_process_id.fields.sequence_number,
-        batchSize: content.batch_size,
-        completed: content.completed,
-        creationTime: content.creation_time,
-        startedAt: content.started_at,
-        endedAt: content.ended_at,
-      };
-
-      return suiProcess;
-    })
-  );
-
-  return suiProcesses;
+  return suiProcess;
 }
 
-export async function suiPlayerRosters({ playerId }: { playerId: string }) {
+export async function suiPlayerSkillProcesses({ skillProcessIds }: { skillProcessIds: string[] }) {
+  return await Promise.all(
+    skillProcessIds.map(async (id: string) => await suiSkillProcessInfo({ skillProcessId: id }))
+  );
+}
+
+export async function suiPlayerRosters({ rosterIds }: { rosterIds: string[] }) {
+  return await Promise.all(rosterIds.map(async (id: string) => await suiRosterInfo({ rosterId: id })));
+}
+
+export async function getPlayerSkillProcesses({ playerId }: { playerId: string }) {
+  const { data: processes } = await axios.get(`${INDEXER_BASE_URL}/SkillProcesses?skillProcessId.playerId=${playerId}`);
+  return await Promise.all(
+    processes.map(async ({ id_ }: { id_: string }) => await suiSkillProcessInfo({ skillProcessId: id_ }))
+  );
+}
+
+export async function getPlayerRosters({ playerId }: { playerId: string }) {
   const { data: rosters } = await axios.get(`${INDEXER_BASE_URL}/Rosters?rosterId.playerId=${playerId}`);
   return await Promise.all(rosters.map(async ({ id_ }: { id_: string }) => await suiRosterInfo({ rosterId: id_ })));
 }
@@ -59,4 +68,42 @@ export async function suiPlayerRosters({ playerId }: { playerId: string }) {
 export async function getPlayerCombatResults({ playerId }: { playerId: string }) {
   const { data: combatResults } = await axios.get(`${INDEXER_BASE_URL}/ShipBattleHistories?playerId=${playerId}`);
   return await Promise.all(combatResults.map(async ({ id }: { id: string }) => await suiCombatInfo({ combatId: id })));
+}
+
+// After island is claimed, we cannot use the indexer to get all object ids that we need
+// Because of the delay, so we need to figure out them through `created` field
+export async function getNewPlayerProcessAndRosterIds({ createdIds }: { createdIds: string[] }) {
+  const skillProcessIds = ["", "", "", "", ""];
+  const rosterIds = ["", "", "", "", ""];
+
+  for (let i = 0; i < createdIds.length; i++) {
+    const suiData = await client.getObject({ id: createdIds[i], options: { showContent: true } });
+    // @ts-ignore
+    const content = suiData.data?.content.fields;
+
+    // Populate and sort skill process ids
+    if (!!content.skill_process_id) {
+      const sequenceNumber = content.skill_process_id.fields.sequence_number;
+      const skillType = content.skill_process_id.fields.skill_type;
+
+      if (skillType === 0 && sequenceNumber === 0) skillProcessIds[0] = content.id.id;
+      if (skillType === 0 && sequenceNumber === 1) skillProcessIds[1] = content.id.id;
+      if (skillType === 1 && sequenceNumber === 0) skillProcessIds[2] = content.id.id;
+      if (skillType === 3 && sequenceNumber === 0) skillProcessIds[3] = content.id.id;
+      if (skillType === 6 && sequenceNumber === 0) skillProcessIds[4] = content.id.id;
+    }
+
+    // Populate and sort roster ids
+    if (!!content.roster_id) {
+      const sequenceNumber = content.roster_id.fields.sequence_number;
+
+      if (sequenceNumber === 0) rosterIds[0] = content.id.id;
+      if (sequenceNumber === 1) rosterIds[1] = content.id.id;
+      if (sequenceNumber === 2) rosterIds[2] = content.id.id;
+      if (sequenceNumber === 3) rosterIds[3] = content.id.id;
+      if (sequenceNumber === 4) rosterIds[4] = content.id.id;
+    }
+  }
+
+  return { skillProcessIds, rosterIds };
 }
