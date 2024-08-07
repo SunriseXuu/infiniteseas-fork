@@ -34,7 +34,7 @@ export default function ClaimIslandForm({
 
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { txLock, currentPlayerId, toggleTxLock, refetchPlayerAfterIslandClaimed } = useGlobalContext();
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   const { x, y } = getLocalCoordinate(coordinateX, coordinateY);
 
@@ -42,7 +42,7 @@ export default function ClaimIslandForm({
     if (!currentPlayerId) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
-    
+
     setPending(true);
     toast.loading("Claiming the island, it may take a while...");
 
@@ -86,8 +86,10 @@ export default function ClaimIslandForm({
       if (status === "success" && created) {
         const createdIds = created.map((item) => item.reference.objectId);
         const { skillProcessIds, rosterIds } = await getNewPlayerProcessAndRosterIds({ createdIds });
+        localStorage.setItem("skillProcessIds", JSON.stringify(skillProcessIds));
+        localStorage.setItem("rosterIds", JSON.stringify(rosterIds));
 
-        await refetchPlayerAfterIslandClaimed(skillProcessIds, rosterIds);
+        await refetchPlayer();
 
         // Temporary way to update island topbar
         handleClaimSucceeded(coordinateX, coordinateY);

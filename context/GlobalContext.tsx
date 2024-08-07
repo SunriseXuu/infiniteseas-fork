@@ -24,7 +24,6 @@ type GlobalContextType = {
   skillProcesses: any[];
   playerRosters: IRoster[];
   refetchPlayer: (playerAddr?: string, newPlayerId?: string) => Promise<void>;
-  refetchPlayerAfterIslandClaimed: (skillProcessIds: string[], rosterIds: string[]) => Promise<void>;
   energyObjectIds: string[];
   energyBalance: number;
   refetchEnergy: (playerAddr?: string) => Promise<void>;
@@ -69,22 +68,20 @@ export default function GlobalContextProvider({ children }: { children: React.Re
     if (!playerId) return;
 
     const playerInfo = await suiPlayerInfo({ playerId });
-    const processes = await getPlayerSkillProcesses({ playerId });
-    const rosters = await getPlayerRosters({ playerId });
 
-    setCurrentPlayerId(playerId);
-    setCurrentPlayerInfo(playerInfo);
-    setSkillProcesses(processes);
-    setPlayerRosters(rosters);
-  }
+    let processes = [];
+    let rosters = [];
 
-  async function refetchPlayerAfterIslandClaimed(skillProcessIds: string[], rosterIds: string[]) {
-    if (!currentAccount) return;
-
-    const playerId = await getCurrentPlayerId({ owner: currentAccount.address });
-    const playerInfo = await suiPlayerInfo({ playerId });
-    const processes = await suiPlayerSkillProcesses({ skillProcessIds });
-    const rosters = await suiPlayerRosters({ rosterIds });
+    const skillProcessIds = localStorage.getItem("skillProcessIds");
+    const rosterIds = localStorage.getItem("rosterIds");
+    // If we have local storage data then we use them, else we use the indexer
+    if (skillProcessIds && rosterIds) {
+      processes = await suiPlayerSkillProcesses({ skillProcessIds: JSON.parse(skillProcessIds) });
+      rosters = await suiPlayerRosters({ rosterIds: JSON.parse(rosterIds) });
+    } else {
+      processes = await getPlayerSkillProcesses({ playerId });
+      rosters = await getPlayerRosters({ playerId });
+    }
 
     setCurrentPlayerId(playerId);
     setCurrentPlayerInfo(playerInfo);
@@ -119,7 +116,6 @@ export default function GlobalContextProvider({ children }: { children: React.Re
         skillProcesses,
         playerRosters,
         refetchPlayer,
-        refetchPlayerAfterIslandClaimed,
         energyBalance,
         energyObjectIds,
         refetchEnergy,
