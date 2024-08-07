@@ -32,6 +32,11 @@ export default function ConnectWalletForm({
     (async () => {
       handlePending(true);
 
+      // Make sure clear the local storage before login
+      // Avoid the old storage data for switching account
+      localStorage.removeItem("skill-process-ids");
+      localStorage.removeItem("roster-ids");
+
       try {
         toast.loading("Try to connect your wallet...");
 

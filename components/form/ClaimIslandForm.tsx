@@ -86,8 +86,8 @@ export default function ClaimIslandForm({
       if (status === "success" && created) {
         const createdIds = created.map((item) => item.reference.objectId);
         const { skillProcessIds, rosterIds } = await getNewPlayerProcessAndRosterIds({ createdIds });
-        localStorage.setItem("skillProcessIds", JSON.stringify(skillProcessIds));
-        localStorage.setItem("rosterIds", JSON.stringify(rosterIds));
+        localStorage.setItem("skill-process-ids", JSON.stringify(skillProcessIds));
+        localStorage.setItem("roster-Id", JSON.stringify(rosterIds));
 
         await refetchPlayer();
 

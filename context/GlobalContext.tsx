@@ -72,8 +72,8 @@ export default function GlobalContextProvider({ children }: { children: React.Re
     let processes = [];
     let rosters = [];
 
-    const skillProcessIds = localStorage.getItem("skillProcessIds");
-    const rosterIds = localStorage.getItem("rosterIds");
+    const skillProcessIds = localStorage.getItem("skill-process-ids");
+    const rosterIds = localStorage.getItem("roster-ids");
     // If we have local storage data then we use them, else we use the indexer
     if (skillProcessIds && rosterIds) {
       processes = await suiPlayerSkillProcesses({ skillProcessIds: JSON.parse(skillProcessIds) });
