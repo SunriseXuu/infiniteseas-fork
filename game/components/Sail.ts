@@ -167,13 +167,13 @@ export default class Sail {
           SHIP_WIDTH,
           SHIP_HEIGHT,
           type,
-          isEnvironmentShip
+          isEnvironmentShip,
+          true
         )
-       .setCollideWorldBounds(true);
-       this.world.shipsGroup.add(ship);
+       
         if (!destination) return;
         console.log('position', origin, destination);
-        
+        ship.curve?.destroy();
         ship.createPathToSail({ x: destination.x, y: destination.y });
         ship.startSailing(destination.totalDuration, destination.durationLeft);
       }

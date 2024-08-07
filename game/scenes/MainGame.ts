@@ -254,18 +254,17 @@ export class MainGame extends Phaser.Scene {
     width: number,
     height: number,
     type: string,
-    isEnvironmentShip: boolean
+    isEnvironmentShip: boolean,
+    addToCollisionGroup = false
   ) {
     let ship = this.shipsGroup.children?.get("id", id as any) as Ship;
 
-    if (!ship)
+    if (!ship){
       ship = this.add
         .ship(x, y, type, id, isEnvironmentShip)
-        // .setOrigin(-0.5)
         .setSize((width * 4), (height * 5))
         .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
         .setOffset(-15, -30)
-        // .setDrag(100)
         .setName("ship")
         .setInteractive({ useHandCursor: true })
         .on("pointerdown", (pointer: any, gameObjects: any) => {
@@ -274,6 +273,11 @@ export class MainGame extends Phaser.Scene {
             console.log("Clicked Roseter Id:", id, getWorldCoordinate(ship.x, ship.y));
           } 
         });
+      if(addToCollisionGroup){
+        ship.setCollideWorldBounds(true);
+        this.shipsGroup.add(ship);
+      }
+    }
     return ship;
   }
 

@@ -55,14 +55,14 @@ export default function CombatResultForm({
       setInitiatorRosterId(initiator.id_);
       setResponderRosterId(responder.id_);
 
-      const initiatorShips = await Promise.all(
+      const initiatorShips: ICollidedShip[] = await Promise.all(
         initiator.shipIds.map(async (shipId: string) => {
           const shipInfo = await suiShipInfo({ shipId });
           const { copper, tree, cotton } = formatInventory(shipInfo.inventory);
           return { shipId: shipInfo.id_, killed: shipInfo.hp === 0 ? true : false, copper, tree, cotton };
         })
       );
-      const responderShips = await Promise.all(
+      const responderShips: ICollidedShip[] = await Promise.all(
         responder.shipIds.map(async (shipId: string) => {
           const shipInfo = await suiShipInfo({ shipId });
           const { copper, tree, cotton } = formatInventory(shipInfo.inventory);

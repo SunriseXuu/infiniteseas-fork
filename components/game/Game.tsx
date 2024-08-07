@@ -117,7 +117,7 @@ export default function Game({
         const playerRosterIndex = rosters.findIndex((item) => item.id_ === playerRoster.id_);
         if (playerRosterIndex !== -1) rosters[playerRosterIndex] = playerRoster;
         else rosters.push(playerRoster)
-      })
+      });
 
       const { rosterToRender, rosterToHide } = rosters.reduce((acc, item) => {
         (shouldRender(item) ? acc.rosterToRender : acc.rosterToHide).push(item as never);
@@ -125,6 +125,7 @@ export default function Game({
       }, { rosterToRender: [], rosterToHide: [] });
 
       console.log({rosterToRender, rosterToHide});
+      // (gameRef?.scene as MainGame).shipsGroup.getChildren().forEach((gameRoster: any) => gameRoster?.destroy())
 
       rosterToHide
       .forEach((roster: IRoster) => {
