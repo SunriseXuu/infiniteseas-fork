@@ -131,6 +131,7 @@ export class MainGame extends Phaser.Scene {
   create() {
     this.shipsGroup = this.add.group();
     this.islandsGroup = this.add.group();
+    
     this.ghostShip = this.createShip('0x0', 0,0, 
       SHIP_WIDTH,
       SHIP_HEIGHT,
@@ -140,12 +141,13 @@ export class MainGame extends Phaser.Scene {
     .setVisible(false)
     .setDepth(6)
     .setAlpha(0.5);
+
     this.createSceneElements();
+
     EventBus.on(GameEventType.ToggleInteraction, (value: boolean) => this.toggleInteraction(value));
     EventBus.on(GameEventType.ConfirmCombat, () => {
       this.createPixelateTransitionEffect(80, -1, 1000)
     });
-    
     EventBus.on(GameEventType.SetCameraPosition, (worldX: number, worldY: number) =>
       this.setCamerPosition(worldX, worldY)
     );
@@ -366,6 +368,7 @@ export class MainGame extends Phaser.Scene {
     if(!this.updateLoopStartTimestamp) this.updateLoopStartTimestamp = this.time.now   
 
     this.shipsGroup.children?.each((ship: any) => ship.update());
+    this.ghostShip.update()
 
     //CLOUDS FLY
     this.clouds.update();

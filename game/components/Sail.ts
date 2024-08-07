@@ -94,6 +94,7 @@ export default class Sail {
         // while (!this.ship?.curve) {}
         this.world.ghostShip.setPosition(this.ship.x, this.ship.y).setVisible(true);
         this.world.ghostShip.createPathToSail(this.sailDestination, true);
+        // this.world.ghostShip.curve.setVisibility(true);
         this.world.ghostShip.startSailing(5);
       }
     });
@@ -112,8 +113,8 @@ export default class Sail {
     });
 
     EventBus.on(GameEventType.CancelSailing, () => {
-      this.world.ghostShip.curve.destroy();
       this.world.ghostShip.setVisible(false);
+      this.world.ghostShip.curve.setVisibility(false);
       this.canSail = false;
       this.overlay.clearMask();
       this.overlay.setVisible(false);
@@ -138,8 +139,8 @@ export default class Sail {
     // });
 
     EventBus.on(GameEventType.CallToDiscardSailing, () => {
-      this.world.ghostShip.curve.destroy();
       this.world.ghostShip.setVisible(false);
+      this.world.ghostShip.curve.setVisibility(false);
       this.overlay.clearMask();
       this.sprites.map((obj: Phaser.GameObjects.Sprite) => {
         obj.setDepth(3).postFX.clear();
