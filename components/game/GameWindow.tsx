@@ -39,8 +39,10 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
   // Connection hook
   const { connectionStatus } = useCurrentWallet();
-  if (connectionStatus !== "connected" || !currentPlayerId) router.replace("/");
-
+  if (connectionStatus !== "connected" || !currentPlayerId) {
+    router.replace("/");
+    return null;
+  }
   // Selected island's info
   const [islandOwnerId, setIslandOwnerId] = useState<string>("");
   const [islandOwnerName, setIslandOwnerName] = useState<string>("");

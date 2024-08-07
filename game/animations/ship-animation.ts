@@ -6,7 +6,7 @@ const createShipAnims = (anims: Phaser.Animations.AnimationManager) => {
     key: "big-boat-ship-sailing",
     frames: anims.generateFrameNames("big-boat-ship", {
       start: 0,
-      end: 10,
+      end: 8,
       prefix: "big-boat-sailing-anim-f",
       suffix: ".png",
     }),

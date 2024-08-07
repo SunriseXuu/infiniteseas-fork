@@ -114,7 +114,7 @@ export class PathFinding {
         actualPath.unshift([startX, startY]);
         curve.createSplineCurve(actualPath, displacement);
         curve.setVisibility(showCurve);
-        EventBus.emit(GameEventType.CallToConfirmSailing, { x: endX, y: endY }, curve.getDistance());
+        if(showCurve) EventBus.emit(GameEventType.CallToConfirmSailing, { x: endX, y: endY }, curve.getDistance());
       }
     );
     return this.easystar.calculate();
