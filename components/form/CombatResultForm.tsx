@@ -153,8 +153,8 @@ export default function CombatResultForm({
         target: `${MAIN_PACKAGE_ID}::ship_battle_aggregate::take_loot`,
         arguments: [
           tx.object(combatId),
-          tx.object(initiatorPlayerId),
-          tx.object(responderPlayerId),
+          tx.object(winnerPlayerId),
+          tx.object(loserPlayerId),
           tx.object(initiatorRosterId),
           tx.object(responderRosterId),
           tx.object(EXPERIENCE_TABLE),
