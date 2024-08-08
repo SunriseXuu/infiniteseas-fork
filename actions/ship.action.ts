@@ -75,11 +75,13 @@ export async function getAllRosterInfos() {
 }
 
 // @param status 0: STOP; 1: SAILING; 2: BATTLING; 3: DESTROIED
+// @deprecated for now
 export async function getRostersByStatus({ status }: { status: number }) {
   const { data: rosters } = await axios.get(`${INDEXER_BASE_URL}/Rosters?status=${status}`);
   return await Promise.all(rosters.map(async ({ id_ }: { id_: string }) => await suiRosterInfo({ rosterId: id_ })));
 }
 
+// @deprecated for now
 export async function getPveEnemies() {
   const { data: pveEnemies } = await axios.get(`${INDEXER_BASE_URL}/Rosters?environmentOwned=${true}`);
   return await Promise.all(pveEnemies.map(async ({ id_ }: { id_: string }) => await suiRosterInfo({ rosterId: id_ })));

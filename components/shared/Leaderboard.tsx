@@ -23,14 +23,14 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
       // For other players
       const pairs = await getPointsPairs();
       const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
-      const rankings = sortedPairs.map((pair) => {
-        return { playerName: "", points: pair.totalRewardPoints };
+      const rankings = sortedPairs.map(({ playerName, totalRewardPoints }) => {
+        return { playerName, points: totalRewardPoints };
       });
       setRankList(rankings);
 
       // For the current player
-      const cpRank = sortedPairs.findIndex(({ _id }: { _id: string }) => _id === currentAccount?.address);
-      const cpPoints = sortedPairs.filter(({ _id }: { _id: string }) => _id === currentAccount?.address)[0]
+      const cpRank = sortedPairs.findIndex(({ wallet }: { wallet: string }) => wallet === currentAccount?.address);
+      const cpPoints = sortedPairs.filter(({ wallet }: { wallet: string }) => wallet === currentAccount?.address)[0]
         .totalRewardPoints;
       setCurrentPlayerRank({ cpRank, cpPoints });
 

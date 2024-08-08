@@ -26,8 +26,8 @@ export default function page() {
 
       const pairs = await getPointsPairs();
       const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
-      const rankings = sortedPairs.map((pair) => {
-        return { playerName: "", points: pair.totalRewardPoints };
+      const rankings = sortedPairs.map(({ playerName, totalRewardPoints }) => {
+        return { playerName, points: totalRewardPoints };
       });
       setRankList(rankings);
 
@@ -42,7 +42,6 @@ export default function page() {
     toast.loading("Claiming MOVE token...");
 
     try {
-      // TODO: This one is for Sui Testnet
       await requestSuiFromFaucetV0({
         host: getFaucetHost("testnet"),
         recipient: currentAccount.address,
@@ -95,8 +94,8 @@ export default function page() {
                 type="button"
                 onClick={claimMove}
               >
-                <Image src="/frontend/onboarding/movement.png" alt="movement" width={42} height={42} priority />
-                <span className="text-xl leading-none mt-1">GLAIM MOVE</span>
+                <Image src="/frontend/onboarding/sui.png" alt="sui-logo" width={32} height={32} priority />
+                <span className="text-xl leading-none mt-1">GLAIM SUI</span>
               </button>
 
               <EnergyOnboardingForm />

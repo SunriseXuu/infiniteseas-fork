@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import { getLocalCoordinate } from "@/game/utils/math";
@@ -13,6 +13,7 @@ import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
 import { getNewPlayerProcessAndRosterIds } from "@/actions/player.action";
+import { completeClaimIslandQuest } from "@/actions/quest.action";
 import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
@@ -32,6 +33,7 @@ export default function ClaimIslandForm({
 }) {
   const [pending, setPending] = useState<boolean>(false);
 
+  const currentAccount = useCurrentAccount();
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
@@ -39,7 +41,7 @@ export default function ClaimIslandForm({
   const { x, y } = getLocalCoordinate(coordinateX, coordinateY);
 
   async function claimIslandAction() {
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentPlayerId || !currentAccount) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
@@ -90,8 +92,9 @@ export default function ClaimIslandForm({
         localStorage.setItem("roster-Id", JSON.stringify(rosterIds));
 
         await refetchPlayer();
+        await completeClaimIslandQuest({ playerAddr: currentAccount.address });
 
-        // Temporary way to update island topbar
+        // Temporary way to update island topbar UI
         handleClaimSucceeded(coordinateX, coordinateY);
 
         toast.custom(<TxToast title="Island claimed successfully!" digest={digest} />);
@@ -114,7 +117,7 @@ export default function ClaimIslandForm({
 
   return (
     <AppModal frame="bg-frame-prod">
-      <div className="w-72 min-h-42 relative flex flex-col justify-between items-center text-2xl text-white gap-8">
+      <div className="w-72 min-h-40 relative flex flex-col justify-between items-center text-2xl text-white gap-8">
         {!pending ? (
           <>
             <Image

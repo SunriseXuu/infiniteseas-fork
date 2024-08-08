@@ -222,20 +222,20 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       setIslandOwnerLevel(0);
 
       if (!currentPlayerInfoRef.current) setIslandFreeFlag(false);
-      else if (!currentPlayerInfoRef.current.claimed_island) setIslandFreeFlag(true);
+      else if (!currentPlayerInfoRef.current.claimedIsland) setIslandFreeFlag(true);
     }
   }
 
   // Click island card can display not only topbar but also other menus of the current player
   async function handleIslandCardClicked() {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (!currentPlayerInfoRef.current.claimed_island) return toast.error("Please select an island and claim it first!");
+    if (!currentPlayerInfoRef.current.claimedIsland) return toast.error("Please select an island and claim it first!");
 
     if (!islandMenuFlag) {
       EventBus.emit(
         GameEventType.SetCameraPosition,
-        currentPlayerInfoRef.current.claimed_island.fields.x,
-        currentPlayerInfoRef.current.claimed_island.fields.y
+        currentPlayerInfoRef.current.claimedIsland.fields.x,
+        currentPlayerInfoRef.current.claimedIsland.fields.y
       );
     }
 

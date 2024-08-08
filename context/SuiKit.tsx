@@ -11,13 +11,13 @@ const queryClient = new QueryClient();
 
 // Config options for the networks you want to connect to
 // @ts-ignore
-const { networkConfig } = createNetworkConfig({ suiTestnet: { url: SUI_TESTNET_JSON_RPC } });
+const { networkConfig } = createNetworkConfig({ testnet: { url: SUI_TESTNET_JSON_RPC } });
 
 export default function SuiKit({ children }: { children: React.ReactNode }) {
   return (
     <EnokiFlowProvider apiKey={ENOKI_PUBLIC_API_KEY}>
       <QueryClientProvider client={queryClient}>
-        <SuiClientProvider networks={networkConfig}>
+        <SuiClientProvider networks={networkConfig} defaultNetwork="testnet">
           <WalletProvider>{children}</WalletProvider>
         </SuiClientProvider>
       </QueryClientProvider>

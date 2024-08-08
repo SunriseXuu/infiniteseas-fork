@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useCurrentAccount } from "@mysten/dapp-kit";
 
 import AppLoading from "@/components/ui/AppLoading";
-import { getAllQuests } from "@/actions/quest.action";
+import { getAllNewbieQuests, getAllQuests } from "@/actions/quest.action";
 
 export default function QuestsMenu({ handleCloseMenu }: { handleCloseMenu: () => void }) {
   const [page, setPage] = useState<number>(1);
@@ -22,19 +22,68 @@ export default function QuestsMenu({ handleCloseMenu }: { handleCloseMenu: () =>
 
       // For daily quests
       const dailyQuests = await getAllQuests({ playerAddr: currentAccount.address });
-      const formattedDailyQuests = dailyQuests.map(({ questName, completedToday, totalRewardPoints }: any) => {
-        let questContent;
+      const formattedDailyQuests = dailyQuests.map(({ questName, completedToday }: any) => {
+        let questContent = "";
+        let totalRewardPoints = 0;
 
-        if (questName === "craft_ships") questContent = "Craft 4 ships";
-        else if (questName === "battle_pve") questContent = "Combat and win over 3 PvE ship rosters";
-        else if (questName === "battle_pvp") questContent = "Combat and win over 1 PvP ship roster";
-        else if (questName === "claim_energy") questContent = "Claim energy token from faucet";
+        if (questName === "craft_ships") {
+          questContent = "Craft 4 ships";
+          totalRewardPoints = 5;
+        } else if (questName === "battle_pve") {
+          questContent = "Combat and win over 3 PvE ship rosters";
+          totalRewardPoints = 15;
+        } else if (questName === "battle_pvp") {
+          questContent = "Combat and win over 1 PvP ship roster";
+          totalRewardPoints = 20;
+        } else if (questName === "claim_energy") {
+          questContent = "Claim energy token from faucet";
+          totalRewardPoints = 3;
+        }
 
-        return { questName, questContent, completedToday, totalRewardPoints };
+        return { questName, questContent, completed: completedToday, totalRewardPoints };
       });
       setDailyQuestList(formattedDailyQuests);
 
-      // TODO: For newbie initial quests
+      const newbieQuests = await getAllNewbieQuests({ playerAddr: currentAccount.address });
+      const formattedNewbieQuests = newbieQuests.map(({ questName, completed }: any) => {
+        let questContent = "";
+        let totalRewardPoints = 0;
+
+        if (questName === "walletCreated") {
+          questContent = "Create and connect your wallet";
+          totalRewardPoints = 2;
+        } else if (questName === "claimedIsland") {
+          questContent = "Claim your first island";
+          totalRewardPoints = 5;
+        } else if (questName === "minedOreQuantity") {
+          questContent = "Mine 5 ores and harvest";
+          totalRewardPoints = 3;
+        } else if (questName === "cutWoodQuantity") {
+          questContent = "Cut 5 woods and harvest";
+          totalRewardPoints = 3;
+        } else if (questName === "plantedCottonQuantity") {
+          questContent = "Plant 1 seed and harvest";
+          totalRewardPoints = 3;
+        } else if (questName === "first4Craft") {
+          questContent = "Craft your first 4 ships";
+          totalRewardPoints = 10;
+        } else if (questName === "addedToRoster1ShipQuantity") {
+          questContent = "Add 4 ships to your Roster1";
+          totalRewardPoints = 5;
+        } else if (questName === "shipOrderArranged") {
+          questContent = "Arrange your ship order | coming soon";
+          totalRewardPoints = 3;
+        } else if (questName === "rosterSailed") {
+          questContent = "Launch your first sail";
+          totalRewardPoints = 10;
+        } else if (questName === "firstPveWin") {
+          questContent = "Win your first PvE battle";
+          totalRewardPoints = 15;
+        }
+
+        return { questName, questContent, completed, totalRewardPoints };
+      });
+      setNewbieQuestList(formattedNewbieQuests);
 
       setPending(false);
     })();
@@ -98,10 +147,10 @@ export default function QuestsMenu({ handleCloseMenu }: { handleCloseMenu: () =>
         <div className="flex flex-col items-center min-h-72 overflow-y-auto px-8 pt-8 pb-11 gap-4">
           {!pending ? (
             questListToRender().map((quest) => (
-              <div key={quest.questName} className="w-full flex justify-between items-center cursor-pointer">
+              <div key={quest.questName} className="w-full flex justify-between items-center">
                 <div className="flex items-center gap-2">
                   <div className="relative w-8 h-8">
-                    {quest.completedToday && (
+                    {quest.completed && (
                       <Image
                         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-40"
                         src="/frontend/icon/checked.png"
