@@ -38,7 +38,6 @@ export class SuiClientService {
       limit: 1,
       order: "descending",
     });
-    handler(suiEvents);
 
     // update cursor
     if (!suiEvents.nextCursor) console.error(`[SuiEventFetcher/${eventType.split("::")[2]}] unexpected missing cursor`);
