@@ -60,6 +60,6 @@ export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
     toggleTxLock();
   }
 
-  // TODO: this components can be integrated with other UI, or used with special use case
+  // This component is not needed temporarily
   return <div onClick={updateRosterAction}>Update</div>;
 }

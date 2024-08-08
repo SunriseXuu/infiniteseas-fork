@@ -1,4 +1,4 @@
-import { SUI_TESTNET_JSON_RPC } from "@/constant";
+import { MVMT_DEVNET_JSON_RPC } from "@/constant";
 import { sleep } from "@/utils/tools";
 import { EventId, PaginatedEvents, SuiClient } from "@mysten/sui/client";
 
@@ -9,7 +9,7 @@ export class SuiClientService {
 
   constructor() {
     this.rateLimitDelay = 333; // how long to sleep between RPC requests, in milliseconds
-    this.client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
+    this.client = new SuiClient({ url: MVMT_DEVNET_JSON_RPC });
   }
 
   /**

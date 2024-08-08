@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { ConnectModal, useCurrentAccount } from "@mysten/dapp-kit";
+import { ConnectModal, useCurrentAccount, useWallets } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import { getCurrentPlayerId } from "@/actions/player.action";
@@ -22,6 +22,7 @@ export default function ConnectWalletForm({
 
   const router = useRouter();
 
+  const wallets = useWallets();
   const currentAccount = useCurrentAccount();
 
   const { refetchPlayer, refetchEnergy } = useGlobalContext();
@@ -40,11 +41,14 @@ export default function ConnectWalletForm({
       try {
         toast.loading("Try to connect your wallet...");
 
-        // If on a wrong network
+        console.log(wallets);
+        console.log(currentAccount.chains);
+
+        // If on a wrong network, TODO: change it to mvmtSui but I don't know how
         if (!currentAccount.chains.includes("sui:testnet")) {
           handlePending(false);
           return toast.error(
-            "Your wallet is connected to a different network. Please switch to `Sui Testnet` manually in your wallet plugin."
+            "Your wallet is connected to a different network. Please switch to `Movement Sui` manually in your wallet plugin."
           );
         }
 

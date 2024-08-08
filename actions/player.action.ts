@@ -6,9 +6,9 @@ import axios from "axios";
 import { suiRosterInfo } from "@/actions/ship.action";
 import { suiCombatInfo } from "@/actions/combat.action";
 
-import { INDEXER_BASE_URL, SUI_TESTNET_JSON_RPC } from "@/constant";
+import { INDEXER_BASE_URL, MVMT_DEVNET_JSON_RPC } from "@/constant";
 
-const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
+const client = new SuiClient({ url: MVMT_DEVNET_JSON_RPC });
 
 export async function getCurrentPlayerId({ owner }: { owner: string }) {
   const { data } = await axios.get(`${INDEXER_BASE_URL}/Players?owner=${owner}`);

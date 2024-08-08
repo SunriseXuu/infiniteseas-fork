@@ -2,9 +2,9 @@
 
 import { SuiClient } from "@mysten/sui/client";
 
-import { MAP, SUI_TESTNET_JSON_RPC } from "@/constant";
+import { MAP, MVMT_DEVNET_JSON_RPC } from "@/constant";
 
-const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
+const client = new SuiClient({ url: MVMT_DEVNET_JSON_RPC });
 
 export async function suixAllIslandsInfo() {
   const map = await client.getObject({ id: MAP, options: { showContent: true } });

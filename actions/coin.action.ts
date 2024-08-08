@@ -2,9 +2,9 @@
 
 import { SuiClient } from "@mysten/sui/client";
 
-import { COIN_PACKAGE_ID, ENERGY_FAUCET, SUI_TESTNET_JSON_RPC } from "@/constant";
+import { COIN_PACKAGE_ID, ENERGY_FAUCET, MVMT_DEVNET_JSON_RPC } from "@/constant";
 
-const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
+const client = new SuiClient({ url: MVMT_DEVNET_JSON_RPC });
 
 export async function suiCoins({ owner }: { owner: string }) {
   const coins = await client.getCoins({ owner });

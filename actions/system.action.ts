@@ -6,9 +6,9 @@ import { Ed25519Keypair } from "@mysten/sui/keypairs/ed25519";
 import { generateRandomness, getExtendedEphemeralPublicKey } from "@mysten/zklogin";
 import axios from "axios";
 
-import { SUI_TESTNET_JSON_RPC } from "@/constant";
+import { MVMT_DEVNET_JSON_RPC } from "@/constant";
 
-const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
+const client = new SuiClient({ url: MVMT_DEVNET_JSON_RPC });
 
 // When we need to refetch data from server side use this
 // e.g. After claiming island refetch islands info

@@ -7,7 +7,7 @@ export default function TxToast({ title, digest }: { title: string; digest?: str
   const [url, setUrl] = useState<string>("");
 
   useEffect(() => {
-    setUrl(`https://suiscan.xyz/testnet/tx/${digest}`);
+    setUrl(`https://explorer.devnet.baku.movementlabs.xyz/txblock/${digest}`);
   }, [digest]);
 
   return (

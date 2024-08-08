@@ -95,7 +95,7 @@ export default function page() {
                 type="button"
                 onClick={claimMove}
               >
-                <Image src="/frontend/onboarding/movement.png" alt="movement" width={42} height={42} priority />
+                <Image src="/frontend/onboarding/mvmt.png" alt="mvmt-logo" width={42} height={42} priority />
                 <span className="text-xl leading-none mt-1">GLAIM MOVE</span>
               </button>
 
