@@ -15,7 +15,7 @@ import TransferResourceForm from "@/components/form/TransferResourceForm";
 import AppLoading from "@/components/ui/AppLoading";
 
 import { suiShipInfo } from "@/actions/ship.action";
-import { formatInventory, truncateString } from "@/utils/tools";
+import { calculateTimeLeftInSec, formatInventory, truncateString } from "@/utils/tools";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ITEM_CODE_LIST, ROSTER_STATUS } from "@/constant";
 import { useGameContext } from "@/context/GameContext";
@@ -242,6 +242,10 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
       return toast.error(
         "Your ship is in combat state. Please check out your combat history list. Take loots / accept first!"
       );
+      if (calculateTimeLeftInSec(selectedRoster.coordinatesUpdatedAt, selectedRoster.durationLeft))
+        return toast.error(
+          "Your ship is currently sailing. Please wait for it to complete its sail."
+        );
 
     EventBus.emit(GameEventType.StartSailing, rosterToRender()[0].rosterId);
     setSailingFlag(true);
