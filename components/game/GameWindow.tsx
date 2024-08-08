@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCurrentWallet } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
+import { MainGame } from "@/game/scenes/MainGame";
 import { EventBus } from "@/game/EventBus";
 import { getWorldCoordinate, getWorldDistance } from "@/game/utils/math";
 import { GameEventType } from "@/game/constant";
@@ -28,7 +29,6 @@ import { suiPlayerInfo, getPlayerRosters } from "@/actions/player.action";
 import { formatResource } from "@/utils/tools";
 import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
-import { MainGame } from "@/game/scenes/MainGame";
 
 export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsland[]; rosters: IRoster[] }) {
   const router = useRouter();
@@ -222,20 +222,20 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       setIslandOwnerLevel(0);
 
       if (!currentPlayerInfoRef.current) setIslandFreeFlag(false);
-      else if (!currentPlayerInfoRef.current.claimed_island) setIslandFreeFlag(true);
+      else if (!currentPlayerInfoRef.current.claimedIsland) setIslandFreeFlag(true);
     }
   }
 
   // Click island card can display not only topbar but also other menus of the current player
   async function handleIslandCardClicked() {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (!currentPlayerInfoRef.current.claimed_island) return toast.error("Please select an island and claim it first!");
+    if (!currentPlayerInfoRef.current.claimedIsland) return toast.error("Please select an island and claim it first!");
 
     if (!islandMenuFlag) {
       EventBus.emit(
         GameEventType.SetCameraPosition,
-        currentPlayerInfoRef.current.claimed_island.fields.x,
-        currentPlayerInfoRef.current.claimed_island.fields.y
+        currentPlayerInfoRef.current.claimedIsland.fields.x,
+        currentPlayerInfoRef.current.claimedIsland.fields.y
       );
     }
 

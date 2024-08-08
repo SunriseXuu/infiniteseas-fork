@@ -26,8 +26,8 @@ export default function page() {
 
       const pairs = await getPointsPairs();
       const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
-      const rankings = sortedPairs.map((pair) => {
-        return { playerName: "", points: pair.totalRewardPoints };
+      const rankings = sortedPairs.map(({ playerName, totalRewardPoints }) => {
+        return { playerName, points: totalRewardPoints };
       });
       setRankList(rankings);
 
@@ -42,7 +42,6 @@ export default function page() {
     toast.loading("Claiming MOVE token...");
 
     try {
-      // TODO: This one is for Sui Testnet
       await requestSuiFromFaucetV0({
         host: getFaucetHost("testnet"),
         recipient: currentAccount.address,

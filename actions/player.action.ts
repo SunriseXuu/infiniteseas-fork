@@ -10,18 +10,22 @@ import { INDEXER_BASE_URL, MVMT_DEVNET_JSON_RPC } from "@/constant";
 
 const client = new SuiClient({ url: MVMT_DEVNET_JSON_RPC });
 
-export async function getCurrentPlayerId({ owner }: { owner: string }) {
-  const { data } = await axios.get(`${INDEXER_BASE_URL}/Players?owner=${owner}`);
-
-  if (data.length === 0) return;
-  return data[0].id;
-}
-
 export async function suiPlayerInfo({ playerId }: { playerId: string }) {
   const player = await client.getObject({ id: playerId, options: { showContent: true } });
-
   // @ts-ignore
-  return player.data?.content.fields;
+  const content = player.data?.content.fields;
+
+  const suiPlayer = {
+    id_: content.id.id,
+    owner: content.owner,
+    claimedIsland: content.claimed_island,
+    name: content.name,
+    experience: content.experience,
+    level: content.level,
+    inventory: content.inventory,
+  };
+
+  return suiPlayer;
 }
 
 export async function suiSkillProcessInfo({ skillProcessId }: { skillProcessId: string }) {
@@ -51,6 +55,15 @@ export async function suiPlayerSkillProcesses({ skillProcessIds }: { skillProces
 
 export async function suiPlayerRosters({ rosterIds }: { rosterIds: string[] }) {
   return await Promise.all(rosterIds.map(async (id: string) => await suiRosterInfo({ rosterId: id })));
+}
+
+// Although this API can get any player's objectId by his/her wallet address
+// We can only get the current player's wallet address, so it called `getCurrentPlayerId`
+export async function getCurrentPlayerId({ owner }: { owner: string }) {
+  const { data } = await axios.get(`${INDEXER_BASE_URL}/Players?owner=${owner}`);
+
+  if (data.length === 0) return;
+  return data[0].id;
 }
 
 export async function getPlayerSkillProcesses({ playerId }: { playerId: string }) {

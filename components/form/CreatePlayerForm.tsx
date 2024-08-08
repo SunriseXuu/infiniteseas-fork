@@ -20,7 +20,6 @@ import { MAIN_PACKAGE_ID } from "@/constant";
 
 export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModal: () => void }) {
   const [username, setUsername] = useState<string>("");
-  const [newPlayerId, setNewPlayerId] = useState<string>("");
   const [pending, setPending] = useState<boolean>(false);
 
   const router = useRouter();
@@ -31,13 +30,16 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
 
   // Just want to prevent `registering the new player to database` from the try-catch block below
   useEffect(() => {
-    if (!currentAccount || !newPlayerId) return;
+    if (!currentAccount) return;
     // Register this new player to the independent database
-    addWalletToQuest({ playerAddr: currentAccount.address, playerId: newPlayerId, playerName: username });
-  }, [newPlayerId, currentAccount]);
+    addWalletToQuest({ playerAddr: currentAccount.address, playerName: username });
+
+    // Only do this when current account is changed
+  }, [currentAccount]);
 
   async function createAction() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");
+    if (!username) return toast.error("Please enter your player nickname!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
@@ -58,8 +60,6 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
-        setNewPlayerId(created[0].reference.objectId);
-
         await refetchPlayer(undefined, created[0].reference.objectId);
         await refetchEnergy();
 

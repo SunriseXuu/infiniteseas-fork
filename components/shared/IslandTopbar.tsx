@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
-// import { getNftUrlByPlayerId } from "@/actions/nft.action";
+import AppLoading from "@/components/ui/AppLoading";
+
+import { suiPlayerInfo } from "@/actions/player.action";
+import { getNftUrlByPlayerAddr } from "@/actions/nft.action";
 
 export default function IslandTopbar({
   islandOwnerId,
@@ -24,17 +27,20 @@ export default function IslandTopbar({
   seedsLeft: number;
   shipsCount: number;
 }) {
-  const [playerId, setPlayerId] = useState<string>("");
+  const [avatarUrl, setAvatarUrl] = useState<string>("");
+  const [avatarPending, setAvatarPending] = useState<boolean>(true);
 
   useEffect(() => {
-    async function getIslandOwnerAvater() {
-      if (!islandOwnerId) return setPlayerId("");
-      // const avatar = await getNftUrlByPlayerId({ playerId: islandOwnerId });
-      // console.log(avatar);
-      // setPlayerId(avatar.url);
-    }
+    (async () => {
+      if (!islandOwnerId) return setAvatarUrl("");
+      setAvatarPending(true);
 
-    getIslandOwnerAvater();
+      const playerInfo = await suiPlayerInfo({ playerId: islandOwnerId });
+      const avatar = await getNftUrlByPlayerAddr({ playerAddr: playerInfo.owner });
+      setAvatarUrl(avatar.image_url);
+
+      setAvatarPending(false);
+    })();
   }, [islandOwnerId]);
 
   const resources = [
@@ -48,17 +54,22 @@ export default function IslandTopbar({
     <div className="fixed top-2 left-1/2 -translate-x-1/2 w-3/5 h-[150px] flex flex-col bg-frame-topbar bg-center bg-no-repeat bg-cotain bg-[length:100%_100%] px-16 py-8 gap-6 z-40">
       <div className="flex justify-between items-center w-full h-1/2">
         <div className="flex items-center gap-2">
-          <Image
-            src={playerId ? playerId : "/frontend/icon/avatar.png"}
-            alt="avatar-pic"
-            width={48}
-            height={48}
-            priority
-          />
+          {!avatarPending ? (
+            <Image
+              className={avatarUrl ? "rounded-full" : ""}
+              src={avatarUrl ? avatarUrl : "/frontend/icon/avatar.png"}
+              alt="avatar-icon"
+              width={48}
+              height={48}
+              priority
+            />
+          ) : (
+            <AppLoading size={48} />
+          )}
 
-          <div className="text-xl text-white">
+          <h1 className="text-xl text-white">
             {islandOwnerName ? `${islandOwnerName}'s island` : "Island can be claimed"}
-          </div>
+          </h1>
         </div>
 
         <div className="flex items-center gap-2">
