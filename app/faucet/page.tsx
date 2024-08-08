@@ -4,8 +4,6 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ConnectModal, useCurrentAccount } from "@mysten/dapp-kit";
-import { getFaucetHost, requestSuiFromFaucetV0 } from "@mysten/sui/faucet";
-import toast from "react-hot-toast";
 
 import ContactButtons from "@/components/shared/ContactButtons";
 import AppLoading from "@/components/ui/AppLoading";
@@ -37,21 +35,20 @@ export default function page() {
     initRankList();
   }, []);
 
-  async function claimMove() {
-    if (!currentAccount) return toast.error("Please connect your wallet first!");
-    toast.loading("Claiming MOVE token...");
-
-    try {
-      await requestSuiFromFaucetV0({
-        host: getFaucetHost("testnet"),
-        recipient: currentAccount.address,
-      });
-
-      toast.success("1 MOVE token claimed!");
-    } catch (error: any) {
-      toast.error("Failed to claim MOVE token! Please come back later.");
-    }
-  }
+  // async function claimMove() {
+  //   if (!currentAccount) return toast.error("Please connect your wallet first!");
+  //   toast.loading("Claiming MOVE token...");
+  //   try {
+  //     // TODO: change this to mvmt devnet faucet.
+  //     await requestSuiFromFaucetV0({
+  //       host: getFaucetHost("testnet"),
+  //       recipient: currentAccount.address,
+  //     });
+  //     toast.success("1 MOVE token claimed!");
+  //   } catch (error: any) {
+  //     toast.error("Failed to claim MOVE token! Please come back later.");
+  //   }
+  // }
 
   return (
     <div className="w-full h-screen relative flex justify-center items-center bg-[#060615]">
@@ -89,14 +86,22 @@ export default function page() {
             </div>
 
             <div className="flex flex-col items-center font-bold gap-3">
-              <button
+              <Link
+                href="https://faucet.movementlabs.xyz/?network=sui"
+                target="_blank"
+                className="w-64 h-16 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
+              >
+                <Image src="/frontend/onboarding/mvmt.png" alt="mvmt-logo" width={42} height={42} priority />
+                <span className="text-xl leading-none mt-1">GLAIM MOVE</span>
+              </Link>
+              {/* <button
                 className="w-64 h-16 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
                 type="button"
                 onClick={claimMove}
               >
                 <Image src="/frontend/onboarding/mvmt.png" alt="mvmt-logo" width={42} height={42} priority />
                 <span className="text-xl leading-none mt-1">GLAIM MOVE</span>
-              </button>
+              </button> */}
 
               <EnergyOnboardingForm />
             </div>
