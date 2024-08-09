@@ -2,8 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { SuiClient } from "@mysten/sui/client";
-import { Ed25519Keypair } from "@mysten/sui/keypairs/ed25519";
-import axios from "axios";
 
 import { SUI_TESTNET_JSON_RPC } from "@/constant";
 
