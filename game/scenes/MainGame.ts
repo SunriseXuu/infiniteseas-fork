@@ -81,7 +81,7 @@ export class MainGame extends Phaser.Scene {
       frameWidth: 34,
       frameHeight: 34,
     });
-    this.load.audio("background-music", `assets/audio/background.m4a`);
+    this.load.audio("background-music", ['assets/audio/Pirate-1.mp3', 'assets/audio/Pirate-2.mp3', 'assets/audio/Pirate-3.mp3', 'assets/audio/Pirate-4.mp3', 'assets/audio/Pirate-5.mp3', 'assets/audio/Pirate-6.mp3', 'assets/audio/Pirate-7.mp3', 'assets/audio/Pirate-8.mp3']);
     this.load.atlas(
       "big-boat-ship",
       "assets/images/ships/big-boat-ship.png",
