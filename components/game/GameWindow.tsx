@@ -360,7 +360,6 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
       <Game
         rosters={rostersInfoRef.current}
-        currentRosterIds={currentRosterIds}
         islandsInfo={islandsInfoRef.current}
         getIslandClicked={handleIslandClicked}
       />
