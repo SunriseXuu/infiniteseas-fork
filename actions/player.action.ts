@@ -128,11 +128,3 @@ export async function getPlayerNft({ owner }: { owner: string }) {
   if (data.length === 0) return;
   return data[0];
 }
-
-// Check if the given player is in the whitelist
-export async function checkPlayerInWhitelist({ owner }: { owner: string }) {
-  const { data } = await axios.get(
-    `${INDEXER_BASE_URL}/Whitelists/${WHITE_LIST}/WhitelistEntries?accountAddress=${owner}`
-  );
-  return data.length > 0;
-}
