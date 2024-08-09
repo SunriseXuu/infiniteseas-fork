@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
 import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
@@ -12,7 +12,7 @@ import AppModal from "@/components/ui/AppModal";
 import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
-import { checkPlayerInWhitelist, getNewPlayerProcessAndRosterIds, getPlayerNft } from "@/actions/player.action";
+import { getNewPlayerProcessAndRosterIds } from "@/actions/player.action";
 import { completeClaimIslandQuest } from "@/actions/quest.action";
 import { waitForReceipt } from "@/actions/system.action";
 
@@ -31,6 +31,7 @@ export default function ClaimIslandForm({
   handleClaimSucceeded: (coordinateX: number, coordinateY: number) => void;
   handleCloseModal: () => void;
 }) {
+  const [islandClaimedFlag, setIslandClaimedFlag] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
@@ -39,6 +40,14 @@ export default function ClaimIslandForm({
   const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   const { x, y } = getLocalCoordinate(coordinateX, coordinateY);
+
+  // Avoid `Maximum call stack size exceeded` error to trigger the try-catch block
+  useEffect(() => {
+    if (!currentAccount || !islandClaimedFlag) return;
+    (async () => {
+      await completeClaimIslandQuest({ playerAddr: currentAccount.address });
+    })();
+  }, [islandClaimedFlag]);
 
   async function claimIslandAction() {
     if (!currentPlayerId || !currentAccount) return toast.error("Please login first!");
@@ -51,44 +60,20 @@ export default function ClaimIslandForm({
     try {
       const tx = new Transaction();
 
-      // Get the NFT objectId of the current player if he/she has one.
-      const nft = await getPlayerNft({ owner: currentAccount.address });
-
-      // If the player has an NFT, call the `nft_holder_claim_island` function.
-      if (nft && nft.id)
-        tx.moveCall({
-          target: `${MAIN_PACKAGE_ID}::player_aggregate::nft_holder_claim_island`,
-          arguments: [
-            tx.object(MAP_FRIEND_CONFIG),
-            tx.object(currentPlayerId),
-            tx.object(nft.id),
-            tx.object(MAP),
-            tx.pure.u32(coordinateX),
-            tx.pure.u32(coordinateY),
-            tx.object("0x6"),
-            tx.object(ROSTER_TABLE),
-            tx.object(SKILL_PROCESS_TABLE),
-          ],
-        });
-      // Otherwise, call the `claim_island` function as the default way.
-      // Those who don't have an NFT but are in the whitelist can claim the island.
-      else if (await checkPlayerInWhitelist({ owner: currentAccount.address })) {
-        tx.moveCall({
-          target: `${MAIN_PACKAGE_ID}::player_aggregate::claim_island`,
-          arguments: [
-            tx.object(MAP_FRIEND_CONFIG),
-            tx.object(currentPlayerId),
-            tx.object(MAP),
-            tx.pure.u32(coordinateX),
-            tx.pure.u32(coordinateY),
-            tx.object("0x6"),
-            tx.object(ROSTER_TABLE),
-            tx.object(SKILL_PROCESS_TABLE),
-          ],
-        });
-      }
-      // Finally, if the player is not matched, show an error message.
-      else return toast.error("You are not allowed to claim an island during Batch 0 time!");
+      // Anyone can claim the island on sui testnet
+      tx.moveCall({
+        target: `${MAIN_PACKAGE_ID}::player_aggregate::claim_island`,
+        arguments: [
+          tx.object(MAP_FRIEND_CONFIG),
+          tx.object(currentPlayerId),
+          tx.object(MAP),
+          tx.pure.u32(coordinateX),
+          tx.pure.u32(coordinateY),
+          tx.object("0x6"),
+          tx.object(ROSTER_TABLE),
+          tx.object(SKILL_PROCESS_TABLE),
+        ],
+      });
 
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
@@ -107,6 +92,7 @@ export default function ClaimIslandForm({
         // Temporary way to update island topbar UI
         handleClaimSucceeded(coordinateX, coordinateY);
 
+        setIslandClaimedFlag(true);
         toast.custom(<TxToast title="Island claimed successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = extractMoveAbortCode(error);

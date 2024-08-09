@@ -1,8 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import { Transaction } from "@mysten/sui/transactions";
 import toast from "react-hot-toast";
@@ -11,9 +11,7 @@ import AppModal from "@/components/ui/AppModal";
 import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
-import { addWalletToQuest } from "@/actions/quest.action";
 import { waitForReceipt } from "@/actions/system.action";
-
 import { useGlobalContext } from "@/context/GlobalContext";
 import { extractMoveAbortCode } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
@@ -51,7 +49,6 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
-        await addWalletToQuest({ playerAddr: currentAccount.address, playerName: username });
         await refetchPlayer(undefined, created[0].reference.objectId);
         await refetchEnergy();
 

@@ -2,7 +2,6 @@
 
 import { revalidatePath } from "next/cache";
 import { SuiClient } from "@mysten/sui/client";
-import axios from "axios";
 
 import { MVMT_DEVNET_JSON_RPC } from "@/constant";
 
