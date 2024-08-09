@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
 import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
@@ -31,6 +31,7 @@ export default function ClaimIslandForm({
   handleClaimSucceeded: (coordinateX: number, coordinateY: number) => void;
   handleCloseModal: () => void;
 }) {
+  const [islandClaimedFlag, setIslandClaimedFlag] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
@@ -39,6 +40,14 @@ export default function ClaimIslandForm({
   const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   const { x, y } = getLocalCoordinate(coordinateX, coordinateY);
+
+  // Avoid `Maximum call stack size exceeded` error to trigger the try-catch block
+  useEffect(() => {
+    if (!currentAccount || !islandClaimedFlag) return;
+    (async () => {
+      await completeClaimIslandQuest({ playerAddr: currentAccount.address });
+    })();
+  }, [islandClaimedFlag]);
 
   async function claimIslandAction() {
     if (!currentPlayerId || !currentAccount) return toast.error("Please login first!");
@@ -77,12 +86,12 @@ export default function ClaimIslandForm({
         localStorage.setItem("skill-process-ids", JSON.stringify(skillProcessIds));
         localStorage.setItem("roster-Id", JSON.stringify(rosterIds));
 
-        await completeClaimIslandQuest({ playerAddr: currentAccount.address });
         await refetchPlayer();
 
         // Temporary way to update island topbar UI
         handleClaimSucceeded(coordinateX, coordinateY);
 
+        setIslandClaimedFlag(true);
         toast.custom(<TxToast title="Island claimed successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = extractMoveAbortCode(error);

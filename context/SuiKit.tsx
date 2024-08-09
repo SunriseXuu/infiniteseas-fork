@@ -1,11 +1,10 @@
 "use client";
 
-import { EnokiFlowProvider } from "@mysten/enoki/react";
 import { createNetworkConfig, SuiClientProvider, WalletProvider } from "@mysten/dapp-kit";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@mysten/dapp-kit/dist/index.css";
 
-import { ENOKI_PUBLIC_API_KEY, SUI_TESTNET_JSON_RPC } from "@/constant";
+import { SUI_TESTNET_JSON_RPC } from "@/constant";
 
 const queryClient = new QueryClient();
 
@@ -15,12 +14,10 @@ const { networkConfig } = createNetworkConfig({ testnet: { url: SUI_TESTNET_JSON
 
 export default function SuiKit({ children }: { children: React.ReactNode }) {
   return (
-    <EnokiFlowProvider apiKey={ENOKI_PUBLIC_API_KEY}>
-      <QueryClientProvider client={queryClient}>
-        <SuiClientProvider networks={networkConfig} defaultNetwork="testnet">
-          <WalletProvider>{children}</WalletProvider>
-        </SuiClientProvider>
-      </QueryClientProvider>
-    </EnokiFlowProvider>
+    <QueryClientProvider client={queryClient}>
+      <SuiClientProvider networks={networkConfig} defaultNetwork="testnet">
+        <WalletProvider>{children}</WalletProvider>
+      </SuiClientProvider>
+    </QueryClientProvider>
   );
 }
