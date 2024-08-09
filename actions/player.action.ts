@@ -6,7 +6,7 @@ import axios from "axios";
 import { suiRosterInfo } from "@/actions/ship.action";
 import { suiCombatInfo } from "@/actions/combat.action";
 
-import { INDEXER_BASE_URL, SUI_TESTNET_JSON_RPC } from "@/constant";
+import { INDEXER_BASE_URL, SUI_TESTNET_JSON_RPC, WHITE_LIST } from "@/constant";
 
 const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
 
@@ -119,4 +119,20 @@ export async function getNewPlayerProcessAndRosterIds({ createdIds }: { createdI
   }
 
   return { skillProcessIds, rosterIds };
+}
+
+// Get the NFT of the given player
+export async function getPlayerNft({ owner }: { owner: string }) {
+  const { data } = await axios.get(`${INDEXER_BASE_URL}/Avatars?owner=${owner}`);
+
+  if (data.length === 0) return;
+  return data[0];
+}
+
+// Check if the given player is in the whitelist
+export async function checkPlayerInWhitelist({ owner }: { owner: string }) {
+  const { data } = await axios.get(
+    `${INDEXER_BASE_URL}/Whitelists/${WHITE_LIST}/WhitelistEntries?accountAddress=${owner}`
+  );
+  return data.length > 0;
 }

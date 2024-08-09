@@ -5,7 +5,6 @@ import axios from "axios";
 import { QUEST_BASE_URL } from "@/constant";
 
 export async function addWalletToQuest({ playerAddr, playerName }: { playerAddr: string; playerName: string }) {
-  console.log("addWalletToQuest", playerAddr, playerName);
   return await axios.post(`${QUEST_BASE_URL}/add-wallet`, { wallet: playerAddr, playerName });
 }
 
