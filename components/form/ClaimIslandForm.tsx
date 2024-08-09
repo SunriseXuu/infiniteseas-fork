@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
 import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
@@ -31,7 +31,6 @@ export default function ClaimIslandForm({
   handleClaimSucceeded: (coordinateX: number, coordinateY: number) => void;
   handleCloseModal: () => void;
 }) {
-  const [islandClaimedFlag, setislandClaimedFlag] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
@@ -40,14 +39,6 @@ export default function ClaimIslandForm({
   const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   const { x, y } = getLocalCoordinate(coordinateX, coordinateY);
-
-  // Just want to prevent this part from the try-catch block below
-  useEffect(() => {
-    if (!currentAccount) return;
-    // Complete claim island quest of this player to the independent database
-    completeClaimIslandQuest({ playerAddr: currentAccount.address });
-    // Only do this when island is claimed successfully
-  }, [islandClaimedFlag]);
 
   async function claimIslandAction() {
     if (!currentPlayerId || !currentAccount) return toast.error("Please login first!");
@@ -110,12 +101,12 @@ export default function ClaimIslandForm({
         localStorage.setItem("skill-process-ids", JSON.stringify(skillProcessIds));
         localStorage.setItem("roster-Id", JSON.stringify(rosterIds));
 
+        await completeClaimIslandQuest({ playerAddr: currentAccount.address });
         await refetchPlayer();
 
         // Temporary way to update island topbar UI
         handleClaimSucceeded(coordinateX, coordinateY);
 
-        setislandClaimedFlag(true);
         toast.custom(<TxToast title="Island claimed successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = extractMoveAbortCode(error);

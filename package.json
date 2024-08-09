@@ -14,7 +14,6 @@
     "@hello-pangea/dnd": "^16.6.0",
     "@mysten/bcs": "^1.0.3",
     "@mysten/dapp-kit": "^0.14.14",
-    "@mysten/enoki": "^0.3.13",
     "@mysten/sui": "^1.4.0",
     "@tanstack/react-query": "^5.51.21",
     "@types/three": "^0.164.1",

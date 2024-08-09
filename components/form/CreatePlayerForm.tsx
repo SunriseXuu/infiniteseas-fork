@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import { Transaction } from "@mysten/sui/transactions";
@@ -28,14 +28,6 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
 
   const { txLock, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
 
-  // Just want to prevent this part from the try-catch block below
-  useEffect(() => {
-    if (!currentAccount) return;
-    // Register this new player to the independent database
-    addWalletToQuest({ playerAddr: currentAccount.address, playerName: username });
-    // Only do this when current account is changed
-  }, [currentAccount]);
-
   async function createAction() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");
     if (!username) return toast.error("Please enter your player nickname!");
@@ -59,6 +51,7 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
+        await addWalletToQuest({ playerAddr: currentAccount.address, playerName: username });
         await refetchPlayer(undefined, created[0].reference.objectId);
         await refetchEnergy();
 
