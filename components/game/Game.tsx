@@ -33,7 +33,6 @@ export const SHIPS = {
 export default function Game({
   islandsInfo,
   rosters,
-  currentRosterIds,
   getIslandClicked,
 }: {
   islandsInfo: {
@@ -41,7 +40,6 @@ export default function Game({
     coordinates: { x: number; y: number };
   }[];
   rosters: IRoster[];
-  currentRosterIds: string[];
   getIslandClicked: (x: number, y: number) => void;
 }) {
   const prevRosterRef = useRef(new Set());
