@@ -11,17 +11,24 @@ import CreatePlayerForm from "@/components/form/CreatePlayerForm";
 import Link from "next/link";
 
 export default function page() {
-  const [noWalletFlag, setNoWalletFlag] = useState<boolean>(false);
-  const [newPlayerFlag, setNewPlayerFlag] = useState<boolean>(false);
+  const [noWalletMenuFlag, setNoWalletMenuFlag] = useState<boolean>(false);
+  const [newPlayerMenuFlag, setNewPlayerMenuFlag] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);
 
   return (
     <div className="w-full h-screen relative flex justify-center items-center">
       {/* No wallet menu */}
-      {noWalletFlag && <NoWalletMenu handleCloseModal={() => setNoWalletFlag(false)} />}
+      {noWalletMenuFlag && <NoWalletMenu handleCloseModal={() => setNoWalletMenuFlag(false)} />}
 
       {/* Create new player */}
-      {newPlayerFlag && <CreatePlayerForm handleCloseModal={() => setNewPlayerFlag(false)} />}
+      {newPlayerMenuFlag && (
+        <CreatePlayerForm
+          handleCloseModal={(registerFlag) => {
+            setNewPlayerMenuFlag(false);
+            if (!registerFlag) setPending(false);
+          }}
+        />
+      )}
 
       <Image
         className="absolute w-full h-full z-0"
@@ -39,15 +46,15 @@ export default function page() {
         height={200}
       />
 
-      {!newPlayerFlag && (
+      {!newPlayerMenuFlag && (
         <div className="w-1/3 absolute top-3/4 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center font-bold gap-6 z-40">
           {!pending ? (
             <>
               <ConnectWalletForm
                 handleNoWallet={(code: string) => {
-                  if (code === "NO_WALLET") setNoWalletFlag(true);
+                  if (code === "NO_WALLET") setNoWalletMenuFlag(true);
                 }}
-                handleNewPlayer={() => setNewPlayerFlag(true)}
+                handleNewPlayer={() => setNewPlayerMenuFlag(true)}
                 handlePending={(flag) => setPending(flag)}
               />
 

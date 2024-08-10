@@ -11,7 +11,7 @@ import toast from "react-hot-toast";
 import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { extractMoveAbortCode } from "@/utils/tools";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
 
 export default function SortRosterForm({
@@ -60,13 +60,13 @@ export default function SortRosterForm({
 
         toast.custom(<TxToast title="Roster sorted successfully!" digest={digest} />);
       } else if (error) {
-        const readableErrMsg = extractMoveAbortCode(error);
+        const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to sort the roster: ${readableErrMsg}!`);
       }
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to sort the roster: ${readableErrMsg}!`);
       }
     }

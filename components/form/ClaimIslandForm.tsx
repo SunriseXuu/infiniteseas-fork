@@ -17,7 +17,7 @@ import { completeClaimIslandQuest } from "@/actions/quest.action";
 import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { extractMoveAbortCode } from "@/utils/tools";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { MAIN_PACKAGE_ID, MAP, MAP_FRIEND_CONFIG, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
 
 export default function ClaimIslandForm({
@@ -53,8 +53,8 @@ export default function ClaimIslandForm({
     if (!currentPlayerId || !currentAccount) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
-
     setPending(true);
+
     toast.loading("Claiming the island, it may take a while...");
 
     try {
@@ -94,13 +94,13 @@ export default function ClaimIslandForm({
         setIslandClaimedFlag(true);
         toast.custom(<TxToast title="Island claimed successfully!" digest={digest} />);
       } else if (error) {
-        const readableErrMsg = extractMoveAbortCode(error);
+        const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to claim island: ${readableErrMsg}!`);
       }
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to claim island: ${readableErrMsg}}!`);
       }
     }

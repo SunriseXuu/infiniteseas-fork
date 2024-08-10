@@ -82,19 +82,25 @@ export async function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-export function extractMoveAbortCode(abortMsg: string): string {
+export function transferErrIntoReadableMsg(errMsg: string): string {
   const identifierRegex = /Identifier\("(.+?)"\)/;
   const codeRegex = /MoveAbort.+,\s(\d+)\)/;
 
-  const identifierMatch = abortMsg.match(identifierRegex);
-  const codeMatch = abortMsg.match(codeRegex);
+  const identifierMatch = errMsg.match(identifierRegex);
+  const codeMatch = errMsg.match(codeRegex);
 
   const identifier = identifierMatch ? identifierMatch[1] : undefined;
   const code = codeMatch ? codeMatch[1] : undefined;
 
+  // Handle common errors like insufficient balance, gas fee, etc.
+  if (errMsg.includes("No valid gas coins found for the transaction."))
+    return "Insufficient gas coins to pay for the tx";
+
+  // Handle specific errors like something went wrong with the transaction but we don't know what
   if (!(identifier && code && ABORT_MAP[identifier] && ABORT_MAP[identifier][code]))
     return "An unknown error occurred, please try again later. If the issue persists, contact the administrator";
 
+  // Handle known errors with specific messages
   const abortCode = ABORT_MAP[identifier][code];
   return abortCode
     .substring(1) // Remove the leading 'E'
