@@ -13,7 +13,7 @@ import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
 
 import { getPointsPairs } from "@/actions/quest.action";
 
-export default function page() {
+export default function Page() {
   const [rankList, setRankList] = useState<any[]>([]);
   const [leaderboardpending, setLeaderboardPending] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);

@@ -47,7 +47,7 @@ export default function ClaimIslandForm({
     (async () => {
       await completeClaimIslandQuest({ playerAddr: currentAccount.address });
     })();
-  }, [islandClaimedFlag]);
+  }, [currentAccount, islandClaimedFlag]);
 
   async function claimIslandAction() {
     if (!currentPlayerId || !currentAccount) return toast.error("Please login first!");

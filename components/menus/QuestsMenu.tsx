@@ -15,6 +15,18 @@ export default function QuestsMenu({ handleCloseMenu }: { handleCloseMenu: () =>
 
   const currentAccount = useCurrentAccount();
 
+  function titleToRender() {
+    if (page === 1) return "Daily Quests";
+    else if (page === 2) return "Newbie Initial Quests";
+    else return "Unknown Quests";
+  }
+
+  function questListToRender() {
+    if (page === 1) return dailyQuestList;
+    else if (page === 2) return newbieQuestList;
+    else return [];
+  }
+
   useEffect(() => {
     (async () => {
       if (!currentAccount) return;
@@ -87,20 +99,8 @@ export default function QuestsMenu({ handleCloseMenu }: { handleCloseMenu: () =>
 
       setPending(false);
     })();
-  }, []);
-
-  function titleToRender() {
-    if (page === 1) return "Daily Quests";
-    else if (page === 2) return "Newbie Initial Quests";
-    else return "Unknown Quests";
-  }
-
-  function questListToRender() {
-    if (page === 1) return dailyQuestList;
-    else if (page === 2) return newbieQuestList;
-    else return [];
-  }
-
+  }, [currentAccount]);
+  
   return (
     <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[666px] z-40 bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] text-white p-12 gap-6">
       <Image

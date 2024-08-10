@@ -171,7 +171,7 @@ export default function Game({
         }
       });
     }
-  }, [hasMapLoaded, rosters, playerRosters]);
+  }, [hasMapLoaded, rosters, playerRosters, gameRef?.scene]);
 
   useEffect(() => {
     if (hasMapLoaded) {
@@ -193,13 +193,13 @@ export default function Game({
         3000
       );
     }
-  }, [hasMapLoaded]);
+  }, [hasMapLoaded, rosters]);
 
   useEffect(() => {
     if(!gameRef?.scene) return;
     (gameRef.scene as MainGame).game.events.on(Phaser.Core.Events.FOCUS, updateSailing);
     (gameRef.scene as MainGame).game.events.on(Phaser.Core.Events.VISIBLE, updateSailing);
-  }, [gameRef?.scene])
+  }, [gameRef?.scene, updateSailing])
 
   return (
     <>

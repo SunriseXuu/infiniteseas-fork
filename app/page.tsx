@@ -10,7 +10,7 @@ import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 import CreatePlayerForm from "@/components/form/CreatePlayerForm";
 import Link from "next/link";
 
-export default function page() {
+export default function Page() {
   const [noWalletMenuFlag, setNoWalletMenuFlag] = useState<boolean>(false);
   const [newPlayerMenuFlag, setNewPlayerMenuFlag] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);

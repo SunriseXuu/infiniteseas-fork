@@ -136,7 +136,7 @@ export default function CombatResultForm({
 
       setPending(false);
     })();
-  }, [combatId]);
+  }, [combatId, playerRosters]);
 
   // Choice 0 means to cancel collect, 1 means to collect
   async function takeLootAction(choice: 0 | 1) {
