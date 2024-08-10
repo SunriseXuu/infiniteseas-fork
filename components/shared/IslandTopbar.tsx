@@ -6,6 +6,7 @@ import Image from "next/image";
 import AppLoading from "@/components/ui/AppLoading";
 
 import { getPlayerNft, suiPlayerInfo } from "@/actions/player.action";
+import { getPointsPairs } from "@/actions/quest.action";
 
 export default function IslandTopbar({
   islandOwnerId,
@@ -28,6 +29,7 @@ export default function IslandTopbar({
 }) {
   const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [avatarPending, setAvatarPending] = useState<boolean>(true);
+  const [points, setPoints] = useState<any>();
 
   useEffect(() => {
     (async () => {
@@ -37,6 +39,13 @@ export default function IslandTopbar({
       const playerInfo = await suiPlayerInfo({ playerId: islandOwnerId });
       const nft = await getPlayerNft({ owner: playerInfo.owner });
       setAvatarUrl(nft && nft.imageUrl ? nft.imageUrl : "");
+
+      const pairs = await getPointsPairs();
+      const ps = pairs.filter(
+        ({ wallet, nft_id }: { wallet: string; nft_id: string }) =>
+          wallet === playerInfo.owner || (nft && nft_id === nft.id)
+      );
+      setPoints(ps && ps.length > 0 ? ps[0].totalRewardPoints : 0);
 
       setAvatarPending(false);
     })();
@@ -73,7 +82,7 @@ export default function IslandTopbar({
 
         <div className="flex items-center gap-2">
           <Image src="/frontend/icon/points.png" alt="points" width={50} height={50} priority />
-          <p className="text-white">Points: {islandOwnerExp}</p>
+          <p className="text-white">Points: {points}</p>
         </div>
 
         <div className="flex items-center gap-2">

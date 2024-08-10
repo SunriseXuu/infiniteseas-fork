@@ -7,7 +7,7 @@ import { useCurrentAccount } from "@mysten/dapp-kit";
 import AppLoading from "@/components/ui/AppLoading";
 
 import { getPointsPairs } from "@/actions/quest.action";
-// import { getCurrentPlayerId, suiPlayerInfo } from "@/actions/player.action";
+import { getPlayerNft } from "@/actions/player.action";
 
 export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () => void }) {
   const [rankList, setRankList] = useState<any[]>([]);
@@ -29,10 +29,18 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
       setRankList(rankings);
 
       // For the current player
-      const cpRank = sortedPairs.findIndex(({ wallet }: { wallet: string }) => wallet === currentAccount?.address);
-      const cpPoints = sortedPairs.filter(({ wallet }: { wallet: string }) => wallet === currentAccount?.address)[0]
-        .totalRewardPoints;
-      setCurrentPlayerRank({ cpRank, cpPoints });
+      if (!currentAccount) return;
+      const nft = await getPlayerNft({ owner: currentAccount.address });
+      const cpRank =
+        sortedPairs.findIndex(
+          ({ wallet, nft_id }: { wallet: string; nft_id: string }) =>
+            wallet === currentAccount.address || (nft && nft_id === nft.id)
+        ) + 1;
+      const cpPoints = sortedPairs.filter(
+        ({ wallet, nft_id }: { wallet: string; nft_id: string }) =>
+          wallet === currentAccount.address || (nft && nft_id === nft.id)
+      );
+      setCurrentPlayerRank({ cpRank, cpPoints: cpPoints && cpPoints.length > 0 ? cpPoints[0].totalRewardPoints : 0 });
 
       setPending(false);
     }
@@ -79,7 +87,8 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
         )}
       </div>
 
-      {!pending && (
+      {/* Rank and points of the current player */}
+      {currentPlayerRank && !pending && (
         <div className="flex justify-between items-center border-t-[1px] border-t-yellow-600 text-yellow-400 font-semibold px-9 pt-2 pb-6 mx-1 z-40">
           <p>{currentPlayerRank?.cpRank}</p>
           <p>You</p>
