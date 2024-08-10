@@ -169,13 +169,13 @@ export default function ShipsMenu({ closeShipsMenu, getRosterPosition }: { close
     let col2Cotton = 0;
 
     // If col2 is the player's island
-    if (col2Code === "Your Island") {
+    if (col2Code === "Your Island" || options.length === 0) {
       const { copper, tree, cotton } = formatInventory(currentPlayerInfo.inventory);
       col2Copper = copper;
       col2Tree = tree;
       col2Cotton = cotton;
 
-      setCol2Name(col2Code);
+      setCol2Name("Your Island");
       setCol2IconUrl("/assets/images/island.png");
     }
     // Else if col2 is a ship
@@ -240,15 +240,13 @@ export default function ShipsMenu({ closeShipsMenu, getRosterPosition }: { close
   function startToSail() {
     EventBus.emit(GameEventType.ToggleInteraction, true);
     const selectedRoster = playerRosters.find(({ id_ }) => id_ === rosterToRender()[0].rosterId);
-    if (!selectedRoster) return endSail();    
+    if (!selectedRoster) return endSail();
     if (selectedRoster.status === ROSTER_STATUS.BATTLING || selectedRoster.status === ROSTER_STATUS.DESTROYED)
       return toast.error(
         "Your ship is in combat state. Please check out your combat history list. Take loots / accept first!"
       );
-      if (calculateTimeLeftInSec(selectedRoster.coordinatesUpdatedAt, selectedRoster.durationLeft))
-        return toast.error(
-          "Your ship is currently sailing. Please wait for it to complete its sail."
-        );
+    if (calculateTimeLeftInSec(selectedRoster.coordinatesUpdatedAt, selectedRoster.durationLeft))
+      return toast.error("Your ship is currently sailing. Please wait for it to complete its sail.");
 
     EventBus.emit(GameEventType.StartSailing, rosterToRender()[0].rosterId);
     setSailingFlag(true);

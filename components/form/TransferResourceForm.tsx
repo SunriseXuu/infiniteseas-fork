@@ -15,7 +15,7 @@ import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
-import { extractMoveAbortCode } from "@/utils/tools";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
 export default function TransferResourceForm({
@@ -103,13 +103,13 @@ export default function TransferResourceForm({
         await refetchPlayer();
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
       } else if (error) {
-        const readableErrMsg = extractMoveAbortCode(error);
+        const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
       }
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
       }
     }
@@ -186,13 +186,13 @@ export default function TransferResourceForm({
         await refetchPlayer();
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
       } else if (error) {
-        const readableErrMsg = extractMoveAbortCode(error);
+        const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
       }
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
       }
     }

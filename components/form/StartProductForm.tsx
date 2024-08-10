@@ -11,7 +11,7 @@ import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { extractMoveAbortCode } from "@/utils/tools";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { ITEM_CREATION_MINING, ITEM_CREATION_WOODING, ITEM_PRODUCTION_FARMING, MAIN_PACKAGE_ID } from "@/constant";
 
 export default function StartProductForm({
@@ -46,8 +46,6 @@ export default function StartProductForm({
   async function startProductAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
     if (!batchSize) return toast.error("Please input the amount you want to create!");
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
-    toggleTxLock();
 
     let functionName = "";
     let skillProcessId = "";
@@ -98,7 +96,10 @@ export default function StartProductForm({
       itemFormulaId = ITEM_PRODUCTION_FARMING;
     }
 
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
+    toggleTxLock();
     setPending(true);
+
     toast.loading("Starting creation, it may take a while...");
 
     try {
@@ -129,13 +130,13 @@ export default function StartProductForm({
 
         toast.custom(<TxToast title="Creation started successfully!" digest={digest} />);
       } else if (error) {
-        const readableErrMsg = extractMoveAbortCode(error);
+        const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to start creation: ${readableErrMsg}!`);
       }
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to start creation: ${readableErrMsg}!`);
       }
     }

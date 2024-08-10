@@ -21,7 +21,7 @@ import { getSailDurationAndCost } from "@/actions/ship.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
-import { extractMoveAbortCode, formatSui } from "@/utils/tools";
+import { transferErrIntoReadableMsg, formatSui } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { ISailCost } from "@/interface";
 
@@ -39,7 +39,7 @@ export default function SailingForm({ roster, endSail, getRosterPosition }: { ro
   const { sailDestinationCoordinate, setSailDestinationCoordinate, gameRef } = useGameContext();
 
   const { x, y } = getLocalCoordinate(sailDestinationCoordinate?.x, sailDestinationCoordinate?.y);
-  
+
   // useEffect(() => {
   //   EventBus.emit(GameEventType.ToggleInteraction, false);
 
@@ -77,8 +77,8 @@ export default function SailingForm({ roster, endSail, getRosterPosition }: { ro
     if (!currentPlayerId) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
-
     setPending(true);
+
     toast.loading("Starting sailing, it may take a while...");
 
     const rosterPosition = getRosterPosition(roster.id_);
@@ -122,14 +122,14 @@ export default function SailingForm({ roster, endSail, getRosterPosition }: { ro
         toast.custom(<TxToast title="Sailing started successfully!" digest={digest} />);
         endSail(true);
       } else if (error) {
-        const readableErrMsg = extractMoveAbortCode(error);
+        const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to start sailing: ${readableErrMsg}!`);
         endSail();
       }
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to start sailing: ${readableErrMsg}!`);
       }
       endSail();

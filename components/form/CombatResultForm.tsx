@@ -14,7 +14,7 @@ import { suiRosterInfo, suiShipInfo } from "@/actions/ship.action";
 import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { extractMoveAbortCode, formatInventory } from "@/utils/tools";
+import { transferErrIntoReadableMsg, formatInventory } from "@/utils/tools";
 import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID } from "@/constant";
 import { ICollidedShip } from "@/interface";
 
@@ -170,15 +170,23 @@ export default function CombatResultForm({
 
       if (status === "success") {
         await refetchPlayer();
-        toast.custom(<TxToast title="Loot taken successfully!" digest={digest} />);
+
+        if (choice === 1)
+          toast.custom(
+            <TxToast
+              title="Loot taken successfully! You can find them in the last surviving ship of your roster."
+              digest={digest}
+            />
+          );
+        else if (choice === 0) toast.custom(<TxToast title="You left the loot on the battlefield!" digest={digest} />);
       } else if (error) {
-        const readableErrMsg = extractMoveAbortCode(error);
+        const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to take loot: ${readableErrMsg}!`);
       }
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to take loot: ${readableErrMsg}!`);
       }
     }

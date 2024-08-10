@@ -12,7 +12,7 @@ import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
-import { extractMoveAbortCode } from "@/utils/tools";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
 
 export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
@@ -51,7 +51,7 @@ export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to update roster: ${readableErrMsg}!`);
       }
     }

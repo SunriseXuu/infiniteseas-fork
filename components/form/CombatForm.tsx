@@ -17,7 +17,7 @@ import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
-import { extractMoveAbortCode } from "@/utils/tools";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { IRoster } from "@/interface";
 import { useState } from "react";
@@ -48,11 +48,11 @@ export default function CombatForm({
     if (!currentPlayerId) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
+    setPending(true);
 
     const initiatorRosterPosition = getRosterPosition(collidedRosters.initiatorRosterId);
     const responderRosterPosition = getRosterPosition(collidedRosters.responderRosterId);
 
-    setPending(true);
     toast.loading("Starting combat, it may take a while...");
 
     try {
@@ -98,13 +98,13 @@ export default function CombatForm({
 
         toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
       } else if (error) {
-        const readableErrMsg = extractMoveAbortCode(error);
+        const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to execute combat: ${readableErrMsg}!`);
       }
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to execute combat: ${readableErrMsg}!`);
       }
     }
