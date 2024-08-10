@@ -19,13 +19,13 @@ import { calculateTimeLeftInSec, formatInventory, truncateString } from "@/utils
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ITEM_CODE_LIST, ROSTER_STATUS } from "@/constant";
 import { useGameContext } from "@/context/GameContext";
-import { MainGame } from "@/game/scenes/MainGame";
 import { IShip } from "@/interface";
 
 interface IShipHere extends IShip {
   rosterId: string;
   iconUrl: string;
   name: string;
+  status: number;
 }
 
 // Constants
@@ -38,7 +38,16 @@ const shipTags = [
   { id: 5, title: "Unassigned" },
 ];
 
-export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => void }) {
+export default function ShipsMenu({
+  closeShipsMenu,
+  getRosterPosition,
+}: {
+  closeShipsMenu: () => void;
+  getRosterPosition: (rosterId: string) => {
+    x: number;
+    y: number;
+  };
+}) {
   // Rosters to display
   const [allRoster, setAllRoster] = useState<IShipHere[]>([]);
   const [roster1, setRoster1] = useState<IShipHere[]>([]);
@@ -97,12 +106,14 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
           ships.push({
             rosterId: playerRosters[i].id_,
+            status: playerRosters[i].status,
             iconUrl: "/frontend/resource/ship-sm.png",
             name: `R-${i}, Ship-${j + 1}`,
             ...shipInfo,
           });
           allShips.push({
             rosterId: playerRosters[i].id_,
+            status: playerRosters[i].status,
             iconUrl: "/frontend/resource/ship-sm.png",
             name: `R-${i}, Ship-${j + 1}`,
             ...shipInfo,
@@ -292,7 +303,9 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                   {shipTags.map((data) => (
                     <div
                       key={data.id}
-                      className="flex justify-center items-center text-white text-xl cursor-pointer bg-frame-roster bg-center bg-no-repeat bg-[length:100%_100%] px-8 py-2"
+                      className={`flex justify-center items-center text-white text-xl cursor-pointer bg-frame-roster bg-center bg-no-repeat bg-[length:100%_100%] px-8 py-2 ${
+                        currentTag === data.id && "!text-red-600"
+                      }`}
                       onClick={() => setCurrentTag(data.id)}
                     >
                       {data.title}
@@ -421,31 +434,39 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                 </div>
 
                 {rosterToRender().length > 0 && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
-                  <div className="flex justify-end items-center gap-2">
-                    <SortRosterForm rosterId={playerRosters[currentTag].id_} newRosterShipIds={shipIdsOrder} />
+                  <div className="flex justify-between items-center gap-2">
+                    <div>
+                      {rosterToRender()[0].status === ROSTER_STATUS.DESTROYED && (
+                        <span className="text-red-500 font-bold p-2 text-right text-xl bg-black/90">
+                          Oops !!!, Your Roster is destroyed by enemy roster.
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      <SortRosterForm rosterId={playerRosters[currentTag].id_} newRosterShipIds={shipIdsOrder} />
 
-                    <button
-                      className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
-                      type="button"
-                      onClick={() => {
-                        const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition(
-                          "ship",
-                          rosterToRender()[0].rosterId
-                        );
-                        EventBus.emit(GameEventType.SetCameraPosition, rosterPosition.x, rosterPosition.y);
-                        closeShipsMenu();
-                      }}
-                    >
-                      Locate
-                    </button>
+                      <button
+                        className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2 disabled:opacity-80 disabled:cursor-not-allowed"
+                        type="button"
+                        disabled={rosterToRender()[0].status === ROSTER_STATUS.DESTROYED}
+                        onClick={() => {
+                          const rosterPosition = getRosterPosition(rosterToRender()[0].rosterId);
+                          EventBus.emit(GameEventType.SetCameraPosition, rosterPosition.x, rosterPosition.y);
+                          closeShipsMenu();
+                        }}
+                      >
+                        Locate
+                      </button>
 
-                    <button
-                      className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
-                      type="button"
-                      onClick={startToSail}
-                    >
-                      Sail
-                    </button>
+                      <button
+                        className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2 disabled:opacity-80 disabled:cursor-not-allowed"
+                        type="button"
+                        disabled={rosterToRender()[0].status === ROSTER_STATUS.DESTROYED}
+                        onClick={startToSail}
+                      >
+                        Sail
+                      </button>
+                    </div>
                   </div>
                 )}
               </div>
@@ -577,6 +598,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                   </button>
 
                   <TransferResourceForm
+                    getRosterPosition={getRosterPosition}
                     rosterId={transferRosterId}
                     col1ShipId={col1ShipId}
                     col2ShipId={col2ShipId}
@@ -602,7 +624,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
       {/* Sailing confirmation menu */}
       {sailingFlag && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
-        <SailingForm roster={playerRosters[currentTag]} endSail={endSail} />
+        <SailingForm getRosterPosition={getRosterPosition} roster={playerRosters[currentTag]} endSail={endSail} />
       )}
     </>
   );

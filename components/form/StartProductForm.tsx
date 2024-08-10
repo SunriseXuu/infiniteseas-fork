@@ -58,7 +58,7 @@ export default function StartProductForm({
         return toast.error("You don't have enough energy coin, please claim some first!");
 
       const miningProcess = skillProcesses.filter((process) => process.skillType === 3)[0];
-      if (!miningProcess.completed)
+      if (!miningProcess?.completed)
         return toast.error("Please wait for the end of the mining process and harvest first!");
 
       functionName = "start_creation";

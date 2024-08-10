@@ -5,7 +5,14 @@ import Image from "next/image";
 import { useCurrentAccount } from "@mysten/dapp-kit";
 
 import AppLoading from "@/components/ui/AppLoading";
-import { getAllNewbieQuests, getAllQuests } from "@/actions/quest.action";
+
+import { getPlayerNft } from "@/actions/player.action";
+import {
+  getAllNewbieQuestsByNft,
+  getAllNewbieQuestsByOwner,
+  getAllQuestsByNft,
+  getAllQuestsByOwner,
+} from "@/actions/quest.action";
 
 export default function QuestsMenu({ handleCloseMenu }: { handleCloseMenu: () => void }) {
   const [page, setPage] = useState<number>(1);
@@ -15,13 +22,32 @@ export default function QuestsMenu({ handleCloseMenu }: { handleCloseMenu: () =>
 
   const currentAccount = useCurrentAccount();
 
+  function titleToRender() {
+    if (page === 1) return "Daily Quests";
+    else if (page === 2) return "Newbie Initial Quests";
+    else return "Unknown Quests";
+  }
+
+  function questListToRender() {
+    if (page === 1) return dailyQuestList;
+    else if (page === 2) return newbieQuestList;
+    else return [];
+  }
+
   useEffect(() => {
     (async () => {
       if (!currentAccount) return;
       setPending(true);
 
+      // Get the NFT objectId of the current player if he/she has one.
+      const nft = await getPlayerNft({ owner: currentAccount.address });
+
       // For daily quests
-      const dailyQuests = await getAllQuests({ playerAddr: currentAccount.address });
+
+      let dailyQuests = [];
+      if (nft && nft.id) dailyQuests = await getAllQuestsByNft({ playerAddr: currentAccount.address, nftId: nft.id });
+      else dailyQuests = await getAllQuestsByOwner({ playerAddr: currentAccount.address });
+
       const formattedDailyQuests = dailyQuests.map(({ questName, completedToday }: any) => {
         let questContent = "";
         let totalRewardPoints = 0;
@@ -42,9 +68,16 @@ export default function QuestsMenu({ handleCloseMenu }: { handleCloseMenu: () =>
 
         return { questName, questContent, completed: completedToday, totalRewardPoints };
       });
+
       setDailyQuestList(formattedDailyQuests);
 
-      const newbieQuests = await getAllNewbieQuests({ playerAddr: currentAccount.address });
+      // For newbie initial quests
+
+      let newbieQuests = [];
+      if (nft && nft.id)
+        newbieQuests = await getAllNewbieQuestsByNft({ playerAddr: currentAccount.address, nftId: nft.id });
+      else newbieQuests = await getAllNewbieQuestsByOwner({ playerAddr: currentAccount.address });
+
       const formattedNewbieQuests = newbieQuests.map(({ questName, completed }: any) => {
         let questContent = "";
         let totalRewardPoints = 0;
@@ -83,23 +116,12 @@ export default function QuestsMenu({ handleCloseMenu }: { handleCloseMenu: () =>
 
         return { questName, questContent, completed, totalRewardPoints };
       });
+
       setNewbieQuestList(formattedNewbieQuests);
 
       setPending(false);
     })();
-  }, []);
-
-  function titleToRender() {
-    if (page === 1) return "Daily Quests";
-    else if (page === 2) return "Newbie Initial Quests";
-    else return "Unknown Quests";
-  }
-
-  function questListToRender() {
-    if (page === 1) return dailyQuestList;
-    else if (page === 2) return newbieQuestList;
-    else return [];
-  }
+  }, [currentAccount]);
 
   return (
     <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[666px] z-40 bg-paper-row bg-center bg-no-repeat bg-[length:100%_100%] text-white p-12 gap-6">

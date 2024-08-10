@@ -9,7 +9,7 @@ export class Curves {
   path = { t: 0, vec: new Phaser.Math.Vector2() };
   // iframeShip!: Phaser.GameObjects.Sprite;
   tween!: Phaser.Tweens.Tween;
-  objectToSail!: Ship | Phaser.GameObjects.Sprite;
+  objectToSail!: Ship;
 
   constructor(private world: MainGame) {}
 
@@ -98,7 +98,7 @@ export class Curves {
   }
 
   updateSailingObject(object: any, totalDuration = 5, remainingDuration = 5, loopOnce = false) {
-    this.tween?.destroy();
+    this.tween?.stop();
     this.objectToSail = object;
     this.path.t = (totalDuration - remainingDuration) / totalDuration;
     this.tween = this.world.tweens.add({
@@ -107,9 +107,9 @@ export class Curves {
       ease: "Sine.easeInOut",
       duration: remainingDuration * 1000,
       repeat: loopOnce ? 0 : -1,
-      yoyo: !loopOnce
+      yoyo: !loopOnce,
     });
-    
+
     // this.tween.on("complete", () => {
     //   // console.log('complete', this.world.ship.x, this.world.ship.y)
     //   this.destroy();

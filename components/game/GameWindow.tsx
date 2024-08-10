@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 
 import { MainGame } from "@/game/scenes/MainGame";
 import { EventBus } from "@/game/EventBus";
-import { getWorldCoordinate, getWorldDistance } from "@/game/utils/math";
+import { getLocalCoordinate, getWorldCoordinate, getWorldDistance } from "@/game/utils/math";
 import { GameEventType } from "@/game/constant";
 
 import Game from "@/components/game/Game";
@@ -26,7 +26,7 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
 import { suiPlayerInfo, getPlayerRosters } from "@/actions/player.action";
-import { formatResource } from "@/utils/tools";
+import { calculateTimeLeftInSec, formatResource } from "@/utils/tools";
 import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
 
@@ -39,10 +39,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
   // Connection hook
   const { connectionStatus } = useCurrentWallet();
-  if (connectionStatus !== "connected" || !currentPlayerId) {
-    router.replace("/");
-    return null;
-  }
+
   // Selected island's info
   const [islandOwnerId, setIslandOwnerId] = useState<string>("");
   const [islandOwnerName, setIslandOwnerName] = useState<string>("");
@@ -78,105 +75,47 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
   const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
 
-  // Watcher to update references
-  useEffect(() => {
-    rostersInfoRef.current = rosters;
-    currentPlayerInfoRef.current = currentPlayerInfo;
+  /**
+   * Game utility functions
+   * 1. getRosterPosition
+   * 2. updateSailing
+   */
 
-    const { ore, wood, seed } = formatResource(currentPlayerInfoRef.current.inventory);
-    setOreLeft(ore);
-    setWoodLeft(wood);
-    setSeedsLeft(seed);
-  }, [rosters, currentPlayerInfo]);
-
-  // Check if any of the rosters ship is damaged or not
-  const isDamaged = useCallback(
-    (rostersArr: string[]) => {
-      return rostersInfoRef.current
-        .filter(({ id_ }) => rostersArr.includes(id_))
-        .some(({ status }) => status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED);
+  const getRosterPosition = useCallback(
+    (rosterId: string) => {
+      const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
+      if (rosterPosition) return rosterPosition;
+      return rostersInfoRef.current.find(({ id_ }) => id_ === rosterId)!.updatedCoordinates;
     },
-    [rostersInfoRef.current]
+    [gameRef?.scene]
   );
 
-  // Menus toggler
-  useEffect(() => {
-    if (!islandMenuFlag && !shipsMenuFlag) setActionQueueFlag(true);
-    else setActionQueueFlag(false);
-  }, [islandMenuFlag, shipsMenuFlag]);
-
-  // Register all the event here in order to capture all game event otherwise it may miss the event
-  useEffect(() => {
-    // Add sailing listeners
-    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: number) => {
-      const { x, y } = getWorldCoordinate(destination.x, destination.y);
-      setSailDestinationCoordinate({
-        x: Math.round(x),
-        y: Math.round(y),
-        distance: Math.round(getWorldDistance(distance)),
-      });
-    });
-
-    return () => {
-      EventBus.removeListener(GameEventType.CallToConfirmSailing);
-    };
-  }, []);
-
-  useEffect(() => {
-    // Remove listener if any
-    EventBus.removeListener(GameEventType.CallToCombat);
-
-    EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
-      if (currentRosterIds.includes(initiatorRosterId) || currentRosterIds.includes(responderRosterId)) {
-        //if both the ship is mine do not invoke battle screen
-        if (currentRosterIds.includes(initiatorRosterId) && currentRosterIds.includes(responderRosterId)) {
-          EventBus.emit(GameEventType.ResumeShipSailing, { initiatorRosterId, responderRosterId });
-          return;
-        }
-        //if any of the ship is damaged, do not invoke battle screen
-        if (isDamaged([initiatorRosterId, responderRosterId])) {
-          EventBus.emit(GameEventType.ResumeShipSailing, { initiatorRosterId, responderRosterId });
-          return;
-        }
-
-        const initiatorId = currentRosterIds.includes(initiatorRosterId) ? initiatorRosterId : responderRosterId;
-        const responderId = !currentRosterIds.includes(initiatorRosterId) ? initiatorRosterId : responderRosterId;
-
-        setCombatFormFlag(true);
-        setCollidedRosters({ initiatorRosterId: initiatorId, responderRosterId: responderId });
+  function updateSailing() {
+    rosters.forEach((roster) => {
+      if (!roster.targetCoordinates) return null;
+      const timeLeftToSail = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
+      if (!timeLeftToSail) {
+        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
+        if (!gameRoster) return;
+        const shipDestinationPosition = getLocalCoordinate(
+          roster.targetCoordinates.fields.x,
+          roster.targetCoordinates.fields.y
+        );
+        gameRoster.setPosition(shipDestinationPosition.x, shipDestinationPosition.y);
+      } else {
+        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
+        if (gameRoster)
+          gameRoster.curve.updateSailingObject(gameRoster, Number(roster!.durationLeft), timeLeftToSail, true);
       }
     });
+  }
 
-    return () => {
-      EventBus.removeListener(GameEventType.CallToCombat);
-    };
-  }, [currentRosterIds, isDamaged, setCollidedRosters]);
-
-  useEffect(() => {
-    // Remove listener if any
-    EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
-
-    EventBus.on(GameEventType.InvokeBattleIfPossible, (enemyRosterId: string) => {
-      if (currentRosterIds.includes(enemyRosterId)) return toast.error("Clicked your own roster!");
-      const enemyRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", enemyRosterId);
-
-      currentRosterIds.forEach((ownedRosterId: string) => {
-        const ownedRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", ownedRosterId);
-        const distance = Math.sqrt(
-          Math.pow(Phaser.Math.Difference(enemyRosterPosition.x, ownedRosterPosition.x), 2) +
-            Math.pow(Phaser.Math.Difference(enemyRosterPosition.y, ownedRosterPosition.y), 2)
-        );
-        if (distance < 300) {
-          setCollidedRosters({ initiatorRosterId: ownedRosterId, responderRosterId: enemyRosterId });
-          setCombatFormFlag(true);
-        }
-      });
-    });
-
-    return () => {
-      EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
-    };
-  }, [currentRosterIds, gameRef]);
+  // Check if any of the rosters ship is damaged or not
+  function isDamaged(rostersArr: string[]) {
+    return rostersInfoRef.current
+      .filter(({ id_ }) => rostersArr.includes(id_))
+      .some(({ status }) => status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED);
+  }
 
   // Click island on the game canvas, and only display the topbar
   async function handleIslandClicked(x: number, y: number) {
@@ -292,8 +231,105 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       (gameRef?.scene as MainGame).turnOffIslandGlow(coordinateX, coordinateY);
       handleIslandClicked(coordinateX, coordinateY);
     },
-    [islandsInfoRef.current, gameRef]
+    [gameRef?.scene, currentPlayerId]
   );
+
+  // Watcher to update references
+  useEffect(() => {
+    if (!currentPlayerInfo) return;
+    rostersInfoRef.current = rosters;
+    currentPlayerInfoRef.current = currentPlayerInfo;
+
+    const { ore, wood, seed } = formatResource(currentPlayerInfoRef.current.inventory);
+    setOreLeft(ore);
+    setWoodLeft(wood);
+    setSeedsLeft(seed);
+  }, [rosters, currentPlayerInfo]);
+
+  // Menus toggler
+  useEffect(() => {
+    if (!islandMenuFlag && !shipsMenuFlag) setActionQueueFlag(true);
+    else setActionQueueFlag(false);
+  }, [islandMenuFlag, shipsMenuFlag]);
+
+  // Register all the event here in order to capture all game event otherwise it may miss the event
+  useEffect(() => {
+    // Add sailing listeners
+    EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: number) => {
+      const { x, y } = getWorldCoordinate(destination.x, destination.y);
+      setSailDestinationCoordinate({
+        x: Math.round(x),
+        y: Math.round(y),
+        distance: Math.round(getWorldDistance(distance)),
+      });
+    });
+
+    return () => {
+      EventBus.removeListener(GameEventType.CallToConfirmSailing);
+    };
+  }, [setSailDestinationCoordinate]);
+
+  useEffect(() => {
+    // Remove listener if any
+    EventBus.removeListener(GameEventType.CallToCombat);
+
+    EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
+      if (currentRosterIds.includes(initiatorRosterId) || currentRosterIds.includes(responderRosterId)) {
+        //if both the ship is mine do not invoke battle screen
+        if (currentRosterIds.includes(initiatorRosterId) && currentRosterIds.includes(responderRosterId)) {
+          EventBus.emit(GameEventType.ResumeShipSailing, { initiatorRosterId, responderRosterId });
+          return;
+        }
+        //if any of the ship is damaged, do not invoke battle screen
+        if (isDamaged([initiatorRosterId, responderRosterId])) {
+          EventBus.emit(GameEventType.ResumeShipSailing, { initiatorRosterId, responderRosterId });
+          return;
+        }
+
+        const initiatorId = currentRosterIds.includes(initiatorRosterId) ? initiatorRosterId : responderRosterId;
+        const responderId = !currentRosterIds.includes(initiatorRosterId) ? initiatorRosterId : responderRosterId;
+
+        setCombatFormFlag(true);
+        setCollidedRosters({ initiatorRosterId: initiatorId, responderRosterId: responderId });
+      }
+    });
+
+    return () => {
+      EventBus.removeListener(GameEventType.CallToCombat);
+    };
+  }, [currentRosterIds, setCollidedRosters]);
+
+  useEffect(() => {
+    // Remove listener if any
+    EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
+
+    EventBus.on(GameEventType.InvokeBattleIfPossible, (enemyRosterId: string) => {
+      if (currentRosterIds.includes(enemyRosterId)) return toast.error("Clicked your own roster!");
+      const enemyRosterPosition = getRosterPosition(enemyRosterId);
+
+      currentRosterIds.forEach((ownedRosterId: string) => {
+        const ownedRosterPosition = getRosterPosition(ownedRosterId);
+        const distance = Math.sqrt(
+          Math.pow(Phaser.Math.Difference(enemyRosterPosition!.x, ownedRosterPosition!.x), 2) +
+            Math.pow(Phaser.Math.Difference(enemyRosterPosition!.y, ownedRosterPosition!.y), 2)
+        );
+        if (distance < 1000) {
+          const ship1 = (gameRef?.scene as MainGame).getShip(ownedRosterId);
+          const ship2 = (gameRef?.scene as MainGame).getShip(enemyRosterId);
+          (gameRef?.scene as MainGame).makeBattleRequest(ship1, ship2, true);
+        }
+      });
+    });
+
+    return () => {
+      EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
+    };
+  }, [currentRosterIds, gameRef?.scene, getRosterPosition]);
+
+  if (connectionStatus !== "connected" || !currentPlayerId) {
+    router.replace("/");
+    return null;
+  }
 
   return (
     <>
@@ -330,16 +366,22 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
       {actionQueueFlag && <ActionQueue />}
 
-      {shipsMenuFlag && <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />}
+      {shipsMenuFlag && (
+        <ShipsMenu getRosterPosition={getRosterPosition} closeShipsMenu={() => setShipsMenuFlag(false)} />
+      )}
 
       {combatFormFlag && (
         <CombatForm
+          getRosterPosition={getRosterPosition}
           handleAfterCombat={(combatId) => {
             setCurrentCombatId(combatId);
             setCombatResultFlag(true);
           }}
           rosters={rostersInfoRef.current}
-          handleCloseModal={() => setCombatFormFlag(false)}
+          handleCloseModal={() => {
+            updateSailing();
+            setCombatFormFlag(false);
+          }}
         />
       )}
       {combatResultFlag && (
@@ -362,6 +404,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
         rosters={rostersInfoRef.current}
         islandsInfo={islandsInfoRef.current}
         getIslandClicked={handleIslandClicked}
+        updateSailing={updateSailing}
       />
     </>
   );

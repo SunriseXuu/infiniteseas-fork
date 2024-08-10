@@ -6,7 +6,6 @@ import toast from "react-hot-toast";
 
 import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
-import { MainGame } from "@/game/scenes/MainGame";
 
 import AppModal from "@/components/ui/AppModal";
 import AppLoading from "@/components/ui/AppLoading";
@@ -27,10 +26,15 @@ export default function CombatForm({
   handleAfterCombat,
   handleCloseModal,
   rosters,
+  getRosterPosition,
 }: {
   handleAfterCombat: (combatId: string) => void;
   handleCloseModal: () => void;
   rosters: IRoster[];
+  getRosterPosition: (rosterId: string) => {
+    x: number;
+    y: number;
+  };
 }) {
   const [pending, setPending] = useState<boolean>(false);
 
@@ -46,14 +50,8 @@ export default function CombatForm({
     toggleTxLock();
     setPending(true);
 
-    const initiatorRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition(
-      "ship",
-      collidedRosters.initiatorRosterId
-    );
-    const responderRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition(
-      "ship",
-      collidedRosters.responderRosterId
-    );
+    const initiatorRosterPosition = getRosterPosition(collidedRosters.initiatorRosterId);
+    const responderRosterPosition = getRosterPosition(collidedRosters.responderRosterId);
 
     toast.loading("Starting combat, it may take a while...");
 
@@ -95,10 +93,9 @@ export default function CombatForm({
         EventBus.emit(GameEventType.ResumeShipSailing, collidedRosters);
         handleAfterCombat(created[0].reference.objectId);
 
+        toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
         // Set collided to null
         setCollidedRosters(null);
-
-        toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to execute combat: ${readableErrMsg}!`);

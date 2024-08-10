@@ -9,7 +9,6 @@ import toast from "react-hot-toast";
 
 import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
-import { MainGame } from "@/game/scenes/MainGame";
 import { getLocalCoordinate } from "@/game/utils/math";
 
 import AppModal from "@/components/ui/AppModal";
@@ -26,7 +25,18 @@ import { transferErrIntoReadableMsg, formatSui } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { ISailCost } from "@/interface";
 
-export default function SailingForm({ roster, endSail }: { roster: any; endSail: (closeShipsMenu?: boolean) => void }) {
+export default function SailingForm({
+  roster,
+  endSail,
+  getRosterPosition,
+}: {
+  roster: any;
+  endSail: (closeShipsMenu?: boolean) => void;
+  getRosterPosition: (rosterId: string) => {
+    x: number;
+    y: number;
+  };
+}) {
   const [sailCostAndDuration, setSailCostAndDuration] = useState<ISailCost>({ durationLeft: 0, energyCost: 0 });
   const [calculating, setCalculating] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);
@@ -37,14 +47,6 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
   const { sailDestinationCoordinate, setSailDestinationCoordinate, gameRef } = useGameContext();
 
   const { x, y } = getLocalCoordinate(sailDestinationCoordinate?.x, sailDestinationCoordinate?.y);
-
-  // useEffect(() => {
-  //   EventBus.emit(GameEventType.ToggleInteraction, false);
-
-  //   return () => {
-  //     EventBus.emit(GameEventType.ToggleInteraction, true);
-  //   };
-  // }, []);
 
   useEffect(() => {
     if (!sailDestinationCoordinate) return;
@@ -79,7 +81,7 @@ export default function SailingForm({ roster, endSail }: { roster: any; endSail:
 
     toast.loading("Starting sailing, it may take a while...");
 
-    const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", roster.id_);
+    const rosterPosition = getRosterPosition(roster.id_);
 
     try {
       if (!sailDestinationCoordinate || !sailCostAndDuration) return;

@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 
 import ContactButtons from "@/components/shared/ContactButtons";
 import AppLoading from "@/components/ui/AppLoading";
 import NoWalletMenu from "@/components/menus/NoWalletMenu";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
-import CreatePlayerForm from "@/components/form/CreatePlayerForm";
 import Link from "next/link";
 
-export default function page() {
+const CreatePlayerForm = dynamic(() => import("@/components/form/CreatePlayerForm"), { ssr: false });
+
+export default function Page() {
   const [noWalletMenuFlag, setNoWalletMenuFlag] = useState<boolean>(false);
   const [newPlayerMenuFlag, setNewPlayerMenuFlag] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);

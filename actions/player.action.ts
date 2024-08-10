@@ -6,7 +6,7 @@ import axios from "axios";
 import { suiRosterInfo } from "@/actions/ship.action";
 import { suiCombatInfo } from "@/actions/combat.action";
 
-import { INDEXER_BASE_URL, MVMT_DEVNET_JSON_RPC, WHITE_LIST } from "@/constant";
+import { INDEXER_BASE_URL, MAP, MVMT_DEVNET_JSON_RPC } from "@/constant";
 
 const client = new SuiClient({ url: MVMT_DEVNET_JSON_RPC });
 
@@ -131,8 +131,6 @@ export async function getPlayerNft({ owner }: { owner: string }) {
 
 // Check if the given player is in the whitelist
 export async function checkPlayerInWhitelist({ owner }: { owner: string }) {
-  const { data } = await axios.get(
-    `${INDEXER_BASE_URL}/Whitelists/${WHITE_LIST}/WhitelistEntries?accountAddress=${owner}`
-  );
+  const { data } = await axios.get(`${INDEXER_BASE_URL}/Maps/${MAP}/MapClaimIslandWhitelistItems?key=${owner}`);
   return data.length > 0;
 }

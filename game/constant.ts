@@ -7,10 +7,10 @@ export const DRAG_SENSITIVITY = 0.05;
 export const ZOOM_SPEED = 0.001;
 // export const SHIP_VISIBILITY_ZONE = 100000;
 
-export const SHIP_WIDTH = 260;
-export const SHIP_HEIGHT = 200;
-export const ISLAND_WIDTH = 1200;
-export const ISLAND_HEIGHT = 1200;
+export const SHIP_WIDTH = 390;
+export const SHIP_HEIGHT = 300;
+export const ISLAND_WIDTH = 2000;
+export const ISLAND_HEIGHT = 2000;
 
 export enum GameEventType {
   SceneReady = "current-scene-ready",

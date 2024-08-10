@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 import { PhaserGame } from "@/game/PhaserGame";
@@ -34,6 +34,7 @@ export default function Game({
   islandsInfo,
   rosters,
   getIslandClicked,
+  updateSailing,
 }: {
   islandsInfo: {
     occupiedBy: string;
@@ -41,6 +42,7 @@ export default function Game({
   }[];
   rosters: IRoster[];
   getIslandClicked: (x: number, y: number) => void;
+  updateSailing: () => void;
 }) {
   const prevRosterRef = useRef(new Set());
   const [hasMapLoaded, setHasMapLoaded] = useState<boolean>(false);
@@ -105,9 +107,8 @@ export default function Game({
   };
 
   const shouldRender = (roster: IRoster) =>
-    (roster.status !== ROSTER_STATUS.BATTLING || roster.status !== ROSTER_STATUS.DESTROYED) &&
-    roster.shipsCount > 0 &&
-    roster.sequenceNumber !== 0;
+    // roster.status !== ROSTER_STATUS.BATTLING &&
+    roster.status !== ROSTER_STATUS.DESTROYED && roster.shipsCount > 0 && roster.sequenceNumber !== 0;
 
   useEffect(() => {
     if (hasMapLoaded) {
@@ -119,13 +120,15 @@ export default function Game({
       });
 
       //find the change in roster
-      const currentRosters = new Set([...rosters.map((item: any) => JSON.stringify(item))])
-      const changeddRoster =  [...currentRosters].filter(item => !prevRosterRef.current.has(item)).map((item: any) => JSON.parse(item));
+      const currentRosters = new Set([...rosters.map((item: any) => JSON.stringify(item))]);
+      const changedRoster = [...currentRosters]
+        .filter((item) => !prevRosterRef.current.has(item))
+        .map((item: any) => JSON.parse(item));
 
       //update change in cached roster
       prevRosterRef.current = currentRosters;
 
-      const { rosterToRender, rosterToHide } = changeddRoster.reduce(
+      const { rosterToRender, rosterToHide } = changedRoster.reduce(
         (acc, item) => {
           (shouldRender(item) ? acc.rosterToRender : acc.rosterToHide).push(item as never);
           return acc;
@@ -133,8 +136,7 @@ export default function Game({
         { rosterToRender: [], rosterToHide: [] }
       );
 
-      console.log({rosterToRender, rosterToHide});
-      // (gameRef?.scene as MainGame).shipsGroup.getChildren().forEach((gameRoster: any) => gameRoster?.destroy())
+      console.log({ rosterToRender, rosterToHide });
 
       rosterToHide.forEach((roster: IRoster) => {
         (gameRef?.scene as MainGame).shipsGroup.getChildren().forEach((gameRoster: any) => {
@@ -169,7 +171,7 @@ export default function Game({
         }
       });
     }
-  }, [hasMapLoaded, rosters, playerRosters]);
+  }, [hasMapLoaded, rosters, playerRosters, gameRef?.scene]);
 
   useEffect(() => {
     if (hasMapLoaded) {
@@ -181,8 +183,8 @@ export default function Game({
         () =>
           SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
             if (sailEvent.data.length === 0) return;
-            const sailData: { id: string; } = sailEvent.data[0].parsedJson as any;
-            
+            const sailData: { id: string } = sailEvent.data[0].parsedJson as any;
+
             const rosterUpdateData = await suiRosterInfo({ rosterId: sailData.id });
             const rosterIndex = rosters.findIndex((item) => item.id_ === sailData.id);
             if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdateData;
@@ -191,7 +193,13 @@ export default function Game({
         3000
       );
     }
-  }, [hasMapLoaded]);
+  }, [hasMapLoaded, rosters]);
+
+  useEffect(() => {
+    if (!gameRef?.scene) return;
+    (gameRef.scene as MainGame).game.events.on(Phaser.Core.Events.FOCUS, updateSailing);
+    (gameRef.scene as MainGame).game.events.on(Phaser.Core.Events.VISIBLE, updateSailing);
+  }, [gameRef?.scene, updateSailing]);
 
   return (
     <>

@@ -78,7 +78,7 @@ export default function ConnectWalletForm({
         else toast.error("Failed to connect your wallet!");
       }
     })();
-  }, [currentAccount, loginFlag]);
+  }, [currentAccount, handleNewPlayer, handleNoWallet, handlePending, loginFlag, refetchEnergy, refetchPlayer, router]);
 
   return (
     <ConnectModal
