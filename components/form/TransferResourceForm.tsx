@@ -8,7 +8,6 @@ import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import { bcs } from "@mysten/bcs";
 import toast from "react-hot-toast";
 
-import { MainGame } from "@/game/scenes/MainGame";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
@@ -25,12 +24,17 @@ export default function TransferResourceForm({
   col2ShipId,
   col2IslandFlag,
   transferPath,
+  getRosterPosition
 }: {
   rosterId: string;
   col1ShipId: string;
   col2ShipId: string;
   col2IslandFlag: boolean;
   transferPath: any[];
+  getRosterPosition: (rosterId: string) => {
+    x: number;
+    y: number;
+  } 
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
@@ -125,7 +129,7 @@ export default function TransferResourceForm({
     const forwardPath: number[] = transferPath.map((path) => (path.quantity > 0 ? path.quantity : 0));
     const reversePath: number[] = transferPath.map((path) => (path.quantity < 0 ? Math.abs(path.quantity) : 0));
 
-    const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
+    const rosterPosition = getRosterPosition(rosterId);
 
     toast.loading("Inventory transferring, it may take a while...");
 

@@ -38,7 +38,10 @@ const shipTags = [
   { id: 5, title: "Unassigned" },
 ];
 
-export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => void }) {
+export default function ShipsMenu({ closeShipsMenu, getRosterPosition }: { closeShipsMenu: () => void, getRosterPosition: (rosterId: string) => {
+  x: number;
+  y: number;
+} }) {
   // Rosters to display
   const [allRoster, setAllRoster] = useState<IShipHere[]>([]);
   const [roster1, setRoster1] = useState<IShipHere[]>([]);
@@ -430,10 +433,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                       className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2"
                       type="button"
                       onClick={() => {
-                        const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition(
-                          "ship",
-                          rosterToRender()[0].rosterId
-                        );
+                        const rosterPosition = getRosterPosition(rosterToRender()[0].rosterId);
                         EventBus.emit(GameEventType.SetCameraPosition, rosterPosition.x, rosterPosition.y);
                         closeShipsMenu();
                       }}
@@ -579,6 +579,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
                   </button>
 
                   <TransferResourceForm
+                    getRosterPosition={getRosterPosition}
                     rosterId={transferRosterId}
                     col1ShipId={col1ShipId}
                     col2ShipId={col2ShipId}
@@ -604,7 +605,7 @@ export default function ShipsMenu({ closeShipsMenu }: { closeShipsMenu: () => vo
 
       {/* Sailing confirmation menu */}
       {sailingFlag && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
-        <SailingForm roster={playerRosters[currentTag]} endSail={endSail} />
+        <SailingForm getRosterPosition={getRosterPosition} roster={playerRosters[currentTag]} endSail={endSail} />
       )}
     </>
   );

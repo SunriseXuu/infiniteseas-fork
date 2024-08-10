@@ -235,8 +235,13 @@ export class MainGame extends Phaser.Scene {
     //For battle trigger in Frontend with some delay
     if(this.time.now - this.updateLoopStartTimestamp > 4000){
       if (ship1.id === ship2.id) return;
-      const id = getUniqueId(ship1.id, ship2.id);
-      if (!this.isColliding.get(id)) {
+      this.makeBattleRequest(ship1, ship2)
+    }
+  }
+
+  makeBattleRequest(ship1: Ship, ship2: Ship, externallyCalled = false){
+    const id = getUniqueId(ship1.id, ship2.id);
+      if (!this.isColliding.get(id) || externallyCalled) {
         this.isColliding.set(id, true);
         //Play collision effect
         this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5, id);
@@ -244,7 +249,10 @@ export class MainGame extends Phaser.Scene {
         (ship2 as Ship).pauseSailing();
         EventBus.emit(GameEventType.CallToCombat, ship1.id, ship2.id);
       }
-    }
+  }
+
+  getShip(id: string) {
+    return this.shipsGroup.children?.get("id", id as any) as Ship;
   }
 
   createShip(
@@ -314,7 +322,7 @@ export class MainGame extends Phaser.Scene {
       const island = this.islandsGroup.children.get("id", id as any) as Island;
       if (island) return getWorldCoordinate(island.x, island.y);
     }
-    throw Error(`No data found for ${object}: ${id}`);
+    return null;
   }
 
   createPixelateTransitionEffect(initial: number, final: number, duration: number) {

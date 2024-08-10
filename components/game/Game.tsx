@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 
 import { PhaserGame } from "@/game/PhaserGame";
@@ -109,6 +109,23 @@ export default function Game({
     roster.shipsCount > 0 &&
     roster.sequenceNumber !== 0;
 
+  const updateSailing = () => {
+    prevRosterRef.current.forEach((item) => {
+      const roster: IRoster = JSON.parse(item as string);
+      if(!roster.targetCoordinates) return null;
+      const timeLeftToSail = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
+      if(!timeLeftToSail) {
+        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_)
+        const shipDestinationPosition = getLocalCoordinate(roster.targetCoordinates.fields.x, roster.targetCoordinates.fields.y);
+        if(gameRoster) gameRoster.setPosition(shipDestinationPosition.x, shipDestinationPosition.y)
+      }
+      else{
+        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_)
+        if(gameRoster) gameRoster.curve.updateSailingObject(gameRoster, Number(roster!.durationLeft), timeLeftToSail, true)
+      }
+    }) 
+  }
+
   useEffect(() => {
     if (hasMapLoaded) {
       //Render the ships
@@ -134,7 +151,6 @@ export default function Game({
       );
 
       console.log({rosterToRender, rosterToHide});
-      // (gameRef?.scene as MainGame).shipsGroup.getChildren().forEach((gameRoster: any) => gameRoster?.destroy())
 
       rosterToHide.forEach((roster: IRoster) => {
         (gameRef?.scene as MainGame).shipsGroup.getChildren().forEach((gameRoster: any) => {
@@ -192,6 +208,12 @@ export default function Game({
       );
     }
   }, [hasMapLoaded]);
+
+  useEffect(() => {
+    if(!gameRef?.scene) return;
+    (gameRef.scene as MainGame).game.events.on(Phaser.Core.Events.FOCUS, updateSailing);
+    (gameRef.scene as MainGame).game.events.on(Phaser.Core.Events.VISIBLE, updateSailing);
+  }, [gameRef?.scene])
 
   return (
     <>

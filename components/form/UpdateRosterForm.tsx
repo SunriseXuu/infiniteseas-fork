@@ -7,8 +7,6 @@ import { Transaction } from "@mysten/sui/transactions";
 import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
-import { MainGame } from "@/game/scenes/MainGame";
-
 import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
@@ -28,7 +26,8 @@ export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
-    const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
+    //Todo: getRosterPosition method from GameWindow.tsx
+    // const rosterPosition = getRosterPosition(rosterId);
 
     try {
       const tx = new Transaction();
@@ -38,8 +37,8 @@ export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
         arguments: [
           tx.object(rosterId),
           tx.object("0x6"),
-          tx.pure.u32(Math.round(rosterPosition.x)),
-          tx.pure.u32(Math.round(rosterPosition.y)),
+          // tx.pure.u32(Math.round(rosterPosition.x)),
+          // tx.pure.u32(Math.round(rosterPosition.y)),
         ],
       });
 

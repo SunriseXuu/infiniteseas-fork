@@ -6,7 +6,6 @@ import toast from "react-hot-toast";
 
 import { EventBus } from "@/game/EventBus";
 import { GameEventType } from "@/game/constant";
-import { MainGame } from "@/game/scenes/MainGame";
 
 import AppModal from "@/components/ui/AppModal";
 import AppLoading from "@/components/ui/AppLoading";
@@ -27,10 +26,15 @@ export default function CombatForm({
   handleAfterCombat,
   handleCloseModal,
   rosters,
+  getRosterPosition,
 }: {
   handleAfterCombat: (combatId: string) => void;
   handleCloseModal: () => void;
   rosters: IRoster[];
+  getRosterPosition: (rosterId: string) => {
+    x: number;
+    y: number;
+  } 
 }) {
   const [pending, setPending] = useState<boolean>(false);
 
@@ -45,14 +49,8 @@ export default function CombatForm({
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
-    const initiatorRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition(
-      "ship",
-      collidedRosters.initiatorRosterId
-    );
-    const responderRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition(
-      "ship",
-      collidedRosters.responderRosterId
-    );
+    const initiatorRosterPosition = getRosterPosition(collidedRosters.initiatorRosterId);
+    const responderRosterPosition = getRosterPosition(collidedRosters.responderRosterId);
 
     setPending(true);
     toast.loading("Starting combat, it may take a while...");

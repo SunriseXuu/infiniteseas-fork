@@ -77,6 +77,14 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
 
   const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
+  
+  //Get Roster Position
+  const getRosterPosition = useCallback((rosterId: string) => {
+    const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
+    if(rosterPosition) return rosterPosition;
+    return rostersInfoRef.current.find(({id_}) => id_ === rosterId)!.updatedCoordinates;
+  }, [gameRef?.scene, rostersInfoRef.current])
+
 
   // Watcher to update references
   useEffect(() => {
@@ -158,17 +166,18 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
     EventBus.on(GameEventType.InvokeBattleIfPossible, (enemyRosterId: string) => {
       if (currentRosterIds.includes(enemyRosterId)) return toast.error("Clicked your own roster!");
-      const enemyRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", enemyRosterId);
+      const enemyRosterPosition = getRosterPosition(enemyRosterId);
 
       currentRosterIds.forEach((ownedRosterId: string) => {
-        const ownedRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", ownedRosterId);
+        const ownedRosterPosition = getRosterPosition(ownedRosterId);
         const distance = Math.sqrt(
-          Math.pow(Phaser.Math.Difference(enemyRosterPosition.x, ownedRosterPosition.x), 2) +
-            Math.pow(Phaser.Math.Difference(enemyRosterPosition.y, ownedRosterPosition.y), 2)
+          Math.pow(Phaser.Math.Difference(enemyRosterPosition!.x, ownedRosterPosition!.x), 2) +
+            Math.pow(Phaser.Math.Difference(enemyRosterPosition!.y, ownedRosterPosition!.y), 2)
         );
-        if (distance < 300) {
-          setCollidedRosters({ initiatorRosterId: ownedRosterId, responderRosterId: enemyRosterId });
-          setCombatFormFlag(true);
+        if (distance < 1000) {
+          const ship1 = (gameRef?.scene as MainGame).getShip(ownedRosterId);
+          const ship2 = (gameRef?.scene as MainGame).getShip(enemyRosterId);
+          (gameRef?.scene as MainGame).makeBattleRequest(ship1, ship2, true)
         }
       });
     });
@@ -176,7 +185,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     return () => {
       EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
     };
-  }, [currentRosterIds, gameRef]);
+  }, [currentRosterIds, gameRef?.scene]);
 
   // Click island on the game canvas, and only display the topbar
   async function handleIslandClicked(x: number, y: number) {
@@ -330,10 +339,11 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
       {actionQueueFlag && <ActionQueue />}
 
-      {shipsMenuFlag && <ShipsMenu closeShipsMenu={() => setShipsMenuFlag(false)} />}
+      {shipsMenuFlag && <ShipsMenu getRosterPosition={getRosterPosition} closeShipsMenu={() => setShipsMenuFlag(false)} />}
 
       {combatFormFlag && (
         <CombatForm
+          getRosterPosition={getRosterPosition} 
           handleAfterCombat={(combatId) => {
             setCurrentCombatId(combatId);
             setCombatResultFlag(true);
