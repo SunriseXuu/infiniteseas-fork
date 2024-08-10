@@ -6,7 +6,7 @@ import { useCurrentWallet } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import { EventBus } from "@/game/EventBus";
-import { getWorldCoordinate, getWorldDistance } from "@/game/utils/math";
+import { getLocalCoordinate, getWorldCoordinate, getWorldDistance } from "@/game/utils/math";
 import { GameEventType } from "@/game/constant";
 
 import Game from "@/components/game/Game";
@@ -25,7 +25,7 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
 import { suiPlayerInfo, getPlayerRosters } from "@/actions/player.action";
-import { formatResource } from "@/utils/tools";
+import { calculateTimeLeftInSec, formatResource } from "@/utils/tools";
 import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
 import { MainGame } from "@/game/scenes/MainGame";
@@ -78,13 +78,44 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
   const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
   
-  //Get Roster Position
+  /**
+   * Game utility functions
+   * 1. getRosterPosition
+   * 2. updateSailing
+   */
+  
   const getRosterPosition = useCallback((rosterId: string) => {
     const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
     if(rosterPosition) return rosterPosition;
     return rostersInfoRef.current.find(({id_}) => id_ === rosterId)!.updatedCoordinates;
-  }, [gameRef?.scene, rostersInfoRef.current])
+  }, [gameRef?.scene, rostersInfoRef.current]);
 
+  const updateSailing = () => {
+    rosters.forEach((roster) => {
+      if(!roster.targetCoordinates) return null;
+      const timeLeftToSail = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
+      if(!timeLeftToSail) {
+        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_)
+        if(!gameRoster) return
+        const shipDestinationPosition = getLocalCoordinate(roster.targetCoordinates.fields.x, roster.targetCoordinates.fields.y);
+         gameRoster.setPosition(shipDestinationPosition.x, shipDestinationPosition.y)
+      }
+      else{
+        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_)
+        if(gameRoster) gameRoster.curve.updateSailingObject(gameRoster, Number(roster!.durationLeft), timeLeftToSail, true)
+      }
+    }) 
+  }
+
+  // Check if any of the rosters ship is damaged or not
+  const isDamaged = useCallback(
+    (rostersArr: string[]) => {
+      return rostersInfoRef.current
+        .filter(({ id_ }) => rostersArr.includes(id_))
+        .some(({ status }) => status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED);
+    },
+    [rostersInfoRef.current]
+  );
 
   // Watcher to update references
   useEffect(() => {
@@ -96,16 +127,6 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     setWoodLeft(wood);
     setSeedsLeft(seed);
   }, [rosters, currentPlayerInfo]);
-
-  // Check if any of the rosters ship is damaged or not
-  const isDamaged = useCallback(
-    (rostersArr: string[]) => {
-      return rostersInfoRef.current
-        .filter(({ id_ }) => rostersArr.includes(id_))
-        .some(({ status }) => status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED);
-    },
-    [rostersInfoRef.current]
-  );
 
   // Menus toggler
   useEffect(() => {
@@ -349,7 +370,10 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
             setCombatResultFlag(true);
           }}
           rosters={rostersInfoRef.current}
-          handleCloseModal={() => setCombatFormFlag(false)}
+          handleCloseModal={() => {
+            updateSailing();
+            setCombatFormFlag(false);
+          }}
         />
       )}
       {combatResultFlag && (
@@ -372,6 +396,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
         rosters={rostersInfoRef.current}
         islandsInfo={islandsInfoRef.current}
         getIslandClicked={handleIslandClicked}
+        updateSailing={updateSailing}
       />
     </>
   );

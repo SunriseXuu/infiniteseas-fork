@@ -34,6 +34,7 @@ export default function Game({
   islandsInfo,
   rosters,
   getIslandClicked,
+  updateSailing,
 }: {
   islandsInfo: {
     occupiedBy: string;
@@ -41,6 +42,7 @@ export default function Game({
   }[];
   rosters: IRoster[];
   getIslandClicked: (x: number, y: number) => void;
+  updateSailing: () => void;
 }) {
   const prevRosterRef = useRef(new Set());
   const [hasMapLoaded, setHasMapLoaded] = useState<boolean>(false);
@@ -105,26 +107,10 @@ export default function Game({
   };
 
   const shouldRender = (roster: IRoster) =>
-    (roster.status !== ROSTER_STATUS.BATTLING || roster.status !== ROSTER_STATUS.DESTROYED) &&
+    // roster.status !== ROSTER_STATUS.BATTLING && 
+    roster.status !== ROSTER_STATUS.DESTROYED &&
     roster.shipsCount > 0 &&
     roster.sequenceNumber !== 0;
-
-  const updateSailing = () => {
-    prevRosterRef.current.forEach((item) => {
-      const roster: IRoster = JSON.parse(item as string);
-      if(!roster.targetCoordinates) return null;
-      const timeLeftToSail = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
-      if(!timeLeftToSail) {
-        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_)
-        const shipDestinationPosition = getLocalCoordinate(roster.targetCoordinates.fields.x, roster.targetCoordinates.fields.y);
-        if(gameRoster) gameRoster.setPosition(shipDestinationPosition.x, shipDestinationPosition.y)
-      }
-      else{
-        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_)
-        if(gameRoster) gameRoster.curve.updateSailingObject(gameRoster, Number(roster!.durationLeft), timeLeftToSail, true)
-      }
-    }) 
-  }
 
   useEffect(() => {
     if (hasMapLoaded) {
@@ -137,12 +123,12 @@ export default function Game({
 
       //find the change in roster
       const currentRosters = new Set([...rosters.map((item: any) => JSON.stringify(item))])
-      const changeddRoster =  [...currentRosters].filter(item => !prevRosterRef.current.has(item)).map((item: any) => JSON.parse(item));
+      const changedRoster =  [...currentRosters].filter(item => !prevRosterRef.current.has(item)).map((item: any) => JSON.parse(item));
 
       //update change in cached roster
       prevRosterRef.current = currentRosters;
 
-      const { rosterToRender, rosterToHide } = changeddRoster.reduce(
+      const { rosterToRender, rosterToHide } = changedRoster.reduce(
         (acc, item) => {
           (shouldRender(item) ? acc.rosterToRender : acc.rosterToHide).push(item as never);
           return acc;
