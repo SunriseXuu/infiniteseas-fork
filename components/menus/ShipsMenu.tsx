@@ -19,7 +19,6 @@ import { calculateTimeLeftInSec, formatInventory, truncateString } from "@/utils
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ITEM_CODE_LIST, ROSTER_STATUS } from "@/constant";
 import { useGameContext } from "@/context/GameContext";
-import { MainGame } from "@/game/scenes/MainGame";
 import { IShip } from "@/interface";
 
 interface IShipHere extends IShip {

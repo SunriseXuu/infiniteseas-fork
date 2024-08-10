@@ -40,14 +40,6 @@ export default function SailingForm({ roster, endSail, getRosterPosition }: { ro
 
   const { x, y } = getLocalCoordinate(sailDestinationCoordinate?.x, sailDestinationCoordinate?.y);
 
-  // useEffect(() => {
-  //   EventBus.emit(GameEventType.ToggleInteraction, false);
-
-  //   return () => {
-  //     EventBus.emit(GameEventType.ToggleInteraction, true);
-  //   };
-  // }, []);
-
   useEffect(() => {
     if (!sailDestinationCoordinate) return;
 
