@@ -107,9 +107,9 @@ export class Curves {
       ease: "Sine.easeInOut",
       duration: remainingDuration * 1000,
       repeat: loopOnce ? 0 : -1,
-      yoyo: !loopOnce
+      yoyo: !loopOnce,
     });
-    
+
     // this.tween.on("complete", () => {
     //   // console.log('complete', this.world.ship.x, this.world.ship.y)
     //   this.destroy();

@@ -34,7 +34,7 @@ export default function CombatForm({
   getRosterPosition: (rosterId: string) => {
     x: number;
     y: number;
-  } 
+  };
 }) {
   const [pending, setPending] = useState<boolean>(false);
 

@@ -39,7 +39,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
   // Connection hook
   const { connectionStatus } = useCurrentWallet();
-  
+
   // Selected island's info
   const [islandOwnerId, setIslandOwnerId] = useState<string>("");
   const [islandOwnerName, setIslandOwnerName] = useState<string>("");
@@ -74,42 +74,48 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
 
   const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
-  
+
   /**
    * Game utility functions
    * 1. getRosterPosition
    * 2. updateSailing
    */
-  
-  const getRosterPosition = useCallback((rosterId: string) => {
-    const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
-    if(rosterPosition) return rosterPosition;
-    return rostersInfoRef.current.find(({id_}) => id_ === rosterId)!.updatedCoordinates;
-  }, [gameRef?.scene]);
 
-  const updateSailing = () => {
+  const getRosterPosition = useCallback(
+    (rosterId: string) => {
+      const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
+      if (rosterPosition) return rosterPosition;
+      return rostersInfoRef.current.find(({ id_ }) => id_ === rosterId)!.updatedCoordinates;
+    },
+    [gameRef?.scene]
+  );
+
+  function updateSailing() {
     rosters.forEach((roster) => {
-      if(!roster.targetCoordinates) return null;
+      if (!roster.targetCoordinates) return null;
       const timeLeftToSail = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
-      if(!timeLeftToSail) {
-        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_)
-        if(!gameRoster) return
-        const shipDestinationPosition = getLocalCoordinate(roster.targetCoordinates.fields.x, roster.targetCoordinates.fields.y);
-         gameRoster.setPosition(shipDestinationPosition.x, shipDestinationPosition.y)
+      if (!timeLeftToSail) {
+        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
+        if (!gameRoster) return;
+        const shipDestinationPosition = getLocalCoordinate(
+          roster.targetCoordinates.fields.x,
+          roster.targetCoordinates.fields.y
+        );
+        gameRoster.setPosition(shipDestinationPosition.x, shipDestinationPosition.y);
+      } else {
+        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
+        if (gameRoster)
+          gameRoster.curve.updateSailingObject(gameRoster, Number(roster!.durationLeft), timeLeftToSail, true);
       }
-      else{
-        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_)
-        if(gameRoster) gameRoster.curve.updateSailingObject(gameRoster, Number(roster!.durationLeft), timeLeftToSail, true)
-      }
-    }) 
+    });
   }
 
   // Check if any of the rosters ship is damaged or not
-  const isDamaged = (rostersArr: string[]) => {
-      return rostersInfoRef.current
-        .filter(({ id_ }) => rostersArr.includes(id_))
-        .some(({ status }) => status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED);
-    };
+  function isDamaged(rostersArr: string[]) {
+    return rostersInfoRef.current
+      .filter(({ id_ }) => rostersArr.includes(id_))
+      .some(({ status }) => status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED);
+  }
 
   // Click island on the game canvas, and only display the topbar
   async function handleIslandClicked(x: number, y: number) {
@@ -230,7 +236,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
   // Watcher to update references
   useEffect(() => {
-    if(!currentPlayerInfo) return;
+    if (!currentPlayerInfo) return;
     rostersInfoRef.current = rosters;
     currentPlayerInfoRef.current = currentPlayerInfo;
 
@@ -310,7 +316,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
         if (distance < 1000) {
           const ship1 = (gameRef?.scene as MainGame).getShip(ownedRosterId);
           const ship2 = (gameRef?.scene as MainGame).getShip(enemyRosterId);
-          (gameRef?.scene as MainGame).makeBattleRequest(ship1, ship2, true)
+          (gameRef?.scene as MainGame).makeBattleRequest(ship1, ship2, true);
         }
       });
     });
@@ -360,11 +366,13 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
 
       {actionQueueFlag && <ActionQueue />}
 
-      {shipsMenuFlag && <ShipsMenu getRosterPosition={getRosterPosition} closeShipsMenu={() => setShipsMenuFlag(false)} />}
+      {shipsMenuFlag && (
+        <ShipsMenu getRosterPosition={getRosterPosition} closeShipsMenu={() => setShipsMenuFlag(false)} />
+      )}
 
       {combatFormFlag && (
         <CombatForm
-          getRosterPosition={getRosterPosition} 
+          getRosterPosition={getRosterPosition}
           handleAfterCombat={(combatId) => {
             setCurrentCombatId(combatId);
             setCombatResultFlag(true);

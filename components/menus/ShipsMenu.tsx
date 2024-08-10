@@ -38,10 +38,16 @@ const shipTags = [
   { id: 5, title: "Unassigned" },
 ];
 
-export default function ShipsMenu({ closeShipsMenu, getRosterPosition }: { closeShipsMenu: () => void, getRosterPosition: (rosterId: string) => {
-  x: number;
-  y: number;
-} }) {
+export default function ShipsMenu({
+  closeShipsMenu,
+  getRosterPosition,
+}: {
+  closeShipsMenu: () => void;
+  getRosterPosition: (rosterId: string) => {
+    x: number;
+    y: number;
+  };
+}) {
   // Rosters to display
   const [allRoster, setAllRoster] = useState<IShipHere[]>([]);
   const [roster1, setRoster1] = useState<IShipHere[]>([]);
@@ -297,7 +303,9 @@ export default function ShipsMenu({ closeShipsMenu, getRosterPosition }: { close
                   {shipTags.map((data) => (
                     <div
                       key={data.id}
-                      className={`flex justify-center items-center text-white text-xl cursor-pointer bg-frame-roster bg-center bg-no-repeat bg-[length:100%_100%] px-8 py-2 ${currentTag === data.id && '!text-red-600'}`}
+                      className={`flex justify-center items-center text-white text-xl cursor-pointer bg-frame-roster bg-center bg-no-repeat bg-[length:100%_100%] px-8 py-2 ${
+                        currentTag === data.id && "!text-red-600"
+                      }`}
                       onClick={() => setCurrentTag(data.id)}
                     >
                       {data.title}
@@ -427,31 +435,37 @@ export default function ShipsMenu({ closeShipsMenu, getRosterPosition }: { close
 
                 {rosterToRender().length > 0 && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
                   <div className="flex justify-between items-center gap-2">
-                  <div >{rosterToRender()[0].status === ROSTER_STATUS.DESTROYED && <span className="text-red-500 font-bold p-2 text-right text-xl bg-black/90">Oops !!!, Your Roster is destroyed by enemy roster.</span>}</div>
-                  <div>
-                    <SortRosterForm rosterId={playerRosters[currentTag].id_} newRosterShipIds={shipIdsOrder} />
+                    <div>
+                      {rosterToRender()[0].status === ROSTER_STATUS.DESTROYED && (
+                        <span className="text-red-500 font-bold p-2 text-right text-xl bg-black/90">
+                          Oops !!!, Your Roster is destroyed by enemy roster.
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      <SortRosterForm rosterId={playerRosters[currentTag].id_} newRosterShipIds={shipIdsOrder} />
 
-                    <button
-                      className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2 disabled:opacity-80 disabled:cursor-not-allowed"
-                      type="button"
-                      disabled={rosterToRender()[0].status === ROSTER_STATUS.DESTROYED}
-                      onClick={() => {
-                        const rosterPosition = getRosterPosition(rosterToRender()[0].rosterId);
-                        EventBus.emit(GameEventType.SetCameraPosition, rosterPosition.x, rosterPosition.y);
-                        closeShipsMenu();
-                      }}
-                    >
-                      Locate
-                    </button>
+                      <button
+                        className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2 disabled:opacity-80 disabled:cursor-not-allowed"
+                        type="button"
+                        disabled={rosterToRender()[0].status === ROSTER_STATUS.DESTROYED}
+                        onClick={() => {
+                          const rosterPosition = getRosterPosition(rosterToRender()[0].rosterId);
+                          EventBus.emit(GameEventType.SetCameraPosition, rosterPosition.x, rosterPosition.y);
+                          closeShipsMenu();
+                        }}
+                      >
+                        Locate
+                      </button>
 
-                    <button
-                      className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2 disabled:opacity-80 disabled:cursor-not-allowed"
-                      type="button"
-                      disabled={rosterToRender()[0].status === ROSTER_STATUS.DESTROYED}
-                      onClick={startToSail}
-                    >
-                      Sail
-                    </button>
+                      <button
+                        className="w-[144px] text-center text-white text-2xl cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] py-2 disabled:opacity-80 disabled:cursor-not-allowed"
+                        type="button"
+                        disabled={rosterToRender()[0].status === ROSTER_STATUS.DESTROYED}
+                        onClick={startToSail}
+                      >
+                        Sail
+                      </button>
                     </div>
                   </div>
                 )}

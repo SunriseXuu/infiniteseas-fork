@@ -25,10 +25,18 @@ import { transferErrIntoReadableMsg, formatSui } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { ISailCost } from "@/interface";
 
-export default function SailingForm({ roster, endSail, getRosterPosition }: { roster: any; endSail: (closeShipsMenu?: boolean) => void, getRosterPosition: (rosterId: string) => {
-  x: number;
-  y: number;
-} }) {
+export default function SailingForm({
+  roster,
+  endSail,
+  getRosterPosition,
+}: {
+  roster: any;
+  endSail: (closeShipsMenu?: boolean) => void;
+  getRosterPosition: (rosterId: string) => {
+    x: number;
+    y: number;
+  };
+}) {
   const [sailCostAndDuration, setSailCostAndDuration] = useState<ISailCost>({ durationLeft: 0, energyCost: 0 });
   const [calculating, setCalculating] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);

@@ -24,7 +24,7 @@ export default function TransferResourceForm({
   col2ShipId,
   col2IslandFlag,
   transferPath,
-  getRosterPosition
+  getRosterPosition,
 }: {
   rosterId: string;
   col1ShipId: string;
@@ -34,7 +34,7 @@ export default function TransferResourceForm({
   getRosterPosition: (rosterId: string) => {
     x: number;
     y: number;
-  } 
+  };
 }) {
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 

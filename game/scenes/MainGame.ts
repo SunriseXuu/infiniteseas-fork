@@ -35,8 +35,8 @@ export class MainGame extends Phaser.Scene {
 
   isColliding: Map<string, boolean> = new Map();
   audioManager!: AudioManager;
-  fullScreenManager!: FullScreenManager
-  updateLoopStartTimestamp!: number
+  fullScreenManager!: FullScreenManager;
+  updateLoopStartTimestamp!: number;
   ghostShip!: Ship;
 
   constructor() {
@@ -81,12 +81,17 @@ export class MainGame extends Phaser.Scene {
       frameWidth: 34,
       frameHeight: 34,
     });
-    this.load.audio("background-music", ['assets/audio/Pirate-1.mp3', 'assets/audio/Pirate-2.mp3', 'assets/audio/Pirate-3.mp3', 'assets/audio/Pirate-4.mp3', 'assets/audio/Pirate-5.mp3', 'assets/audio/Pirate-6.mp3', 'assets/audio/Pirate-7.mp3', 'assets/audio/Pirate-8.mp3']);
-    this.load.atlas(
-      "big-boat-ship",
-      "assets/images/ships/big-boat-ship.png",
-      "assets/images/ships/big-boat-ship.json"
-    );
+    this.load.audio("background-music", [
+      "assets/audio/Pirate-1.mp3",
+      "assets/audio/Pirate-2.mp3",
+      "assets/audio/Pirate-3.mp3",
+      "assets/audio/Pirate-4.mp3",
+      "assets/audio/Pirate-5.mp3",
+      "assets/audio/Pirate-6.mp3",
+      "assets/audio/Pirate-7.mp3",
+      "assets/audio/Pirate-8.mp3",
+    ]);
+    this.load.atlas("big-boat-ship", "assets/images/ships/big-boat-ship.png", "assets/images/ships/big-boat-ship.json");
     this.load.atlas(
       "medium-boat-ship",
       "assets/images/ships/medium-boat-ship.png",
@@ -131,22 +136,17 @@ export class MainGame extends Phaser.Scene {
   create() {
     this.shipsGroup = this.add.group();
     this.islandsGroup = this.add.group();
-    
-    this.ghostShip = this.createShip('0x0', 0,0, 
-      SHIP_WIDTH,
-      SHIP_HEIGHT,
-      SHIPS.SMALL_SHIP,
-      false
-    )
-    .setVisible(false)
-    .setDepth(6)
-    .setAlpha(0.5);
+
+    this.ghostShip = this.createShip("0x0", 0, 0, SHIP_WIDTH, SHIP_HEIGHT, SHIPS.SMALL_SHIP, false)
+      .setVisible(false)
+      .setDepth(6)
+      .setAlpha(0.5);
 
     this.createSceneElements();
 
     EventBus.on(GameEventType.ToggleInteraction, (value: boolean) => this.toggleInteraction(value));
     EventBus.on(GameEventType.ConfirmCombat, () => {
-      this.createPixelateTransitionEffect(80, -1, 1000)
+      this.createPixelateTransitionEffect(80, -1, 1000);
     });
     EventBus.on(GameEventType.SetCameraPosition, (worldX: number, worldY: number) =>
       this.setCamerPosition(worldX, worldY)
@@ -183,8 +183,9 @@ export class MainGame extends Phaser.Scene {
     this.audioManager = new AudioManager(this);
 
     //add collision
-    this.physics.add.collider(this.shipsGroup, this.islandsGroup, (Object1, Object2) => this.handleShipToIslandCollision(Object1 as Ship, Object2 as Island)
-  );
+    this.physics.add.collider(this.shipsGroup, this.islandsGroup, (Object1, Object2) =>
+      this.handleShipToIslandCollision(Object1 as Ship, Object2 as Island)
+    );
     this.physics.add.collider(this.shipsGroup, this.shipsGroup, (Object1, Object2) =>
       this.handleShipToShipCollision(Object1 as Ship, Object2 as Ship)
     );
@@ -202,7 +203,7 @@ export class MainGame extends Phaser.Scene {
     const maxPenetration = 1;
     const len = Math.sqrt(dirX * dirX + dirY * dirY);
 
-    if(dirX === 0 || dirY === 0){
+    if (dirX === 0 || dirY === 0) {
       ship.x += maxPenetration;
       ship.y += maxPenetration;
       return;
@@ -233,22 +234,22 @@ export class MainGame extends Phaser.Scene {
     }
 
     //For battle trigger in Frontend with some delay
-    if(this.time.now - this.updateLoopStartTimestamp > 4000){
+    if (this.time.now - this.updateLoopStartTimestamp > 4000) {
       if (ship1.id === ship2.id) return;
-      this.makeBattleRequest(ship1, ship2)
+      this.makeBattleRequest(ship1, ship2);
     }
   }
 
-  makeBattleRequest(ship1: Ship, ship2: Ship, externallyCalled = false){
+  makeBattleRequest(ship1: Ship, ship2: Ship, externallyCalled = false) {
     const id = getUniqueId(ship1.id, ship2.id);
-      if (!this.isColliding.get(id) || externallyCalled) {
-        this.isColliding.set(id, true);
-        //Play collision effect
-        this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5, id);
-        (ship1 as Ship).pauseSailing();
-        (ship2 as Ship).pauseSailing();
-        EventBus.emit(GameEventType.CallToCombat, ship1.id, ship2.id);
-      }
+    if (!this.isColliding.get(id) || externallyCalled) {
+      this.isColliding.set(id, true);
+      //Play collision effect
+      this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5, id);
+      (ship1 as Ship).pauseSailing();
+      (ship2 as Ship).pauseSailing();
+      EventBus.emit(GameEventType.CallToCombat, ship1.id, ship2.id);
+    }
   }
 
   getShip(id: string) {
@@ -267,21 +268,21 @@ export class MainGame extends Phaser.Scene {
   ) {
     let ship = this.shipsGroup.children?.get("id", id as any) as Ship;
 
-    if (!ship){
+    if (!ship) {
       ship = this.add
         .ship(x, y, type, id, isEnvironmentShip)
-        .setSize((width * 4), (height * 5))
+        .setSize(width * 4, height * 5)
         .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
         .setOffset(-15, -30)
         .setName("ship")
         .setInteractive({ useHandCursor: true })
         .on("pointerdown", (pointer: any, gameObjects: any) => {
-          if (pointer.leftButtonDown()){
-            EventBus.emit(GameEventType.InvokeBattleIfPossible, id)
+          if (pointer.leftButtonDown()) {
+            EventBus.emit(GameEventType.InvokeBattleIfPossible, id);
             console.log("Clicked Roseter Id:", id, getWorldCoordinate(ship.x, ship.y));
-          } 
+          }
         });
-      if(addToCollisionGroup){
+      if (addToCollisionGroup) {
         ship.setCollideWorldBounds(true);
         this.shipsGroup.add(ship);
       }
@@ -298,20 +299,19 @@ export class MainGame extends Phaser.Scene {
       .on("pointerdown", (pointer: any) => {
         if (pointer.leftButtonDown()) {
           onClick();
-          console.log('island', getWorldCoordinate(island.x, island.y));
-          
+          console.log("island", getWorldCoordinate(island.x, island.y));
         }
       });
-    if(occupied) island.toggleIslandGlow(true)
+    if (occupied) island.toggleIslandGlow(true);
     this.pathfinding.addRect(x, y, width / SCALING_FACTOR, height / SCALING_FACTOR);
     return island;
   }
 
-  turnOffIslandGlow(x: number, y: number){
-    const localcoordinate = getLocalCoordinate(x, y)
+  turnOffIslandGlow(x: number, y: number) {
+    const localcoordinate = getLocalCoordinate(x, y);
     this.islandsGroup.getChildren().forEach((island: any) => {
-      if(island.x === localcoordinate.x && island.y === localcoordinate.y) island.toggleIslandGlow(false)
-    })
+      if (island.x === localcoordinate.x && island.y === localcoordinate.y) island.toggleIslandGlow(false);
+    });
   }
 
   getSpriteWorldPosition(object: "ship" | "island", id: string) {
@@ -375,12 +375,12 @@ export class MainGame extends Phaser.Scene {
   }
 
   update(_t: number, _dt: number) {
-    // console.log("fps", this.game.loop.actualFps);    
-    // console.log("time", this.time.now); 
-    if(!this.updateLoopStartTimestamp) this.updateLoopStartTimestamp = this.time.now   
+    // console.log("fps", this.game.loop.actualFps);
+    // console.log("time", this.time.now);
+    if (!this.updateLoopStartTimestamp) this.updateLoopStartTimestamp = this.time.now;
 
     this.shipsGroup.children?.each((ship: any) => ship.update());
-    this.ghostShip.update()
+    this.ghostShip.update();
 
     //CLOUDS FLY
     this.clouds.update();
@@ -396,7 +396,11 @@ export class MainGame extends Phaser.Scene {
     // this.cameraDolly.y = Math.floor(this.ships[0].y);
 
     //to improve performance, toggel the visibility of ships and island.
-    this.shipsGroup.children?.iterate((ship: any) => this.cameras.main.worldView.contains(ship.x, ship.y) ? ship.setVisible(true) : ship.setVisible(false))
-    this.islandsGroup.children.iterate((island: any) => this.cameras.main.worldView.contains(island.x, island.y) ? island.setVisible(true) : island.setVisible(false))
+    this.shipsGroup.children?.iterate((ship: any) =>
+      this.cameras.main.worldView.contains(ship.x, ship.y) ? ship.setVisible(true) : ship.setVisible(false)
+    );
+    this.islandsGroup.children.iterate((island: any) =>
+      this.cameras.main.worldView.contains(island.x, island.y) ? island.setVisible(true) : island.setVisible(false)
+    );
   }
 }
