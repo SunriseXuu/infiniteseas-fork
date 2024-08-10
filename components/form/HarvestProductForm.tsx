@@ -16,7 +16,7 @@ import {
   MAIN_PACKAGE_ID,
 } from "@/constant";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { extractMoveAbortCode } from "@/utils/tools";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
 
 export default function HarvestProductForm({
   processId,
@@ -53,8 +53,6 @@ export default function HarvestProductForm({
 
   async function harvestProductAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
-    toggleTxLock();
 
     let functionName = "";
     let itemFormulaId = "";
@@ -91,6 +89,9 @@ export default function HarvestProductForm({
       itemFormulaId = ITEM_PRODUCTION_CRAFTING;
     }
 
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
+    toggleTxLock();
+
     toast.loading("Harvesting creation, it may take a while...");
 
     try {
@@ -126,13 +127,13 @@ export default function HarvestProductForm({
         await refetchPlayer();
         toast.custom(<TxToast title="Creation Harvested successfully!" digest={digest} />);
       } else if (error) {
-        const readableErrMsg = extractMoveAbortCode(error);
+        const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to harvest creation: ${readableErrMsg}!`);
       }
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to harvest creation: ${readableErrMsg}!`);
       }
     }

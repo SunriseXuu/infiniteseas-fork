@@ -12,7 +12,7 @@ import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { extractMoveAbortCode } from "@/utils/tools";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { ITEM_PRODUCTION_CRAFTING, MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
 export default function StartCraftForm({
@@ -49,8 +49,6 @@ export default function StartCraftForm({
 
   async function startCraftAction() {
     if (!currentPlayerId) return toast.error("Please login first!");
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
-    toggleTxLock();
 
     if (inventoryCopper < 0) return toast.error("Not enough copper in your inventory!");
     if (inventoryLog < 0) return toast.error("Not enough log in your inventory!");
@@ -64,7 +62,10 @@ export default function StartCraftForm({
 
     if (energyBalance < 5) return toast.error("You don't have enough energy coin, please claim some first!");
 
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
+    toggleTxLock();
     setPending(true);
+
     toast.loading("Starting crafting, it may take a while...");
 
     try {
@@ -99,13 +100,13 @@ export default function StartCraftForm({
 
         toast.custom(<TxToast title="Craft started successfully!" digest={digest} />);
       } else if (error) {
-        const readableErrMsg = extractMoveAbortCode(error);
+        const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to start crafting: ${readableErrMsg}!`);
       }
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to start crafting: ${readableErrMsg}!`);
       }
     }

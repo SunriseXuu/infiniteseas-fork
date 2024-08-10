@@ -13,10 +13,10 @@ import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { extractMoveAbortCode } from "@/utils/tools";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
 
-export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModal: () => void }) {
+export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModal: (registerFlag: boolean) => void }) {
   const [username, setUsername] = useState<string>("");
   const [pending, setPending] = useState<boolean>(false);
 
@@ -31,8 +31,8 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
     if (!username) return toast.error("Please enter your player nickname!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
-
     setPending(true);
+
     toast.loading("Creating a new player, it may take a while...");
 
     try {
@@ -53,21 +53,23 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
         await refetchEnergy();
 
         toast.custom(<TxToast title="New player registered successfully!" digest={digest} />);
+        handleCloseModal(true);
         router.replace("/game");
       } else if (error) {
-        const readableErrMsg = extractMoveAbortCode(error);
+        handleCloseModal(false);
+        const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to create new player: ${readableErrMsg}!`);
       }
     } catch (error: any) {
+      handleCloseModal(false);
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to create new player: ${readableErrMsg}!`);
       }
     }
 
     setPending(false);
-    handleCloseModal();
     toggleTxLock();
   }
 

@@ -12,7 +12,7 @@ import { waitForReceipt } from "@/actions/system.action";
 import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { calculateTimeLeftInSec, extractMoveAbortCode, formatTimeFromSec } from "@/utils/tools";
+import { calculateTimeLeftInSec, transferErrIntoReadableMsg, formatTimeFromSec } from "@/utils/tools";
 import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
 
 export default function EnergyFaucetForm() {
@@ -81,13 +81,13 @@ export default function EnergyFaucetForm() {
 
         toast.custom(<TxToast title="50 ENERGY token claimed!" digest={digest} />);
       } else if (error) {
-        const readableErrMsg = extractMoveAbortCode(error);
+        const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to use the faucet: ${readableErrMsg}!`);
       }
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
-        const readableErrMsg = extractMoveAbortCode(error.message);
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
         toast.error(`Failed to use the faucet: ${readableErrMsg}!`);
       }
     }
