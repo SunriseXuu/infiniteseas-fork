@@ -223,6 +223,11 @@ export class MainGame extends Phaser.Scene {
       const maxPenetration = 1;
       const len = Math.sqrt(dirX * dirX + dirY * dirY);
 
+      if (dirX === 0 || dirY === 0) {
+        ship1.x += maxPenetration;
+        ship1.y += maxPenetration;
+        return;
+      }
       const nx = dirX / len;
       const ny = dirY / len;
 
@@ -234,7 +239,7 @@ export class MainGame extends Phaser.Scene {
     }
 
     //For battle trigger in Frontend with some delay
-    if (this.time.now - this.updateLoopStartTimestamp > 4000) {
+    if (this.time.now - this.updateLoopStartTimestamp > 10000) {
       if (ship1.id === ship2.id) return;
       this.makeBattleRequest(ship1, ship2);
     }
