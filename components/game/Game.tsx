@@ -199,6 +199,19 @@ export default function Game({
           }),
         3000
       );
+      setInterval(
+        () =>
+          SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterShipTransferred`, async (rosterEvent: PaginatedEvents) => {
+            if (rosterEvent.data.length === 0) return;
+            const rosterData: { id: string } = rosterEvent.data[0].parsedJson as any;
+
+            const rosterUpdateData = await suiRosterInfo({ rosterId: rosterData.id });
+            const rosterIndex = rosters.findIndex((item) => item.id_ === rosterData.id);
+            if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdateData;
+            else rosters.push(rosterUpdateData);
+          }),
+        3000
+      );
     }
   }, [hasMapLoaded, rosters]);
 

@@ -23,14 +23,14 @@ import { useGameContext } from "@/context/GameContext";
 
 import { transferErrIntoReadableMsg, formatSui } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
-import { ISailCost } from "@/interface";
+import { IRoster, ISailCost } from "@/interface";
 
 export default function SailingForm({
   roster,
   endSail,
   getRosterPosition,
 }: {
-  roster: any;
+  roster: IRoster;
   endSail: (closeShipsMenu?: boolean) => void;
   getRosterPosition: (rosterId: string) => {
     x: number;
@@ -50,7 +50,12 @@ export default function SailingForm({
 
   useEffect(() => {
     if (!sailDestinationCoordinate) return;
-
+    const displacement = Math.sqrt(
+      Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.x, sailDestinationCoordinate.x), 2) +
+        Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.y, sailDestinationCoordinate.y), 2)
+    );
+    console.log('st: ', displacement, "dis:", sailDestinationCoordinate.distance);
+    
     // Calculate sail Costing
     (async () => {
       setCalculating(true);
