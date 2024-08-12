@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
-import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import { Transaction } from "@mysten/sui/transactions";
 import toast from "react-hot-toast";
 
@@ -12,8 +12,11 @@ import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
-import { useGlobalContext } from "@/context/GlobalContext";
+
 import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
+
+import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID } from "@/constant";
 
 export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModal: (registerFlag: boolean) => void }) {
@@ -21,7 +24,9 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
   const [pending, setPending] = useState<boolean>(false);
 
   const router = useRouter();
+
   const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { txLock, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
@@ -38,11 +43,14 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
     try {
       const tx = new Transaction();
 
+      tx.setSender(currentAccount.address);
+
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::player_aggregate::create`,
         arguments: [tx.pure.string(username)],
       });
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

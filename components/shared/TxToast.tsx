@@ -11,7 +11,7 @@ export default function TxToast({ title, digest }: { title: string; digest?: str
   }, [digest]);
 
   return (
-    <div className="flex items-center bg-frame-toast bg-center bg-no-repeat bg-[length:100%_100%] text-sm rounded-xl gap-3 py-3 px-6">
+    <div className="max-w-[300px] flex items-center bg-frame-toast bg-center bg-no-repeat bg-[length:100%_100%] text-sm rounded-xl gap-3 py-3 px-6">
       <div>😃</div>
       <div>
         <p className="line-clamp-2">{title}</p>

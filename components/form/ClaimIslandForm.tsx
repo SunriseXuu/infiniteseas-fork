@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
-import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import { getLocalCoordinate } from "@/game/utils/math";
@@ -15,8 +15,10 @@ import TxToast from "@/components/shared/TxToast";
 import { checkPlayerInWhitelist, getNewPlayerProcessAndRosterIds, getPlayerNft } from "@/actions/player.action";
 import { waitForReceipt } from "@/actions/system.action";
 
-import { useGlobalContext } from "@/context/GlobalContext";
 import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
+
+import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID, MAP, MAP_FRIEND_CONFIG, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
 
 export default function ClaimIslandForm({
@@ -33,6 +35,7 @@ export default function ClaimIslandForm({
   const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
@@ -40,7 +43,7 @@ export default function ClaimIslandForm({
   const { x, y } = getLocalCoordinate(coordinateX, coordinateY);
 
   async function claimIslandAction() {
-    if (!currentPlayerId || !currentAccount) return toast.error("Please login first!");
+    if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
     setPending(true);
@@ -50,14 +53,13 @@ export default function ClaimIslandForm({
     try {
       const tx = new Transaction();
 
+      tx.setSender(currentAccount.address);
+
       // Get the NFT objectId of the current player if he/she has one.
       const nft = await getPlayerNft({ owner: currentAccount.address });
 
       // If the player has an NFT, call the `nft_holder_claim_island` function.
-      if (nft && nft.id && nft.imageUrl) {
-        // Cache the NFT avatar image URL here
-        localStorage.setItem("islandOwnerNft", nft.imageUrl);
-
+      if (nft && nft.id)
         tx.moveCall({
           target: `${MAIN_PACKAGE_ID}::player_aggregate::nft_holder_claim_island`,
           arguments: [
@@ -72,7 +74,6 @@ export default function ClaimIslandForm({
             tx.object(SKILL_PROCESS_TABLE),
           ],
         });
-      }
       // Otherwise, call the `claim_island` function as the default way.
       // Those who don't have an NFT but are in the whitelist can claim the island.
       else if (await checkPlayerInWhitelist({ owner: currentAccount.address })) {
@@ -93,6 +94,7 @@ export default function ClaimIslandForm({
       // Finally, if the player is not matched, show an error message.
       else return toast.error("You are not allowed to claim an island during Batch 0 time!");
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

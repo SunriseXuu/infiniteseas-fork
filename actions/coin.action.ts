@@ -1,10 +1,7 @@
 "use server";
 
-import { SuiClient } from "@mysten/sui/client";
-
-import { COIN_PACKAGE_ID, ENERGY_FAUCET, SUI_TESTNET_JSON_RPC } from "@/constant";
-
-const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
+import { client } from "@/utils/sui.client";
+import { COIN_PACKAGE_ID, ENERGY_FAUCET } from "@/constant";
 
 export async function suiCoins({ owner }: { owner: string }) {
   const coins = await client.getCoins({ owner });

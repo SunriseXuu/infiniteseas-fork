@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import { bcs } from "@mysten/bcs";
 import toast from "react-hot-toast";
 
@@ -12,8 +12,10 @@ import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { ITEM_PRODUCTION_CRAFTING, MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
+
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
 
 export default function StartCraftForm({
   shipCopper,
@@ -34,6 +36,8 @@ export default function StartCraftForm({
 }) {
   const [pending, setPending] = useState<boolean>(false);
 
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const {
@@ -48,7 +52,7 @@ export default function StartCraftForm({
   } = useGlobalContext();
 
   async function startCraftAction() {
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
 
     if (inventoryCopper < 0) return toast.error("Not enough copper in your inventory!");
     if (inventoryLog < 0) return toast.error("Not enough log in your inventory!");
@@ -71,6 +75,8 @@ export default function StartCraftForm({
     try {
       const tx = new Transaction();
 
+      tx.setSender(currentAccount.address);
+
       if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
 
       const resources = bcs.vector(bcs.u32()).serialize(ITEM_CODE_LIST).toBytes();
@@ -89,6 +95,7 @@ export default function StartCraftForm({
         ],
       });
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

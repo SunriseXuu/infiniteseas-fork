@@ -7,15 +7,17 @@
 
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import { bcs } from "@mysten/bcs";
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
+
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
 
 export default function TransferShipForm({
   fromRosterId,
@@ -30,12 +32,14 @@ export default function TransferShipForm({
   toPosition: number;
   actionFlag: boolean; // true for adding, false for reomveing
 }) {
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   async function transferAction() {
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
 
     // Validation when the action is adding
     if (actionFlag && toPosition >= 4) return toast.error("A roster can contain up to 4 ships only!");
@@ -48,6 +52,8 @@ export default function TransferShipForm({
 
     try {
       const tx = new Transaction();
+
+      tx.setSender(currentAccount.address);
 
       const targetPosition = bcs.vector(bcs.u64()).serialize([toPosition]).toBytes();
 
@@ -62,6 +68,7 @@ export default function TransferShipForm({
         ],
       });
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

@@ -21,7 +21,7 @@ export default function Page() {
   const currentAccount = useCurrentAccount();
 
   useEffect(() => {
-    async function initRankList() {
+    (async () => {
       setLeaderboardPending(true);
 
       const pairs = await getPointsPairs();
@@ -32,9 +32,7 @@ export default function Page() {
       setRankList(rankings);
 
       setLeaderboardPending(false);
-    }
-
-    initRankList();
+    })();
   }, []);
 
   async function claimMove() {
@@ -121,11 +119,15 @@ export default function Page() {
                   <h1 className="text-5xl font-bold">#1</h1>
                   <div className="flex items-center gap-1">
                     <Image src="/frontend/icon/avatar.png" alt="avatar-img" width={42} height={42} priority />
-                    <h2 className="text-3xl font-bold">KEVIN</h2>
+                    {rankList && rankList.length > 0 && (
+                      <h2 className="text-3xl font-bold">{rankList[0].playerName}</h2>
+                    )}
                   </div>
                 </div>
 
-                <h2 className="text-3xl font-bold">POINTS: 293847</h2>
+                {rankList && rankList.length > 0 && (
+                  <h2 className="text-3xl font-bold">POINTS: {rankList[0].points}</h2>
+                )}
               </div>
 
               <div className="basis-2/5 flex flex-col gap-2">
@@ -135,11 +137,13 @@ export default function Page() {
                       <h3 className="text-xl font-bold">#2</h3>
                       <div className="flex items-center gap-1">
                         <Image src="/frontend/icon/avatar.png" alt="avatar-img" width={24} height={24} priority />
-                        <h3 className="text-xl font-bold">Sunil</h3>
+                        {rankList && rankList.length > 1 && (
+                          <h3 className="text-xl font-bold">{rankList[1].playerName}</h3>
+                        )}
                       </div>
                     </div>
 
-                    <h3 className="text-xl">POINTS: 293847</h3>
+                    {rankList && rankList.length > 1 && <h3 className="text-xl">POINTS: {rankList[1].points}</h3>}
                   </div>
                 </div>
 
@@ -149,11 +153,13 @@ export default function Page() {
                       <h3 className="text-xl font-bold">#3</h3>
                       <div className="flex items-center gap-1">
                         <Image src="/frontend/icon/avatar.png" alt="avatar-img" width={24} height={24} priority />
-                        <h3 className="text-xl font-bold">Mich</h3>
+                        {rankList && rankList.length > 2 && (
+                          <h3 className="text-xl font-bold">{rankList[2].playerName}</h3>
+                        )}
                       </div>
                     </div>
 
-                    <h3 className="text-xl">POINTS: 293847</h3>
+                    {rankList && rankList.length > 2 && <h3 className="text-xl">POINTS: {rankList[2].points}</h3>}
                   </div>
                 </div>
               </div>

@@ -1,14 +1,12 @@
 "use server";
 
-import { SuiClient } from "@mysten/sui/client";
 import axios from "axios";
 
+import { client } from "@/utils/sui.client";
 import { suiRosterInfo } from "@/actions/ship.action";
 import { suiCombatInfo } from "@/actions/combat.action";
 
-import { INDEXER_BASE_URL, MAP, SUI_TESTNET_JSON_RPC } from "@/constant";
-
-const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
+import { INDEXER_BASE_URL, MAP } from "@/constant";
 
 export async function suiPlayerInfo({ playerId }: { playerId: string }) {
   const player = await client.getObject({ id: playerId, options: { showContent: true } });

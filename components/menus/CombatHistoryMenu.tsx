@@ -12,11 +12,11 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { COMBAT_STATUS } from "@/constant";
 
 export default function CombatHistoryMenu({
-  handleCloseMenu,
   showCombatResults,
+  handleCloseMenu,
 }: {
-  handleCloseMenu: () => void;
   showCombatResults: (combatId: string) => void;
+  handleCloseMenu: () => void;
 }) {
   const [histories, setHistories] = useState<any[]>([]);
   const [pending, setPending] = useState<boolean>(false);
@@ -61,6 +61,7 @@ export default function CombatHistoryMenu({
   function handleCombatClicked(combatId: string, status: number) {
     if (status === COMBAT_STATUS.CLEANED) return;
     showCombatResults(combatId);
+    handleCloseMenu();
   }
 
   return (

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import AppModal from "@/components/ui/AppModal";
@@ -10,8 +10,11 @@ import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
-import { useGlobalContext } from "@/context/GlobalContext";
+
 import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
+
+import { useGlobalContext } from "@/context/GlobalContext";
 import { ITEM_CREATION_MINING, ITEM_CREATION_WOODING, ITEM_PRODUCTION_FARMING, MAIN_PACKAGE_ID } from "@/constant";
 
 export default function StartProductForm({
@@ -30,6 +33,8 @@ export default function StartProductForm({
   const [batchSize, setBatchSize] = useState<string>("");
   const [pending, setPending] = useState<boolean>(false);
 
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const {
@@ -44,7 +49,7 @@ export default function StartProductForm({
   } = useGlobalContext();
 
   async function startProductAction() {
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
     if (!batchSize) return toast.error("Please input the amount you want to create!");
 
     let functionName = "";
@@ -105,6 +110,8 @@ export default function StartProductForm({
     try {
       const tx = new Transaction();
 
+      tx.setSender(currentAccount.address);
+
       if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
 
       tx.moveCall({
@@ -119,6 +126,7 @@ export default function StartProductForm({
         ],
       });
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

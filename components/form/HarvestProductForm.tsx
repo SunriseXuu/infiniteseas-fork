@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
@@ -16,7 +16,9 @@ import {
   MAIN_PACKAGE_ID,
 } from "@/constant";
 import { useGlobalContext } from "@/context/GlobalContext";
+
 import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
 
 export default function HarvestProductForm({
   processId,
@@ -33,11 +35,12 @@ export default function HarvestProductForm({
 }) {
   const [count, setCount] = useState<number>(initialCount);
 
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { txLock, currentPlayerId, playerRosters, toggleTxLock, refetchPlayer } = useGlobalContext();
 
-  // Init
   useEffect(() => {
     setCount(initialCount);
 
@@ -52,7 +55,7 @@ export default function HarvestProductForm({
   }, [initialCount, startedAt]);
 
   async function harvestProductAction() {
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
 
     let functionName = "";
     let itemFormulaId = "";
@@ -97,6 +100,8 @@ export default function HarvestProductForm({
     try {
       const tx = new Transaction();
 
+      tx.setSender(currentAccount.address);
+
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::skill_process_aggregate::${functionName}`,
         arguments:
@@ -118,6 +123,7 @@ export default function HarvestProductForm({
               ],
       });
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

@@ -434,7 +434,7 @@ export default function ShipsMenu({
                 </div>
 
                 {rosterToRender().length > 0 && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
-                  <div className="flex justify-between items-center gap-2">
+                  <div className="flex justify-between items-center">
                     <div>
                       {rosterToRender()[0].status === ROSTER_STATUS.DESTROYED && (
                         <span className="text-red-400 font-bold p-2 text-right text-xl bg-black/90">
@@ -442,7 +442,8 @@ export default function ShipsMenu({
                         </span>
                       )}
                     </div>
-                    <div>
+
+                    <div className="flex items-center gap-2">
                       <SortRosterForm rosterId={playerRosters[currentTag].id_} newRosterShipIds={shipIdsOrder} />
 
                       <button
