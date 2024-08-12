@@ -1,11 +1,7 @@
 "use server";
 
+import { client } from "@/utils/sui.client";
 import { revalidatePath } from "next/cache";
-import { SuiClient } from "@mysten/sui/client";
-
-import { SUI_TESTNET_JSON_RPC } from "@/constant";
-
-const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
 
 // When we need to refetch data from server side use this
 // e.g. After claiming island refetch islands info

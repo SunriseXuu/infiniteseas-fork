@@ -4,15 +4,17 @@
 "use client";
 
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import { bcs } from "@mysten/bcs";
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
+
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
 
 export default function SortRosterForm({
   rosterId,
@@ -21,6 +23,8 @@ export default function SortRosterForm({
   rosterId: string;
   newRosterShipIds: string[];
 }) {
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
@@ -30,7 +34,7 @@ export default function SortRosterForm({
   // To ensure the correctness of the adjustments, the simplest approach is to pass
   // all the ships' positions in the roster in order into the shipIds and positions arrays.
   async function sortAction() {
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
@@ -38,6 +42,8 @@ export default function SortRosterForm({
 
     try {
       const tx = new Transaction();
+      
+      tx.setSender(currentAccount.address);
 
       const targetPositions = bcs
         .vector(bcs.u64())
@@ -50,6 +56,7 @@ export default function SortRosterForm({
         arguments: [tx.object(rosterId), tx.object(currentPlayerId), tx.pure(targetPositions), tx.pure(shipIds)],
       });
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

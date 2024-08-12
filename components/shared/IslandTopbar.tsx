@@ -34,12 +34,18 @@ export default function IslandTopbar({
 
       // Find out avatar url from local storage
       const islandOwnerNft = localStorage.getItem("islandOwnerNft");
-      setAvatarUrl(islandOwnerNft ? islandOwnerNft : "");
+      setAvatarUrl(islandOwnerNft ? islandOwnerNft : "frontend/icon/avatar.png");
+
+      // Cache the NFT avatar image URL here
+      const nft = await getPlayerNft({ owner: islandOwnerId });
+      if (nft && nft.imageUrl) {
+        setAvatarUrl(nft.imageUrl);
+        localStorage.setItem("islandOwnerNft", nft.imageUrl);
+      }
 
       // Prepare reward points
       const playerInfo = await suiPlayerInfo({ playerId: islandOwnerId });
       const pairs = await getPointsPairs();
-      const nft = await getPlayerNft({ owner: playerInfo.owner });
       const ps = pairs.filter(
         ({ wallet, nft_id }: { wallet: string; nft_id: string }) =>
           wallet === playerInfo.owner || (nft && nft_id === nft.id)

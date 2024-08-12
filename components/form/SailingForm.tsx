@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import { EventBus } from "@/game/EventBus";
@@ -22,6 +22,8 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
 import { transferErrIntoReadableMsg, formatSui } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
+
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { ISailCost } from "@/interface";
 
@@ -41,6 +43,8 @@ export default function SailingForm({
   const [calculating, setCalculating] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);
 
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { txLock, currentPlayerId, energyObjectIds, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
@@ -74,7 +78,7 @@ export default function SailingForm({
 
   async function sailAction() {
     if (sailCostAndDuration.durationLeft === 0) return;
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
     setPending(true);
@@ -88,9 +92,9 @@ export default function SailingForm({
 
       const tx = new Transaction();
 
-      if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
+      tx.setSender(currentAccount.address);
 
-      tx.setGasBudget(11000000);
+      if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_service::set_sail`,
@@ -108,6 +112,7 @@ export default function SailingForm({
         ],
       });
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

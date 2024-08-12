@@ -46,7 +46,7 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
     }
 
     initRankList();
-  }, [currentAccount?.address]);
+  }, [currentAccount]);
 
   return (
     <div className="relative w-[240px] bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-white z-30">

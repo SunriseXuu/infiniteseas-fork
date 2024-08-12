@@ -4,19 +4,17 @@
 "use client";
 
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import { bcs } from "@mysten/bcs";
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
-
 import { waitForReceipt } from "@/actions/system.action";
-
 import { useGlobalContext } from "@/context/GlobalContext";
-import { useGameContext } from "@/context/GameContext";
+import { MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
 import { transferErrIntoReadableMsg } from "@/utils/tools";
-import { MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
+import { client } from "@/utils/sui.client";
 
 export default function TransferResourceForm({
   rosterId,
@@ -36,15 +34,16 @@ export default function TransferResourceForm({
     y: number;
   };
 }) {
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
-  const { gameRef } = useGameContext();
 
   // This action can transfer inventory among ships.
   // Only ships belong to one roster can execute this action.
   async function transferBetweenShipsAction() {
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
     if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
@@ -58,6 +57,8 @@ export default function TransferResourceForm({
       const tx = new Transaction();
 
       const inventory = bcs.vector(bcs.u32()).serialize(ITEM_CODE_LIST).toBytes();
+
+      tx.setSender(currentAccount.address);
 
       // These two move calls can be existed at the same time.
       // Because they are two different directions of transfer.
@@ -94,6 +95,7 @@ export default function TransferResourceForm({
         });
       }
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 
@@ -120,7 +122,7 @@ export default function TransferResourceForm({
   // Inventory on the player's own ships docked near their island can be transferred to their island.
   // Similarly, players can transfer inventory from their island to their ships docked nearby.
   async function transferBetweenIslandAndShipsAction() {
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
@@ -137,6 +139,8 @@ export default function TransferResourceForm({
       const tx = new Transaction();
 
       const inventory = bcs.vector(bcs.u32()).serialize(ITEM_CODE_LIST).toBytes();
+
+      tx.setSender(currentAccount.address);
 
       // These two move calls can be existed at the same time.
       // Because they are two different directions of transfer.
@@ -177,6 +181,7 @@ export default function TransferResourceForm({
         });
       }
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 
@@ -190,6 +195,7 @@ export default function TransferResourceForm({
         toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
       }
     } catch (error: any) {
+      console.log(error.message);
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
         const readableErrMsg = transferErrIntoReadableMsg(error.message);

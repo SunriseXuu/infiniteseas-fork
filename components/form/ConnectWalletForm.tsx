@@ -29,18 +29,14 @@ export default function ConnectWalletForm({
   useEffect(() => {
     if (!currentAccount || !loginFlag) return;
 
-    
     (async () => {
       handlePending(true);
-      
+
       const nft = await getPlayerNft({ owner: currentAccount.address });
       const whiteListFlag = await checkPlayerInWhitelist({ owner: currentAccount.address });
-
-      console.log(nft, whiteListFlag);
-
       if (!nft && !whiteListFlag) {
         handlePending(false);
-        return toast.error("You are not a Batch 0 NFT holder or in the whitelist!");
+        return toast.error("You are not a Batch 0 NFT holder or in the whitelist! Join our Discord to access Batch 1.");
       }
 
       // Make sure clear the local storage before login

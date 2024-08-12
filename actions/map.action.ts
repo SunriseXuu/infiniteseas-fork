@@ -1,10 +1,7 @@
 "use server";
 
-import { SuiClient } from "@mysten/sui/client";
-
-import { MAP, SUI_TESTNET_JSON_RPC } from "@/constant";
-
-const client = new SuiClient({ url: SUI_TESTNET_JSON_RPC });
+import { client } from "@/utils/sui.client";
+import { MAP } from "@/constant";
 
 export async function suixAllIslandsInfo() {
   const map = await client.getObject({ id: MAP, options: { showContent: true } });

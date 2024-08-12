@@ -146,9 +146,6 @@ export const ABORT_MAP: AbortMap = {
     "25": "EMaterialsMismatch",
     "26": "ENotEnoughMaterials",
   },
-  experience_table_util: {
-    "15": "EExperienceTableNotInitialized",
-  },
   permission_util: {
     "1": "ESenderIsNotPlayerOwner",
     "2": "EPlayerIsNotRosterOwner",
@@ -160,11 +157,11 @@ export const ABORT_MAP: AbortMap = {
     "12": "EInvalidRoasterUpdateTime",
     "13": "EOriginCoordinatesNotSet",
     "21": "EPayerHasNoClaimedIsland",
-    "22": "ERosterNotAnchoredAtIsland",
     "23": "ERosterIsUnassignedShips",
     "24": "EInconsistentRosterShipId",
     "25": "ERosterIsFull",
     "26": "EIsEnvironmentRoster",
+    "27": "ERosterIslandNotCloseEnough",
   },
   ship_battle_util: {
     "10": "EInitiatorBattleIdMismatch",
@@ -181,7 +178,6 @@ export const ABORT_MAP: AbortMap = {
     "12": "EIncorrectSkillType",
     "22": "EIncorrectItemId",
   },
-
   coordinates: {
     "102": "EDataTooLong",
   },
@@ -255,8 +251,8 @@ export const ABORT_MAP: AbortMap = {
     "102": "EDataTooLong",
     "106": "EInvalidEnumValue",
   },
-  compare: {
-    "0": "EQUAL",
+  experience_table_util: {
+    "15": "EExperienceTableNotInitialized",
   },
   fight_to_death: {
     "1": "EInvalidSelfHealth",
@@ -272,7 +268,6 @@ export const ABORT_MAP: AbortMap = {
     "4": "EShipIdNotFound",
   },
   sorted_vector_util: {
-    "0": "EQUAL",
     "1": "EItemAlreadyExists",
     "2": "EInsufficientQuantity",
     "3": "EItemNotFound",
