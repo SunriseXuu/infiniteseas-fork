@@ -16,7 +16,8 @@ import ActionQueue from "@/components/shared/ActionQueue";
 import IslandMenu from "@/components/menus/IslandMenu";
 import ShipsMenu from "@/components/menus/ShipsMenu";
 import CombatHistoryMenu from "@/components/menus/CombatHistoryMenu";
-import QuestsMenu from "@/components/menus/QuestsMenu";
+import DailyQuestsMenu from "@/components/menus/DailyQuestsMenu";
+import NewbieQuestsMenu from "@/components/menus/NewbieQuestsMenu";
 import ClaimIslandForm from "@/components/form/ClaimIslandForm";
 import CombatForm from "@/components/form/CombatForm";
 import CombatResultForm from "@/components/form/CombatResultForm";
@@ -66,7 +67,8 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const [combatFormFlag, setCombatFormFlag] = useState<boolean>(false);
   const [combatResultFlag, setCombatResultFlag] = useState<boolean>(false);
   const [combatHistoryFlag, setCombatHistoryFlag] = useState<boolean>(false);
-  const [questsMenuFlag, setQuestsMenuFlag] = useState<boolean>(false);
+  const [dailyQuestsMenuFlag, setDailyQuestsMenuFlag] = useState<boolean>(false);
+  const [newbieQuestsMenuFlag, setNewbieQuestsMenuFlag] = useState<boolean>(false);
 
   // Use useRef to keep some latest data that we need
   const islandsInfoRef = useRef<IIsland[]>(islandsInfo);
@@ -74,154 +76,6 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
 
   const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
-
-  /**
-   * Game utility functions
-   * 1. getRosterPosition
-   * 2. updateSailing
-   */
-
-  const getRosterPosition = useCallback(
-    (rosterId: string) => {
-      const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
-      if (rosterPosition) return rosterPosition;
-      return rostersInfoRef.current.find(({ id_ }) => id_ === rosterId)!.updatedCoordinates;
-    },
-    [gameRef?.scene]
-  );
-
-  function updateSailing() {
-    rosters.forEach((roster) => {
-      if (!roster.targetCoordinates) return null;
-      const timeLeftToSail = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
-      if (!timeLeftToSail) {
-        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
-        if (!gameRoster) return;
-        const shipDestinationPosition = getLocalCoordinate(
-          roster.targetCoordinates.fields.x,
-          roster.targetCoordinates.fields.y
-        );
-        gameRoster.setPosition(shipDestinationPosition.x, shipDestinationPosition.y);
-      } else {
-        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
-        if (gameRoster)
-          gameRoster.curve.updateSailingObject(gameRoster, Number(roster!.durationLeft), timeLeftToSail, true);
-      }
-    });
-  }
-
-  // Check if any of the rosters ship is damaged or not
-  function isDamaged(rostersArr: string[]) {
-    return rostersInfoRef.current
-      .filter(({ id_ }) => rostersArr.includes(id_))
-      .some(({ status }) => {
-        if(status === ROSTER_STATUS.BATTLING) toast.error('Ship is already in battle.')
-        else if(status === ROSTER_STATUS.DESTROYED) toast.error('Ship is destroyed by enemy.')
-        return status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED
-  });
-  }
-
-  // Click island on the game canvas, and only display the topbar
-  async function handleIslandClicked(x: number, y: number) {
-    setIslandTopbarFlag(true);
-    setIslandMenuFlag(false);
-
-    const islands = islandsInfoRef.current.filter((info) => info.coordinates.x === x && info.coordinates.y === y);
-
-    setIslandCoordinateX(islands[0].coordinates.x);
-    setIslandCoordinateY(islands[0].coordinates.y);
-
-    // Render based on it was occupied or not
-    if (islands[0].occupiedBy) {
-      const player = await suiPlayerInfo({ playerId: islands[0].occupiedBy });
-
-      const { ore, wood, seed } = formatResource(player.inventory);
-      setOreLeft(ore);
-      setWoodLeft(wood);
-      setSeedsLeft(seed);
-
-      setIslandOwnerId(islands[0].occupiedBy);
-      setIslandOwnerName(player.name);
-      setIslandOwnerExp(player.experience);
-      setIslandOwnerLevel(player.level);
-
-      setIslandFreeFlag(false);
-
-      let count = 0;
-      const rosters = await getPlayerRosters({ playerId: islands[0].occupiedBy });
-      rosters.forEach((roster) => (count += roster.shipsCount));
-      setIslandShipsCount(count);
-    } else {
-      const { ore, wood, seed } = formatResource(islands[0].resources);
-      setOreLeft(ore);
-      setWoodLeft(wood);
-      setSeedsLeft(seed);
-
-      setIslandShipsCount(0);
-
-      setIslandOwnerId("");
-      setIslandOwnerName("");
-      setIslandOwnerExp(0);
-      setIslandOwnerLevel(0);
-
-      if (!currentPlayerInfoRef.current) setIslandFreeFlag(false);
-      else if (!currentPlayerInfoRef.current.claimedIsland) setIslandFreeFlag(true);
-    }
-  }
-
-  // Click island card can display not only topbar but also other menus of the current player
-  async function handleIslandCardClicked() {
-    if (!currentPlayerId) return toast.error("Please login first!");
-    if (!currentPlayerInfoRef.current.claimedIsland) return toast.error("Please select an island and claim it first!");
-
-    if (!islandMenuFlag) {
-      EventBus.emit(
-        GameEventType.SetCameraPosition,
-        currentPlayerInfoRef.current.claimedIsland.fields.x,
-        currentPlayerInfoRef.current.claimedIsland.fields.y
-      );
-    }
-
-    setIslandOwnerId(currentPlayerId);
-    setIslandOwnerName(currentPlayerInfoRef.current.name);
-    setIslandOwnerExp(currentPlayerInfoRef.current.experience);
-    setIslandOwnerLevel(currentPlayerInfoRef.current.level);
-
-    setIslandMenuFlag((prev) => !prev);
-    setIslandTopbarFlag(false);
-    setShipsMenuFlag(false);
-
-    const { ore, wood, seed } = formatResource(currentPlayerInfoRef.current.inventory);
-    setOreLeft(ore);
-    setWoodLeft(wood);
-    setSeedsLeft(seed);
-
-    let count = 0;
-    const rosters = await getPlayerRosters({ playerId: currentPlayerId });
-    rosters.forEach((roster) => (count += roster.shipsCount));
-    setIslandShipsCount(count);
-  }
-
-  // Click ships card
-  function handleShipsClicked() {
-    if (!currentPlayerId) return toast.error("Please login first!");
-
-    setShipsMenuFlag((prev) => !prev);
-    setIslandMenuFlag(false);
-    setIslandTopbarFlag(false);
-  }
-
-  // Click combat history button
-  function handleCombatHistoryClicked() {
-    if (questsMenuFlag) return;
-    setCombatHistoryFlag(true);
-  }
-
-  // Click quest button
-  function HandleQuestsClicked() {
-    if (combatHistoryFlag) return;
-    setQuestsMenuFlag(true);
-  }
 
   // A temporary way to rerender owner after an island is claimed
   const handleClaimSucceeded = useCallback(
@@ -236,6 +90,16 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       handleIslandClicked(coordinateX, coordinateY);
     },
     [gameRef?.scene, currentPlayerId]
+  );
+
+  // Game utility functions
+  const getRosterPosition = useCallback(
+    (rosterId: string) => {
+      const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
+      if (rosterPosition) return rosterPosition;
+      return rostersInfoRef.current.find(({ id_ }) => id_ === rosterId)!.updatedCoordinates;
+    },
+    [gameRef?.scene]
   );
 
   // Watcher to update references
@@ -330,6 +194,128 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     };
   }, [currentRosterIds, gameRef?.scene, getRosterPosition]);
 
+  // Game utility functions
+  function updateSailing() {
+    rosters.forEach((roster) => {
+      if (!roster.targetCoordinates) return null;
+      const timeLeftToSail = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
+      if (!timeLeftToSail) {
+        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
+        if (!gameRoster) return;
+        const shipDestinationPosition = getLocalCoordinate(
+          roster.targetCoordinates.fields.x,
+          roster.targetCoordinates.fields.y
+        );
+        gameRoster.setPosition(shipDestinationPosition.x, shipDestinationPosition.y);
+      } else {
+        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
+        if (gameRoster)
+          gameRoster.curve.updateSailingObject(gameRoster, Number(roster!.durationLeft), timeLeftToSail, true);
+      }
+    });
+  }
+
+  // Check if any of the rosters ship is damaged or not
+  function isDamaged(rostersArr: string[]) {
+    return rostersInfoRef.current
+      .filter(({ id_ }) => rostersArr.includes(id_))
+      .some(({ status }) => {
+        if (status === ROSTER_STATUS.BATTLING) toast.error("Ship is already in battle.");
+        else if (status === ROSTER_STATUS.DESTROYED) toast.error("Ship is destroyed by enemy.");
+        return status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED;
+      });
+  }
+
+  // Click island on the game canvas, and only display the topbar
+  async function handleIslandClicked(x: number, y: number) {
+    setIslandTopbarFlag(true);
+    setIslandMenuFlag(false);
+
+    const islands = islandsInfoRef.current.filter((info) => info.coordinates.x === x && info.coordinates.y === y);
+
+    setIslandCoordinateX(islands[0].coordinates.x);
+    setIslandCoordinateY(islands[0].coordinates.y);
+
+    // Render based on it was occupied or not
+    if (islands[0].occupiedBy) {
+      const player = await suiPlayerInfo({ playerId: islands[0].occupiedBy });
+
+      const { ore, wood, seed } = formatResource(player.inventory);
+      setOreLeft(ore);
+      setWoodLeft(wood);
+      setSeedsLeft(seed);
+
+      setIslandOwnerId(islands[0].occupiedBy);
+      setIslandOwnerName(player.name);
+      setIslandOwnerExp(player.experience);
+      setIslandOwnerLevel(player.level);
+
+      setIslandFreeFlag(false);
+
+      let count = 0;
+      const rosters = await getPlayerRosters({ playerId: islands[0].occupiedBy });
+      rosters.forEach((roster) => (count += roster.shipsCount));
+      setIslandShipsCount(count);
+    } else {
+      const { ore, wood, seed } = formatResource(islands[0].resources);
+      setOreLeft(ore);
+      setWoodLeft(wood);
+      setSeedsLeft(seed);
+
+      setIslandShipsCount(0);
+
+      setIslandOwnerId("");
+      setIslandOwnerName("");
+      setIslandOwnerExp(0);
+      setIslandOwnerLevel(0);
+
+      if (!currentPlayerInfoRef.current) setIslandFreeFlag(false);
+      else if (!currentPlayerInfoRef.current.claimedIsland) setIslandFreeFlag(true);
+    }
+  }
+
+  // Click island card can display not only topbar but also other menus of the current player
+  async function handleIslandCardClicked() {
+    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentPlayerInfoRef.current.claimedIsland) return toast.error("Please select an island and claim it first!");
+
+    if (!islandMenuFlag) {
+      EventBus.emit(
+        GameEventType.SetCameraPosition,
+        currentPlayerInfoRef.current.claimedIsland.fields.x,
+        currentPlayerInfoRef.current.claimedIsland.fields.y
+      );
+    }
+
+    setIslandOwnerId(currentPlayerId);
+    setIslandOwnerName(currentPlayerInfoRef.current.name);
+    setIslandOwnerExp(currentPlayerInfoRef.current.experience);
+    setIslandOwnerLevel(currentPlayerInfoRef.current.level);
+
+    setIslandMenuFlag((prev) => !prev);
+    setIslandTopbarFlag(false);
+    setShipsMenuFlag(false);
+
+    const { ore, wood, seed } = formatResource(currentPlayerInfoRef.current.inventory);
+    setOreLeft(ore);
+    setWoodLeft(wood);
+    setSeedsLeft(seed);
+
+    let count = 0;
+    const rosters = await getPlayerRosters({ playerId: currentPlayerId });
+    rosters.forEach((roster) => (count += roster.shipsCount));
+    setIslandShipsCount(count);
+  }
+
+  // Click ships card
+  function handleShipsClicked() {
+    if (!currentPlayerId) return toast.error("Please login first!");
+
+    setShipsMenuFlag((prev) => !prev);
+    setIslandMenuFlag(false);
+    setIslandTopbarFlag(false);
+  }
+
   if (connectionStatus !== "connected" || !currentPlayerId) {
     router.replace("/");
     return null;
@@ -338,10 +324,20 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   return (
     <>
       <NavItems
-        getCombatHistoryClicked={handleCombatHistoryClicked}
-        getQuestsClicked={HandleQuestsClicked}
-        getIslandClicked={handleIslandCardClicked}
-        getShipsClicked={handleShipsClicked}
+        getCombatHistoryClicked={() => {
+          if (dailyQuestsMenuFlag || newbieQuestsMenuFlag) return;
+          setCombatHistoryFlag(true);
+        }}
+        getDailyQuestsClicked={() => {
+          if (combatHistoryFlag || newbieQuestsMenuFlag) return;
+          setDailyQuestsMenuFlag(true);
+        }}
+        getNewbieQuestsClicked={() => {
+          if (combatHistoryFlag || dailyQuestsMenuFlag) return;
+          setNewbieQuestsMenuFlag(true);
+        }}
+        getIslandCardClicked={handleIslandCardClicked}
+        getShipsCardClicked={handleShipsClicked}
       />
 
       {islandFreeFlag && (
@@ -393,16 +389,16 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       )}
       {combatHistoryFlag && (
         <CombatHistoryMenu
-          handleCloseMenu={() => setCombatHistoryFlag(false)}
           showCombatResults={(combatId) => {
             setCurrentCombatId(combatId);
             setCombatResultFlag(true);
-            setCombatHistoryFlag(false);
           }}
+          handleCloseMenu={() => setCombatHistoryFlag(false)}
         />
       )}
 
-      {questsMenuFlag && <QuestsMenu handleCloseMenu={() => setQuestsMenuFlag(false)} />}
+      {dailyQuestsMenuFlag && <DailyQuestsMenu handleCloseMenu={() => setDailyQuestsMenuFlag(false)} />}
+      {newbieQuestsMenuFlag && <NewbieQuestsMenu handleCloseMenu={() => setNewbieQuestsMenuFlag(false)} />}
 
       <Game
         rosters={rostersInfoRef.current}

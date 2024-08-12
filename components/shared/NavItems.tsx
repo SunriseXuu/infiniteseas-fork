@@ -11,14 +11,16 @@ import { PLAY_NORMAL_CLICK } from "./audio";
 
 export default function NavItems({
   getCombatHistoryClicked,
-  getQuestsClicked,
-  getIslandClicked,
-  getShipsClicked,
+  getDailyQuestsClicked,
+  getNewbieQuestsClicked,
+  getIslandCardClicked,
+  getShipsCardClicked,
 }: {
   getCombatHistoryClicked: () => void;
-  getQuestsClicked: () => void;
-  getIslandClicked: () => void;
-  getShipsClicked: () => void;
+  getDailyQuestsClicked: () => void;
+  getNewbieQuestsClicked: () => void;
+  getIslandCardClicked: () => void;
+  getShipsCardClicked: () => void;
 }) {
   const [leaderboardFlag, setLeaderBoardFlag] = useState<boolean>(false);
 
@@ -56,12 +58,21 @@ export default function NavItems({
         />
         <Image
           className="cursor-pointer"
-          src="/frontend/home/quest.png"
-          alt="quest-button"
+          src="/frontend/home/daily-quest.png"
+          alt="daily-quest-button"
           width={50}
           height={50}
           priority
-          onClick={getQuestsClicked}
+          onClick={getDailyQuestsClicked}
+        />
+        <Image
+          className="cursor-pointer"
+          src="/frontend/home/newbie-quest.png"
+          alt="newbie-quest-button"
+          width={50}
+          height={50}
+          priority
+          onClick={getNewbieQuestsClicked}
         />
       </div>
 
@@ -91,7 +102,7 @@ export default function NavItems({
           priority
           onClick={() => {
             PLAY_NORMAL_CLICK();
-            getIslandClicked();
+            getIslandCardClicked();
           }}
         />
         <Image
@@ -101,7 +112,7 @@ export default function NavItems({
           width={110}
           height={160}
           priority
-          onClick={getShipsClicked}
+          onClick={getShipsCardClicked}
         />
       </div>
     </>

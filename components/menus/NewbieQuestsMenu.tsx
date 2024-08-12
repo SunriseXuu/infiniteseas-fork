@@ -7,32 +7,13 @@ import { useCurrentAccount } from "@mysten/dapp-kit";
 import AppLoading from "@/components/ui/AppLoading";
 
 import { getPlayerNft } from "@/actions/player.action";
-import {
-  getAllNewbieQuestsByNft,
-  getAllNewbieQuestsByOwner,
-  getAllQuestsByNft,
-  getAllQuestsByOwner,
-} from "@/actions/quest.action";
+import { getAllNewbieQuestsByNft, getAllNewbieQuestsByOwner } from "@/actions/quest.action";
 
-export default function QuestsMenu({ handleCloseMenu }: { handleCloseMenu: () => void }) {
-  const [page, setPage] = useState<number>(1);
-  const [dailyQuestList, setDailyQuestList] = useState<any[]>([]);
+export default function NewbieQuestsMenu({ handleCloseMenu }: { handleCloseMenu: () => void }) {
   const [newbieQuestList, setNewbieQuestList] = useState<any[]>([]);
   const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
-
-  function titleToRender() {
-    if (page === 1) return "Daily Quests";
-    else if (page === 2) return "Newbie Initial Quests";
-    else return "Unknown Quests";
-  }
-
-  function questListToRender() {
-    if (page === 1) return dailyQuestList;
-    else if (page === 2) return newbieQuestList;
-    else return [];
-  }
 
   useEffect(() => {
     (async () => {
@@ -41,37 +22,6 @@ export default function QuestsMenu({ handleCloseMenu }: { handleCloseMenu: () =>
 
       // Get the NFT objectId of the current player if he/she has one.
       const nft = await getPlayerNft({ owner: currentAccount.address });
-
-      // For daily quests
-
-      let dailyQuests = [];
-      if (nft && nft.id) dailyQuests = await getAllQuestsByNft({ playerAddr: currentAccount.address, nftId: nft.id });
-      else dailyQuests = await getAllQuestsByOwner({ playerAddr: currentAccount.address });
-
-      const formattedDailyQuests = dailyQuests.map(({ questName, completedToday }: any) => {
-        let questContent = "";
-        let totalRewardPoints = 0;
-
-        if (questName === "craft_ships") {
-          questContent = "Craft 4 ships";
-          totalRewardPoints = 5;
-        } else if (questName === "battle_pve") {
-          questContent = "Combat and win over 3 PvE ship rosters";
-          totalRewardPoints = 15;
-        } else if (questName === "battle_pvp") {
-          questContent = "Combat and win over 1 PvP ship roster";
-          totalRewardPoints = 20;
-        } else if (questName === "claim_energy") {
-          questContent = "Claim energy token from faucet";
-          totalRewardPoints = 3;
-        }
-
-        return { questName, questContent, completed: completedToday, totalRewardPoints };
-      });
-
-      setDailyQuestList(formattedDailyQuests);
-
-      // For newbie initial quests
 
       let newbieQuests = [];
       if (nft && nft.id)
@@ -136,39 +86,13 @@ export default function QuestsMenu({ handleCloseMenu }: { handleCloseMenu: () =>
       />
 
       <div className="w-full h-full bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%]">
-        <div className="flex justify-center items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] gap-4">
-          {page !== 1 ? (
-            <Image
-              className="rotate-180 cursor-pointer"
-              src="/frontend/icon/chevron.png"
-              alt="chevron-icon"
-              width={32}
-              height={32}
-              priority
-              onClick={() => setPage((prev) => prev - 1)}
-            />
-          ) : (
-            <div className="w-8" />
-          )}
-          <h1 className="text-center text-3xl py-4">{titleToRender()}</h1>
-          {page !== 2 ? (
-            <Image
-              className="cursor-pointer"
-              src="/frontend/icon/chevron.png"
-              alt="chevron-icon"
-              width={32}
-              height={32}
-              priority
-              onClick={() => setPage((prev) => prev + 1)}
-            />
-          ) : (
-            <div className="w-8" />
-          )}
-        </div>
+        <h1 className="bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-center text-3xl py-4">
+          Newbie Initial Quests
+        </h1>
 
         <div className="flex flex-col items-center min-h-72 overflow-y-auto px-8 pt-8 pb-11 gap-4">
           {!pending ? (
-            questListToRender().map((quest) => (
+            newbieQuestList.map((quest) => (
               <div key={quest.questName} className="w-full flex justify-between items-center">
                 <div className="flex items-center gap-2">
                   <div className="relative w-8 h-8">
