@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 
+import AppLoading from "@/components/ui/AppLoading";
+
 import { getPlayerNft, suiPlayerInfo } from "@/actions/player.action";
 import { getPointsPairs } from "@/actions/quest.action";
 
@@ -15,6 +17,7 @@ export default function IslandTopbar({
   woodLeft,
   seedsLeft,
   shipsCount,
+  handleCloseTopbar,
 }: {
   islandOwnerId: string;
   islandOwnerName: string;
@@ -24,27 +27,25 @@ export default function IslandTopbar({
   woodLeft: number;
   seedsLeft: number;
   shipsCount: number;
+  handleCloseTopbar: () => void;
 }) {
   const [avatarUrl, setAvatarUrl] = useState<string>("");
   const [islandOwnerPoints, setIslandOwnerPoints] = useState<number>(0);
+  const [avatarPending, setAvatarPending] = useState<boolean>(true);
 
   useEffect(() => {
     (async () => {
       if (!islandOwnerId) return setAvatarUrl("");
+      setAvatarPending(true);
 
-      // Find out avatar url from local storage
-      const islandOwnerNft = localStorage.getItem("islandOwnerNft");
-      setAvatarUrl(islandOwnerNft ? islandOwnerNft : "frontend/icon/avatar.png");
+      const playerInfo = await suiPlayerInfo({ playerId: islandOwnerId });
 
-      // Cache the NFT avatar image URL here
-      const nft = await getPlayerNft({ owner: islandOwnerId });
-      if (nft && nft.imageUrl) {
-        setAvatarUrl(nft.imageUrl);
-        localStorage.setItem("islandOwnerNft", nft.imageUrl);
-      }
+      // Prepare avatar image
+      const nft = await getPlayerNft({ owner: playerInfo.owner });
+      if (nft && nft.imageUrl) setAvatarUrl(nft.imageUrl);
+      setAvatarPending(false);
 
       // Prepare reward points
-      const playerInfo = await suiPlayerInfo({ playerId: islandOwnerId });
       const pairs = await getPointsPairs();
       const ps = pairs.filter(
         ({ wallet, nft_id }: { wallet: string; nft_id: string }) =>
@@ -62,17 +63,31 @@ export default function IslandTopbar({
   ];
 
   return (
-    <div className="fixed top-2 left-1/2 -translate-x-1/2 w-3/5 h-[150px] flex flex-col bg-frame-topbar bg-center bg-no-repeat bg-cotain bg-[length:100%_100%] px-16 py-8 gap-6 z-40">
-      <div className="flex justify-between items-center w-full h-1/2">
+    <div className="fixed top-2 left-1/2 -translate-x-1/2 w-3/5 h-[150px] flex flex-col items-center bg-frame-topbar bg-center bg-no-repeat bg-cotain bg-[length:100%_100%] px-16 py-8 gap-6 z-40">
+      <Image
+        className="absolute top-5 right-9 cursor-pointer"
+        src="/frontend/icon/x-mark.png"
+        alt="x-icon"
+        width={36}
+        height={36}
+        priority
+        onClick={handleCloseTopbar}
+      />
+
+      <div className="w-[95%] h-1/2 flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <Image
-            className={avatarUrl ? "rounded-full" : ""}
-            src={avatarUrl ? avatarUrl : "/frontend/icon/avatar.png"}
-            alt="avatar-icon"
-            width={48}
-            height={48}
-            priority
-          />
+          {!avatarPending ? (
+            <Image
+              className={avatarUrl ? "rounded-full" : ""}
+              src={avatarUrl ? avatarUrl : "/frontend/icon/avatar.png"}
+              alt="avatar-icon"
+              width={48}
+              height={48}
+              priority
+            />
+          ) : (
+            <AppLoading size={48} />
+          )}
 
           <h1 className="text-xl text-white">
             {islandOwnerName ? `${islandOwnerName}'s island` : "Island can be claimed"}

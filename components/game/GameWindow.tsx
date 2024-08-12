@@ -359,6 +359,10 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
           woodLeft={woodLeft}
           seedsLeft={seedsLeft}
           shipsCount={islandShipsCount}
+          handleCloseTopbar={() => {
+            setIslandMenuFlag(false);
+            setIslandTopbarFlag(false);
+          }}
         />
       )}
 
