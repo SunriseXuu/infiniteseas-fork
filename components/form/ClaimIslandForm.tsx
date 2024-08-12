@@ -54,7 +54,10 @@ export default function ClaimIslandForm({
       const nft = await getPlayerNft({ owner: currentAccount.address });
 
       // If the player has an NFT, call the `nft_holder_claim_island` function.
-      if (nft && nft.id)
+      if (nft && nft.id && nft.imageUrl) {
+        // Cache the NFT avatar image URL here
+        localStorage.setItem("islandOwnerNft", nft.imageUrl);
+
         tx.moveCall({
           target: `${MAIN_PACKAGE_ID}::player_aggregate::nft_holder_claim_island`,
           arguments: [
@@ -69,6 +72,7 @@ export default function ClaimIslandForm({
             tx.object(SKILL_PROCESS_TABLE),
           ],
         });
+      }
       // Otherwise, call the `claim_island` function as the default way.
       // Those who don't have an NFT but are in the whitelist can claim the island.
       else if (await checkPlayerInWhitelist({ owner: currentAccount.address })) {
