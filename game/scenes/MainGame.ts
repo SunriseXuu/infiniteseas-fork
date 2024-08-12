@@ -241,14 +241,14 @@ export class MainGame extends Phaser.Scene {
   }
 
   makeBattleRequest(ship1: Ship, ship2: Ship, externallyCalled = false) {
-    const id = getUniqueId(ship1.id, ship2.id);
+    const id = getUniqueId(ship1?.id, ship2?.id);
     if (!this.isColliding.get(id) || externallyCalled) {
       this.isColliding.set(id, true);
       //Play collision effect
-      this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5, id);
-      (ship1 as Ship).pauseSailing();
-      (ship2 as Ship).pauseSailing();
-      EventBus.emit(GameEventType.CallToCombat, ship1.id, ship2.id);
+      // this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5, id);
+      (ship1 as Ship)?.pauseSailing();
+      (ship2 as Ship)?.pauseSailing();
+      EventBus.emit(GameEventType.CallToCombat, ship1?.id, ship2?.id);
     }
   }
 

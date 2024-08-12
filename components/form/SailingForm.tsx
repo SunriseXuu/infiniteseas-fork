@@ -182,6 +182,7 @@ export default function SailingForm({
               <div
                 className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
                 onClick={() => {
+                  EventBus.emit(GameEventType.ToggleInteraction, true);
                   EventBus.emit(GameEventType.CallToDiscardSailing);
                   setSailDestinationCoordinate(null);
                 }}

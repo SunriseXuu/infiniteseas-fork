@@ -114,7 +114,11 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   function isDamaged(rostersArr: string[]) {
     return rostersInfoRef.current
       .filter(({ id_ }) => rostersArr.includes(id_))
-      .some(({ status }) => status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED);
+      .some(({ status }) => {
+        if(status === ROSTER_STATUS.BATTLING) toast.error('Ship is already in battle.')
+        else if(status === ROSTER_STATUS.DESTROYED) toast.error('Ship is destroyed by enemy.')
+        return status === ROSTER_STATUS.BATTLING || status === ROSTER_STATUS.DESTROYED
+  });
   }
 
   // Click island on the game canvas, and only display the topbar
