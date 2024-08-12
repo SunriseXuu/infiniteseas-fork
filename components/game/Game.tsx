@@ -169,11 +169,13 @@ export default function Game({
             }
           );
         }
-        //effect for battling ship
         if(status === ROSTER_STATUS.BATTLING){
+          //effect for battling ship after 3 second of game load needed for game to settle the rendering
+          setTimeout(() => {
           const gameRoster = (gameRef?.scene as MainGame).getShip(id_);
           if(gameRoster) (gameRef?.scene as MainGame).createExplosionEffect(gameRoster.x, gameRoster.y, id_);
-          }
+          }, 3000)
+        }
       });
     }
   }, [hasMapLoaded, rosters, playerRosters, gameRef?.scene]);

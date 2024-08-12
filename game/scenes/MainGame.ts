@@ -216,8 +216,8 @@ export class MainGame extends Phaser.Scene {
 
   handleShipToShipCollision(ship1: Ship, ship2: Ship) {
     //For displacement of Environment ship out of the other Environment ship collision
-
-    if (ship1.isEnvironmentShip && ship2.isEnvironmentShip) {
+    //Also if they are at same position move them apart
+    if ((ship1.isEnvironmentShip && ship2.isEnvironmentShip) || (this.isColliding.get(getUniqueId(ship1?.id, ship2?.id)) && ship1.curve?.tween?.isPaused() && ship2.curve?.tween?.isPaused())) {
       const dirX = ship2.x - ship1.x;
       const dirY = ship2.y - ship1.y;
       const maxPenetration = 1;
@@ -271,7 +271,7 @@ export class MainGame extends Phaser.Scene {
     if (!ship) {
       ship = this.add
         .ship(x, y, type, id, isEnvironmentShip)
-        .setSize(width * 4, height * 5)
+        .setSize(width * 3, height * 3)
         .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
         .setOffset(-15, -30)
         .setName("ship")
