@@ -120,9 +120,8 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     else setActionQueueFlag(false);
   }, [islandMenuFlag, shipsMenuFlag]);
 
-  // Register all the event here in order to capture all game event otherwise it may miss the event
   useEffect(() => {
-    // Add sailing listeners
+    EventBus.removeListener(GameEventType.CallToConfirmSailing);
     EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: number) => {
       const { x, y } = getWorldCoordinate(destination.x, destination.y);
       setSailDestinationCoordinate({
@@ -138,9 +137,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   }, [setSailDestinationCoordinate]);
 
   useEffect(() => {
-    // Remove listener if any
     EventBus.removeListener(GameEventType.CallToCombat);
-
     EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
       if (currentRosterIds.includes(initiatorRosterId) || currentRosterIds.includes(responderRosterId)) {
         //if both the ship is mine do not invoke battle screen
@@ -167,8 +164,20 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     };
   }, [currentRosterIds, setCollidedRosters]);
 
+  // useEffect(() => {
+  //   EventBus.removeListener(GameEventType.ClickMapTexture);
+  //   EventBus.on(GameEventType.ClickMapTexture, () => {
+  //     setIslandMenuFlag(false);
+  //     setIslandTopbarFlag(false);
+  //     setShipsMenuFlag(false);
+  //   });
+
+  //   return () => {
+  //     EventBus.removeListener(GameEventType.ClickMapTexture);
+  //   };
+  // }, []);
+
   useEffect(() => {
-    // Remove listener if any
     EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
 
     EventBus.on(GameEventType.InvokeBattleIfPossible, (enemyRosterId: string) => {
