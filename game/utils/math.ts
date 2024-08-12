@@ -57,5 +57,5 @@ export function getWorldDistance(distance: number) {
 }
 
 export function getUniqueId(id1: string, id2: string) {
-  return [id1, id2].sort().join("");
+  return [id1, id2].sort().join("") || '';
 }

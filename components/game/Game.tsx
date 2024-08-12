@@ -145,7 +145,7 @@ export default function Game({
       });
 
       rosterToRender.forEach((roster: IRoster) => {
-        const { id_, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, coordinatesUpdatedAt } =
+        const { id_, status, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, coordinatesUpdatedAt } =
           roster;
         const shipOriginPosition = getLocalCoordinate(updatedCoordinates.x, updatedCoordinates.y);
         if (targetCoordinates) {
@@ -169,6 +169,11 @@ export default function Game({
             }
           );
         }
+        //effect for battling ship
+        if(status === ROSTER_STATUS.BATTLING){
+          const gameRoster = (gameRef?.scene as MainGame).getShip(id_);
+          if(gameRoster) (gameRef?.scene as MainGame).createExplosionEffect(gameRoster.x, gameRoster.y, id_);
+          }
       });
     }
   }, [hasMapLoaded, rosters, playerRosters, gameRef?.scene]);
