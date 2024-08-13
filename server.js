@@ -16,7 +16,7 @@ const httpsOptions = {
 app.prepare().then(() => {
   const server = express();
 
-  server.get("*", (req, res) => {
+  server.all("*", (req, res) => {
     const parsedUrl = parse(req.url, true);
     handle(req, res, parsedUrl);
   });

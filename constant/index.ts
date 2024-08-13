@@ -28,3 +28,7 @@ export const REDIRECT_URL = "https://game.infiniteseas.io/";
 export const ITEM_CODE_LIST = [301, 200, 102];
 export const ROSTER_STATUS = { STOP: 0, SAILING: 1, BATTLING: 2, DESTROYED: 3 };
 export const COMBAT_STATUS = { BATTLING: 0, ENDED: 1, CLEANED: 2 };
+
+export const UPSTASH_REDIS_URL = 'rediss://default:AeicAAIjcDE5NTM4ZWEwNDA1MzA0NDgzOTc4YzJkODM4NDNlYzZjYXAxMA@related-alien-59548.upstash.io:6379'
+export const UPSTASH_REDIS_REST_URL = 'https://related-alien-59548.upstash.io'
+export const UPSTASH_REDIS_REST_TOKEN = 'AeicAAIjcDE5NTM4ZWEwNDA1MzA0NDgzOTc4YzJkODM4NDNlYzZjYXAxMA'

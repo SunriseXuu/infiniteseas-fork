@@ -117,15 +117,52 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   
   //polling of data to avoid any loss in sync, sometime blockchin gives old data dont know why
   //but this create issue
+  // useEffect(() => {
+  //   setInterval(async() => {
+  //     const rosters: IRoster[] = await getAllRosterInfos();
+  //     rostersInfoRef.current = rosters;
+  //   }, 30000)
+  //   setInterval(async() => {
+  //     const islandsInfo: IIsland[] = await suixAllIslandsInfo();
+  //     islandsInfoRef.current = islandsInfo
+  //   }, 60000)
+  // }, [])
+
+    // Function to take care of initial connect to the SSE API
+  // Also, it reconnects to the SSE API as soon as it shuts down
+  // This keeps the connection alive - forever with micro second delays
+  const connectToStream = () => {
+    // Connect to /api/stream as the SSE API source
+    const eventSource = new EventSource('/api/stream')
+    eventSource.addEventListener('message', (event) => {
+      // Parse the data received from the stream into JSON
+      // Add it the list of messages seen on the page
+      const tmp = JSON.parse(event.data)
+      // Maintain a list of notifications
+      console.log({tmp});
+      
+      // setRosters((prevPosts) => [...prevPosts, tmp])
+    })
+    // In case of any error, close the event source
+    // So that it attempts to connect again
+    eventSource.addEventListener('error', () => {
+      eventSource.close()
+      setTimeout(connectToStream, 15000)
+    })
+    // As soon as SSE API source is closed, attempt to reconnect
+    eventSource.close = () => {
+      setTimeout(connectToStream, 15000)
+    }
+    return eventSource
+  }
+  
   useEffect(() => {
-    setInterval(async() => {
-      const rosters: IRoster[] = await getAllRosterInfos();
-      rostersInfoRef.current = rosters;
-    }, 30000)
-    setInterval(async() => {
-      const islandsInfo: IIsland[] = await suixAllIslandsInfo();
-      islandsInfoRef.current = islandsInfo
-    }, 60000)
+    // Initiate the first call to connect to SSE API
+    const eventSource = connectToStream()
+    // As the component unmounts, close listener to SSE API
+    return () => {
+      eventSource.close()
+    }
   }, [])
 
   // Menus toggler
