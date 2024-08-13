@@ -625,7 +625,7 @@ export default function ShipsMenu({
 
       {/* Sailing confirmation menu */}
       {sailingFlag && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
-        <SailingForm getRosterPosition={getRosterPosition} roster={playerRosters[currentTag]} endSail={endSail} />
+        <SailingForm roster={playerRosters[currentTag]} endSail={endSail} getRosterPosition={getRosterPosition} />
       )}
     </>
   );

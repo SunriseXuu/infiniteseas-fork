@@ -104,7 +104,7 @@ export default function ClaimIslandForm({
         const createdIds = created.map((item) => item.reference.objectId);
         const { skillProcessIds, rosterIds } = await getNewPlayerProcessAndRosterIds({ createdIds });
         localStorage.setItem("skill-process-ids", JSON.stringify(skillProcessIds));
-        localStorage.setItem("roster-Id", JSON.stringify(rosterIds));
+        localStorage.setItem("roster-Ids", JSON.stringify(rosterIds));
 
         // Temporary way to update island topbar UI
         handleClaimSucceeded(coordinateX, coordinateY);
