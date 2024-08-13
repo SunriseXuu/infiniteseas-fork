@@ -110,6 +110,18 @@ export default function Game({
     // roster.status !== ROSTER_STATUS.BATTLING &&
     roster.status !== ROSTER_STATUS.DESTROYED && roster.shipsCount > 0 && roster.sequenceNumber !== 0;
 
+  // useEffect(() => {
+  //   if(!gameRef?.scene) return;
+  //   //Render the islands
+  //   islandsInfo.map(({ occupiedBy, coordinates }) => {
+  //     const { x, y } = getLocalCoordinate(coordinates.x, coordinates.y);
+  //     (gameRef?.scene as MainGame).createIsland(x, y, ISLAND_WIDTH, ISLAND_HEIGHT, !occupiedBy, () =>
+  //       getIslandClicked(coordinates.x, coordinates.y)
+  //     );
+  //   });
+  //   setHasMapLoaded(true);
+  // }, [gameRef?.scene, getIslandClicked, islandsInfo])
+
   useEffect(() => {
     if (hasMapLoaded) {
       //Render the ships
@@ -170,11 +182,12 @@ export default function Game({
           );
         }
         if(status === ROSTER_STATUS.BATTLING){
-          //effect for battling ship after 3 second of game load needed for game to settle the rendering
-          setTimeout(() => {
           const gameRoster = (gameRef?.scene as MainGame).getShip(id_);
           if(gameRoster) (gameRef?.scene as MainGame).createExplosionEffect(gameRoster.x, gameRoster.y, id_);
-          }, 3000)
+        } 
+        else if((gameRef?.scene as MainGame).explosionMapping.get(id_)){
+          (gameRef?.scene as MainGame).explosionMapping.get(id_)?.destroy();
+          (gameRef?.scene as MainGame).explosionMapping.delete(id_);
         }
       });
     }

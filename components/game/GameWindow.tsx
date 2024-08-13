@@ -30,6 +30,8 @@ import { calculateTimeLeftInSec, formatResource } from "@/utils/tools";
 import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
 import { MainGame } from "@/game/scenes/MainGame";
+import { suixAllIslandsInfo } from "@/actions/map.action";
+import { getAllRosterInfos } from "@/actions/ship.action";
 
 export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsland[]; rosters: IRoster[] }) {
   const router = useRouter();
@@ -105,14 +107,26 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   // Watcher to update references
   useEffect(() => {
     if (!currentPlayerInfo) return;
-    rostersInfoRef.current = rosters;
     currentPlayerInfoRef.current = currentPlayerInfo;
-
+    
     const { ore, wood, seed } = formatResource(currentPlayerInfoRef.current.inventory);
     setOreLeft(ore);
     setWoodLeft(wood);
     setSeedsLeft(seed);
-  }, [rosters, currentPlayerInfo]);
+  }, [currentPlayerInfo]);
+  
+  //polling of data to avoid any loss in sync, sometime blockchin gives old data dont know why
+  //but this create issue
+  useEffect(() => {
+    setInterval(async() => {
+      const rosters: IRoster[] = await getAllRosterInfos();
+      rostersInfoRef.current = rosters;
+    }, 30000)
+    setInterval(async() => {
+      const islandsInfo: IIsland[] = await suixAllIslandsInfo();
+      islandsInfoRef.current = islandsInfo
+    }, 60000)
+  }, [])
 
   // Menus toggler
   useEffect(() => {
@@ -195,8 +209,9 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   }, [currentRosterIds, gameRef?.scene, getRosterPosition]);
 
   // Game utility functions
-  function updateSailing() {
-    rosters.forEach((roster) => {
+  const updateSailing = useCallback(() => {
+    if (!gameRef?.scene) return;
+    rostersInfoRef.current.forEach((roster) => {
       if (!roster.targetCoordinates) return null;
       const timeLeftToSail = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
       if (!timeLeftToSail) {
@@ -213,7 +228,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
           gameRoster.curve.updateSailingObject(gameRoster, Number(roster!.durationLeft), timeLeftToSail, true);
       }
     });
-  }
+  }, [gameRef?.scene])
 
   // Check if any of the rosters ship is damaged or not
   function isDamaged(rostersArr: string[]) {

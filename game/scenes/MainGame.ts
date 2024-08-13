@@ -341,6 +341,7 @@ export class MainGame extends Phaser.Scene {
   }
 
   createExplosionEffect(x: number, y: number, id: string) {
+    if(this.explosionMapping.get(id)) return;
     const explosion = this.add.particles(x, y, "explosion", {
       alpha: { start: 1, end: 0, ease: "Cubic.easeIn" },
       blendMode: Phaser.BlendModes.SCREEN,

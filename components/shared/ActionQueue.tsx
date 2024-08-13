@@ -71,7 +71,7 @@ export default function ActionQueue() {
 
       // Index 0 is the unassigned roster that we don't render
       // And we render those rosters are sailing currently
-      const queueToRender = queue.slice(1).filter(({ status }) => status === ROSTER_STATUS.SAILING);
+      const queueToRender = queue.slice(1).filter(({ status, timeLeft }) => status === ROSTER_STATUS.SAILING || (timeLeft && status === ROSTER_STATUS.BATTLING));
       setSailingQueue(queueToRender);
     }
 
