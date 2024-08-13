@@ -19,9 +19,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   //for production
-  console.log = () => {};
-  console.error = () => {};
-  console.debug = () => {};
+  // console.log = () => {};
+  // console.error = () => {};
+  // console.debug = () => {};
   return (
     <html lang="en">
       <body>
