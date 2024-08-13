@@ -6,7 +6,7 @@ import { useCurrentAccount } from "@mysten/dapp-kit";
 
 import AppLoading from "@/components/ui/AppLoading";
 
-import { getPlayerNft } from "@/actions/player.action";
+import { getNftByOwner } from "@/actions/player.action";
 import { getAllQuestsByNft, getAllQuestsByOwner } from "@/actions/quest.action";
 
 export default function DailyQuestsMenu({ handleCloseMenu }: { handleCloseMenu: () => void }) {
@@ -20,7 +20,7 @@ export default function DailyQuestsMenu({ handleCloseMenu }: { handleCloseMenu: 
       if (!currentAccount) return;
       setPending(true);
 
-      const nft = await getPlayerNft({ owner: currentAccount.address });
+      const nft = await getNftByOwner({ owner: currentAccount.address });
 
       let dailyQuests = [];
       if (nft && nft.id) dailyQuests = await getAllQuestsByNft({ playerAddr: currentAccount.address, nftId: nft.id });

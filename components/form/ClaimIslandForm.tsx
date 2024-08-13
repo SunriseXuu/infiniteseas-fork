@@ -12,7 +12,7 @@ import AppModal from "@/components/ui/AppModal";
 import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
-import { checkPlayerInWhitelist, getNewPlayerProcessAndRosterIds, getPlayerNft } from "@/actions/player.action";
+import { checkPlayerInWhitelist, getNewPlayerProcessAndRosterIds, getNftByOwner } from "@/actions/player.action";
 import { waitForReceipt } from "@/actions/system.action";
 
 import { transferErrIntoReadableMsg } from "@/utils/tools";
@@ -56,7 +56,7 @@ export default function ClaimIslandForm({
       tx.setSender(currentAccount.address);
 
       // Get the NFT objectId of the current player if he/she has one.
-      const nft = await getPlayerNft({ owner: currentAccount.address });
+      const nft = await getNftByOwner({ owner: currentAccount.address });
 
       // If the player has an NFT, call the `nft_holder_claim_island` function.
       if (nft && nft.id)
@@ -104,13 +104,12 @@ export default function ClaimIslandForm({
         const createdIds = created.map((item) => item.reference.objectId);
         const { skillProcessIds, rosterIds } = await getNewPlayerProcessAndRosterIds({ createdIds });
         localStorage.setItem("skill-process-ids", JSON.stringify(skillProcessIds));
-        localStorage.setItem("roster-Ids", JSON.stringify(rosterIds));
-
-        // Temporary way to update island topbar UI
-        handleClaimSucceeded(coordinateX, coordinateY);
+        localStorage.setItem("roster-ids", JSON.stringify(rosterIds));
 
         await refetchPlayer();
 
+        // Temporary way to update island topbar UI
+        handleClaimSucceeded(coordinateX, coordinateY);
         toast.custom(<TxToast title="Island claimed successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);

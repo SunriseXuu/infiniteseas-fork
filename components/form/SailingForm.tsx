@@ -58,8 +58,7 @@ export default function SailingForm({
       Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.x, sailDestinationCoordinate.x), 2) +
         Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.y, sailDestinationCoordinate.y), 2)
     );
-    console.log('st: ', displacement, "dis:", sailDestinationCoordinate.distance);
-    
+
     // Calculate sail Costing
     (async () => {
       setCalculating(true);

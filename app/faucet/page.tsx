@@ -11,6 +11,7 @@ import ContactButtons from "@/components/shared/ContactButtons";
 import AppLoading from "@/components/ui/AppLoading";
 import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
 
+import { getNftById } from "@/actions/player.action";
 import { getPointsPairs } from "@/actions/quest.action";
 
 export default function Page() {
@@ -26,9 +27,15 @@ export default function Page() {
 
       const pairs = await getPointsPairs();
       const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
-      const rankings = sortedPairs.map(({ playerName, totalRewardPoints }) => {
-        return { playerName, points: totalRewardPoints };
-      });
+      const rankings = await Promise.all(
+        sortedPairs.map(async ({ nft_id: nftId, playerName, totalRewardPoints }, index) => {
+          if (index < 3 && nftId) {
+            const nft = await getNftById({ nftId });
+            return { avatarUrl: nft && nft.imageUrl ? nft.imageUrl : undefined, playerName, points: totalRewardPoints };
+          }
+          return { playerName, points: totalRewardPoints };
+        })
+      );
       setRankList(rankings);
 
       setLeaderboardPending(false);
@@ -117,17 +124,25 @@ export default function Page() {
               <div className="basis-3/5 flex flex-col justify-between items-center bg-[#FFB800] rounded-xl p-4">
                 <div className="w-full flex justify-between items-center">
                   <h1 className="text-5xl font-bold">#1</h1>
-                  <div className="flex items-center gap-1">
-                    <Image src="/frontend/icon/avatar.png" alt="avatar-img" width={42} height={42} priority />
-                    {rankList && rankList.length > 0 && (
+                  {rankList && rankList.length > 0 && (
+                    <div className="flex items-center gap-1">
+                      <Image
+                        src={rankList[0].avatarUrl ? rankList[0].avatarUrl : "/frontend/icon/avatar.png"}
+                        alt="avatar-img"
+                        width={42}
+                        height={42}
+                        priority
+                      />
+
                       <h2 className="text-3xl font-bold">{rankList[0].playerName}</h2>
-                    )}
-                  </div>
+                    </div>
+                  )}
                 </div>
 
-                {rankList && rankList.length > 0 && (
-                  <h2 className="text-3xl font-bold">POINTS: {rankList[0].points}</h2>
-                )}
+                <div className="flex items-center text-3xl font-bold gap-2">
+                  <h2>POINTS: </h2>
+                  {rankList && rankList.length > 0 && <h2>{rankList[0].points}</h2>}
+                </div>
               </div>
 
               <div className="basis-2/5 flex flex-col gap-2">
@@ -135,15 +150,25 @@ export default function Page() {
                   <div className="w-full flex flex-col justify-between items-center gap-3">
                     <div className="w-full flex justify-between items-center">
                       <h3 className="text-xl font-bold">#2</h3>
-                      <div className="flex items-center gap-1">
-                        <Image src="/frontend/icon/avatar.png" alt="avatar-img" width={24} height={24} priority />
-                        {rankList && rankList.length > 1 && (
+                      {rankList && rankList.length > 1 && (
+                        <div className="flex items-center gap-1">
+                          <Image
+                            src={rankList[1].avatarUrl ? rankList[10].avatarUrl : "/frontend/icon/avatar.png"}
+                            alt="avatar-img"
+                            width={24}
+                            height={24}
+                            priority
+                          />
+
                           <h3 className="text-xl font-bold">{rankList[1].playerName}</h3>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
 
-                    {rankList && rankList.length > 1 && <h3 className="text-xl">POINTS: {rankList[1].points}</h3>}
+                    <div className="flex items-center text-xl gap-1.5">
+                      <h3 className="text-xl">POINTS: </h3>
+                      {rankList && rankList.length > 1 && <h3>{rankList[1].points}</h3>}
+                    </div>
                   </div>
                 </div>
 
@@ -151,15 +176,24 @@ export default function Page() {
                   <div className="w-full flex flex-col justify-between items-center gap-3">
                     <div className="w-full flex justify-between items-center">
                       <h3 className="text-xl font-bold">#3</h3>
-                      <div className="flex items-center gap-1">
-                        <Image src="/frontend/icon/avatar.png" alt="avatar-img" width={24} height={24} priority />
-                        {rankList && rankList.length > 2 && (
+                      {rankList && rankList.length > 2 && (
+                        <div className="flex items-center gap-1">
+                          <Image
+                            src={rankList[2].avatarUrl ? rankList[2].avatarUrl : "/frontend/icon/avatar.png"}
+                            alt="avatar-img"
+                            width={24}
+                            height={24}
+                            priority
+                          />
                           <h3 className="text-xl font-bold">{rankList[2].playerName}</h3>
-                        )}
-                      </div>
+                        </div>
+                      )}
                     </div>
 
-                    {rankList && rankList.length > 2 && <h3 className="text-xl">POINTS: {rankList[2].points}</h3>}
+                    <div className="flex items-center text-xl gap-1.5">
+                      <h3 className="text-xl">POINTS: </h3>
+                      {rankList && rankList.length > 1 && <h3>{rankList[2].points}</h3>}
+                    </div>
                   </div>
                 </div>
               </div>

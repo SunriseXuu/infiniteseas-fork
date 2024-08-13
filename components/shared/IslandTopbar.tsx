@@ -5,7 +5,7 @@ import Image from "next/image";
 
 import AppLoading from "@/components/ui/AppLoading";
 
-import { getPlayerNft, suiPlayerInfo } from "@/actions/player.action";
+import { getNftByOwner, suiPlayerInfo } from "@/actions/player.action";
 import { getPointsPairs } from "@/actions/quest.action";
 
 export default function IslandTopbar({
@@ -41,7 +41,7 @@ export default function IslandTopbar({
       const playerInfo = await suiPlayerInfo({ playerId: islandOwnerId });
 
       // Prepare avatar image
-      const nft = await getPlayerNft({ owner: playerInfo.owner });
+      const nft = await getNftByOwner({ owner: playerInfo.owner });
       if (nft && nft.imageUrl) setAvatarUrl(nft.imageUrl);
       setAvatarPending(false);
 
