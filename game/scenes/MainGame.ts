@@ -359,11 +359,11 @@ export class MainGame extends Phaser.Scene {
     if (value) {
       this.islandsGroup.children?.iterate((obj: any) => obj.setInteractive());
       this.shipsGroup.children?.iterate((obj: any) => obj.setInteractive());
-      // this.map.setInteractive()
+      this.map.setInteractive()
     } else {
       this.islandsGroup.children?.iterate((obj: any) => obj.disableInteractive());
       this.shipsGroup.children?.iterate((obj: any) => obj.disableInteractive());
-      // this.map.disableInteractive()
+      this.map.disableInteractive()
     }
   }
 

@@ -135,6 +135,8 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     eventSource.addEventListener('message', (event) => {
       // Parse the data received from the stream into JSON
       // Add it the list of messages seen on the page
+      console.log("new data", event.data);
+      
       const rosterUpdatedData = JSON.parse(event.data)
       const rosterIndex = rosters.findIndex((item) => item.id_ === rosterUpdatedData.id);
       if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdatedData;
