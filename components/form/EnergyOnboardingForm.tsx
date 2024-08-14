@@ -81,8 +81,7 @@ export default function EnergyOnboardingForm() {
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
-        // await initTimeLeft();
-        location.reload();
+        await initTimeLeft();
         toast.custom(<TxToast title="50 ENERGY token claimed!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);

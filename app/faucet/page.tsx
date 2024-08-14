@@ -24,40 +24,51 @@ export default function Page() {
   useEffect(() => {
     (async () => {
       setLeaderboardPending(true);
-
-      const pairs = await getPointsPairsForFaucet();
-      const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
-      const rankings = await Promise.all(
-        sortedPairs.map(async ({ nft_id: nftId, wallet, playerName, totalRewardPoints }, index) => {
-          if (index < 3 && nftId) {
-            const nft = await getNftById({ nftId });
-            return {
-              avatarUrl: nft && nft.imageUrl ? nft.imageUrl : undefined,
-              nftId,
-              wallet,
-              playerName,
-              points: totalRewardPoints,
-            };
-          }
-          return { nftId, wallet, playerName, points: totalRewardPoints };
-        })
-      );
-      setRankList(rankings);
-
+      await prepareLeaderboard();
       setLeaderboardPending(false);
+
+      setInterval(async () => {
+        await prepareLeaderboard();
+        console.log("123123");
+      }, 15000);
     })();
   }, []);
 
+  async function prepareLeaderboard() {
+    const pairs = await getPointsPairsForFaucet();
+    const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
+
+    const rankings = await Promise.all(
+      sortedPairs.map(async ({ nft_id: nftId, wallet, playerName, totalRewardPoints }, index) => {
+        if (index < 3 && nftId) {
+          const nft = await getNftById({ nftId });
+
+          return {
+            avatarUrl: nft && nft.imageUrl ? nft.imageUrl : undefined,
+            nftId,
+            wallet,
+            playerName,
+            points: totalRewardPoints,
+          };
+        }
+
+        return { nftId, wallet, playerName, points: totalRewardPoints };
+      })
+    );
+
+    setRankList(rankings);
+  }
+
   return (
-    <div className="w-full h-screen relative flex justify-center items-center bg-[#060615]">
-      <div className="w-2/3 flex relative text-white gap-4">
+    <div className="lg:h-screen relative flex justify-center items-center bg-[#060615] max-lg:px-16 max-lg:py-24">
+      <div className="lg:fixed lg:w-[992px] flex max-lg:flex-col text-white lg:gap-4 max-lg:gap-12">
         <div className="basis-3/5 flex flex-col gap-4">
           {/* Faucets */}
-          <div className="flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] px-16 py-8 gap-4">
+          <div className="flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] px-12 py-8 gap-4">
             <div className="w-full flex flex-col items-center">
-              <div className="flex justify-between items-end">
+              <div className="w-full flex justify-between items-center">
                 <Image src="/frontend/onboarding/skeleton-left.png" alt="bone" width={100} height={25} priority />
-                <h2 className="text-3xl font-bold">Infinite Seas Faucet</h2>
+                <h2 className="md:text-3xl text-center font-bold">Infinite Seas Faucet</h2>
                 <Image src="/frontend/onboarding/skeleton-right.png" alt="bone" width={100} height={25} priority />
               </div>
 
@@ -91,7 +102,7 @@ export default function Page() {
               >
                 <Image
                   className="rounded-full"
-                  src="/frontend/onboarding/mvmt.png"
+                  src="/frontend/onboarding/mvmt.svg"
                   alt="mvmt-logo"
                   width={36}
                   height={36}
@@ -105,7 +116,7 @@ export default function Page() {
           </div>
 
           {/* Top players */}
-          <div className="relative flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] p-8 gap-4">
+          <div className="max-lg:hidden relative flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] p-8 gap-4">
             <Image
               className="absolute -top-8 -left-16"
               src="/frontend/onboarding/face.png"
