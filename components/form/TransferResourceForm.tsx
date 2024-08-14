@@ -195,7 +195,6 @@ export default function TransferResourceForm({
         toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
       }
     } catch (error: any) {
-      console.log(error.message);
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {
         const readableErrMsg = transferErrIntoReadableMsg(error.message);

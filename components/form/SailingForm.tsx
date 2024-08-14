@@ -58,8 +58,7 @@ export default function SailingForm({
       Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.x, sailDestinationCoordinate.x), 2) +
         Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.y, sailDestinationCoordinate.y), 2)
     );
-    console.log('st: ', displacement, "dis:", sailDestinationCoordinate.distance);
-    
+
     // Calculate sail Costing
     (async () => {
       setCalculating(true);
@@ -73,13 +72,7 @@ export default function SailingForm({
       setSailCostAndDuration(durationAndCost);
       setCalculating(false);
     })();
-  }, [
-    roster.shipsCount,
-    roster.speed,
-    roster.updatedCoordinates.x,
-    roster.updatedCoordinates.y,
-    sailDestinationCoordinate,
-  ]);
+  }, [roster, sailDestinationCoordinate]);
 
   async function sailAction() {
     if (sailCostAndDuration.durationLeft === 0) return;

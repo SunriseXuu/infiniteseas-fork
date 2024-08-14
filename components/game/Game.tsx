@@ -69,11 +69,11 @@ export default function Game({
     environmentOwned: boolean,
     durationLeft: string,
     targetCoordinates: { x: number; y: number },
-    coordinatesUpdatedAt: string,
+    setSailAt: string,
     shipOriginPosition: { x: number; y: number }
   ) => {
     const shipDestinationPosition = getLocalCoordinate(targetCoordinates.x, targetCoordinates.y);
-    const timeLeftToSail = calculateTimeLeftInSec(coordinatesUpdatedAt, durationLeft);
+    const timeLeftToSail = calculateTimeLeftInSec(setSailAt, durationLeft);
 
     if (timeLeftToSail) {
       EventBus.emit(
@@ -157,18 +157,11 @@ export default function Game({
       });
 
       rosterToRender.forEach((roster: IRoster) => {
-        const { id_, status, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, coordinatesUpdatedAt } =
+        const { id_, status, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, setSailAt } =
           roster;
         const shipOriginPosition = getLocalCoordinate(updatedCoordinates.x, updatedCoordinates.y);
         if (targetCoordinates) {
-          makeShipSail(
-            id_,
-            environmentOwned,
-            durationLeft,
-            targetCoordinates.fields,
-            coordinatesUpdatedAt,
-            shipOriginPosition
-          );
+          makeShipSail(id_, environmentOwned, durationLeft, targetCoordinates.fields, setSailAt, shipOriginPosition);
         } else {
           EventBus.emit(
             GameEventType.SailShip,
@@ -214,15 +207,18 @@ export default function Game({
       );
       setInterval(
         () =>
-          SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterShipTransferred`, async (rosterEvent: PaginatedEvents) => {
-            if (rosterEvent.data.length === 0) return;
-            const rosterData: { id: string } = rosterEvent.data[0].parsedJson as any;
+          SuiClient.fetchEvents(
+            `${MAIN_PACKAGE_ID}::roster::RosterShipTransferred`,
+            async (rosterEvent: PaginatedEvents) => {
+              if (rosterEvent.data.length === 0) return;
+              const rosterData: { id: string } = rosterEvent.data[0].parsedJson as any;
 
-            const rosterUpdateData = await suiRosterInfo({ rosterId: rosterData.id });
-            const rosterIndex = rosters.findIndex((item) => item.id_ === rosterData.id);
-            if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdateData;
-            else rosters.push(rosterUpdateData);
-          }),
+              const rosterUpdateData = await suiRosterInfo({ rosterId: rosterData.id });
+              const rosterIndex = rosters.findIndex((item) => item.id_ === rosterData.id);
+              if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdateData;
+              else rosters.push(rosterUpdateData);
+            }
+          ),
         3000
       );
     }

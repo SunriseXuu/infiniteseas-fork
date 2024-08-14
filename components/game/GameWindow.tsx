@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useCurrentWallet } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
+import { MainGame } from "@/game/scenes/MainGame";
 import { EventBus } from "@/game/EventBus";
 import { getLocalCoordinate, getWorldCoordinate, getWorldDistance } from "@/game/utils/math";
 import { GameEventType } from "@/game/constant";
@@ -29,9 +30,6 @@ import { suiPlayerInfo, getPlayerRosters } from "@/actions/player.action";
 import { calculateTimeLeftInSec, formatResource } from "@/utils/tools";
 import { ROSTER_STATUS } from "@/constant";
 import { IIsland, IRoster } from "@/interface";
-import { MainGame } from "@/game/scenes/MainGame";
-import { suixAllIslandsInfo } from "@/actions/map.action";
-import { getAllRosterInfos } from "@/actions/ship.action";
 
 export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsland[]; rosters: IRoster[] }) {
   const router = useRouter();
@@ -171,9 +169,8 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     else setActionQueueFlag(false);
   }, [islandMenuFlag, shipsMenuFlag]);
 
-  // Register all the event here in order to capture all game event otherwise it may miss the event
   useEffect(() => {
-    // Add sailing listeners
+    EventBus.removeListener(GameEventType.CallToConfirmSailing);
     EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: number) => {
       const { x, y } = getWorldCoordinate(destination.x, destination.y);
       setSailDestinationCoordinate({
@@ -189,9 +186,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   }, [setSailDestinationCoordinate]);
 
   useEffect(() => {
-    // Remove listener if any
     EventBus.removeListener(GameEventType.CallToCombat);
-
     EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
       if (currentRosterIds.includes(initiatorRosterId) || currentRosterIds.includes(responderRosterId)) {
         //if both the ship is mine do not invoke battle screen
@@ -219,7 +214,19 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   }, [currentRosterIds, setCollidedRosters]);
 
   useEffect(() => {
-    // Remove listener if any
+    EventBus.removeListener(GameEventType.ClickMapTexture);
+    EventBus.on(GameEventType.ClickMapTexture, () => {
+      setIslandMenuFlag(false);
+      setIslandTopbarFlag(false);
+      setShipsMenuFlag(false);
+    });
+
+    return () => {
+      EventBus.removeListener(GameEventType.ClickMapTexture);
+    };
+  }, []);
+
+  useEffect(() => {
     EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
 
     EventBus.on(GameEventType.InvokeBattleIfPossible, (enemyRosterId: string) => {
@@ -250,7 +257,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     if (!gameRef?.scene) return;
     rostersInfoRef.current.forEach((roster) => {
       if (!roster.targetCoordinates) return null;
-      const timeLeftToSail = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
+      const timeLeftToSail = calculateTimeLeftInSec(roster.setSailAt, roster.durationLeft);
       if (!timeLeftToSail) {
         const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
         if (!gameRoster) return;
@@ -368,6 +375,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     setIslandTopbarFlag(false);
   }
 
+  // Check if the player is connected and has a player objectId
   if (connectionStatus !== "connected" || !currentPlayerId) {
     router.replace("/");
     return null;
@@ -411,6 +419,10 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
           woodLeft={woodLeft}
           seedsLeft={seedsLeft}
           shipsCount={islandShipsCount}
+          handleCloseTopbar={() => {
+            setIslandMenuFlag(false);
+            setIslandTopbarFlag(false);
+          }}
         />
       )}
 

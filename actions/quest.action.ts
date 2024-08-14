@@ -28,8 +28,13 @@ export async function getAllNewbieQuestsByNft({ playerAddr, nftId }: { playerAdd
   return data;
 }
 
-// Get all points pairs (wallet address / NFT objectID => total points)
+// Get all point pairs (wallet address / NFT objectID => total points)
 export async function getPointsPairs() {
   const { data } = await axios.get(`${QUEST_BASE_URL}/get-names-and-points`);
+  return data;
+}
+// Get all point pairs just for the faucet page
+export async function getPointsPairsForFaucet() {
+  const { data } = await axios.get(`${QUEST_BASE_URL}/get-faucet-leaderboard`);
   return data;
 }

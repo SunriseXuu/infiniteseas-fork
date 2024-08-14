@@ -30,7 +30,7 @@ export async function suiRosterInfo({ rosterId }: { rosterId: string }) {
   const suiRoster = {
     id_: rosterId,
     owner: content.roster_id.fields.player_id,
-    coordinatesUpdatedAt: content.coordinates_updated_at,
+    setSailAt: content.set_sail_at,
     updatedCoordinates: content.updated_coordinates.fields,
     targetCoordinates: content.target_coordinates,
     durationLeft: content.sail_duration,

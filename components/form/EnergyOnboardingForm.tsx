@@ -81,7 +81,8 @@ export default function EnergyOnboardingForm() {
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
-        await initTimeLeft();
+        // await initTimeLeft();
+        location.reload();
         toast.custom(<TxToast title="50 ENERGY token claimed!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);
@@ -111,10 +112,14 @@ export default function EnergyOnboardingForm() {
       </button>
 
       <div className="text-center -mt-2">
-        <p>
-          <span>{timeLeftInSec === 0 ? "" : `${formatTimeFromSec(timeLeftInSec)}`}</span>
-          <span className="text-[#FFB800]"> {timeLeftInSec === 0 ? "Available now" : "until next energy claim"}</span>
-        </p>
+        {currentAccount && !pending ? (
+          <p className="flex justify-center items-center gap-2">
+            <span>{timeLeftInSec === 0 ? "" : `${formatTimeFromSec(timeLeftInSec)}`}</span>
+            <span className="text-[#FFB800]">{timeLeftInSec === 0 ? "Available now" : "until next energy claim"}</span>
+          </p>
+        ) : (
+          <p>— —</p>
+        )}
         <Image className="w-full" src="/frontend/onboarding/stick.png" alt="stick" width={100} height={10} priority />
       </div>
     </>

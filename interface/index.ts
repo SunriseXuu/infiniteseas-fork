@@ -7,7 +7,7 @@ export interface IIsland {
 export interface IRoster {
   id_: string;
   owner: string;
-  coordinatesUpdatedAt: string;
+  setSailAt: string;
   updatedCoordinates: { x: number; y: number };
   targetCoordinates: { fields: { x: number; y: number }; type: string } | null;
   durationLeft: string;

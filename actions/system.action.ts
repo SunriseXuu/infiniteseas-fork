@@ -1,7 +1,8 @@
 "use server";
 
-import { client } from "@/utils/sui.client";
 import { revalidatePath } from "next/cache";
+
+import { client } from "@/utils/sui.client";
 
 // When we need to refetch data from server side use this
 // e.g. After claiming island refetch islands info
