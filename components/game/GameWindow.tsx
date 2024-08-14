@@ -126,7 +126,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   //   }, 60000)
   // }, [])
 
-    // Function to take care of initial connect to the SSE API
+  // Function to take care of initial connect to the SSE API
   // Also, it reconnects to the SSE API as soon as it shuts down
   // This keeps the connection alive - forever with micro second delays
   const connectToStream = () => {
@@ -135,11 +135,10 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     eventSource.addEventListener('message', (event) => {
       // Parse the data received from the stream into JSON
       // Add it the list of messages seen on the page
-      const tmp = JSON.parse(event.data)
-      // Maintain a list of notifications
-      console.log({tmp});
-      
-      // setRosters((prevPosts) => [...prevPosts, tmp])
+      const rosterUpdatedData = JSON.parse(event.data)
+      const rosterIndex = rosters.findIndex((item) => item.id_ === rosterUpdatedData.id);
+      if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdatedData;
+      else rosters.push(rosterUpdatedData);
     })
     // In case of any error, close the event source
     // So that it attempts to connect again
@@ -148,9 +147,6 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
       setTimeout(connectToStream, 1)
     })
     // As soon as SSE API source is closed, attempt to reconnect
-    eventSource.close = () => {
-      setTimeout(connectToStream, 1)
-    }
     return eventSource
   }
   

@@ -1,33 +1,50 @@
-'use server'
+"use server";
 
-import { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } from '@/constant';
-import { IRoster } from '@/interface';
-import { Redis } from '@upstash/redis';
+import { IRoster } from "@/interface";
+import Redis from 'ioredis';
 
-const redis = new Redis({
-  url: UPSTASH_REDIS_REST_URL,
-  token: UPSTASH_REDIS_REST_TOKEN,
-})
+const redis = new Redis()
+
 // And publishing messages to the Upstash Redis database with the current timestamp
 export async function publishData(roster: IRoster) {
-  'use server'
+  "use server";
+  console.log("data published");
+
   await redis.publish(
-    roster.id_,
+    "rosters",
     JSON.stringify({
       date: new Date().toString(),
       data: JSON.stringify(roster),
-    }),
-  )
-  await setCache(
-    roster.id_,
-    roster,
-  )
+    })
+  );
+  await setCache(roster.id_, roster);
 }
 
-export async function setCache(key: string, data: object){
+export async function setCache(key: string, data: object) {
   return await redis.set(key, JSON.stringify(data));
-};
+}
 
-export async function getCache(key: string){
-  return await redis.get(key);
-};
+export async function getCache(key: string) {
+  const cachedData = await redis.get(key);
+  return cachedData ? JSON.parse(cachedData) as IRoster : null
+}
+
+export async function getAllKeysAndValues() {
+  const results = [];
+  let cursor = 0;
+
+  do {
+    const scanResult = await redis.scan(cursor, "MATCH", "*", "COUNT", 100);
+    cursor = parseInt(scanResult[0], 10);
+    const keys = scanResult[1];
+
+    if (keys.length > 0) {
+      const values = await redis.mget(keys);
+      results.push(values);
+    }
+  } while (cursor !== 0);
+
+  return results
+    .flat()
+    .map((values) => values && JSON.parse(values)) as IRoster[];
+}

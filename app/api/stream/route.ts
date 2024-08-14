@@ -4,7 +4,6 @@ export const runtime = 'nodejs'
 // Prevents this route's response from being cached
 export const dynamic = 'force-dynamic'
 
-import { UPSTASH_REDIS_URL } from '@/constant'
 // Use ioredis to subscribe
 import Redis from 'ioredis'
 
@@ -12,18 +11,16 @@ import Redis from 'ioredis'
 const setKey = 'rosters'
 
 // Create a redis subscriber
-const redisSubscriber = new Redis(UPSTASH_REDIS_URL)
+const redisSubscriber = new Redis();
 
 export async function GET() {
   const encoder = new TextEncoder()
   // Create a stream
   const customReadable = new ReadableStream({
     start(controller) {
-      // Subscribe to Redis updates for the key: "posts"
+      // Subscribe to Redis updates for the key: "rosters"
       // In case of any error, just log it
-      redisSubscriber.subscribe(setKey, (err) => {
-        if (err) console.log(err)
-      })
+      redisSubscriber.subscribe(setKey)
       // Listen for new posts from Redis
       redisSubscriber.on('message', (channel, message) => {
         // Send data with the response in the SSE format

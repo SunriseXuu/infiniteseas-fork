@@ -191,38 +191,35 @@ export default function Game({
       EventBus.on(GameEventType.AudioClickResponse, (isAudioPlaying: boolean) => setIsAudioPlaying(isAudioPlaying));
       EventBus.on(GameEventType.FullScreenClickResponse, (isFullScreen: boolean) => setIsFullscreenMode(isFullScreen));
       //Make query to chain for new sailing and batteling events
-      const SuiClient = new SuiClientService();
-      setInterval(
-        () =>
-          SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
-            if (sailEvent.data.length === 0) return;
-            const sailData: { id: string } = sailEvent.data[0].parsedJson as any;
+      // const SuiClient = new SuiClientService();
+      // setInterval(
+      //   () =>
+      //     SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
+      //       if (sailEvent.data.length === 0) return;
+      //       const sailData: { id: string } = sailEvent.data[0].parsedJson as any;
 
-            const rosterUpdateData = await suiRosterInfo({ rosterId: sailData.id });
-            const rosterIndex = rosters.findIndex((item) => item.id_ === sailData.id);
-            if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdateData;
-            else rosters.push(rosterUpdateData);
-          }),
-        3000
-      );
-      setInterval(
-        () =>
-          SuiClient.fetchEvents(
-            `${MAIN_PACKAGE_ID}::roster::RosterShipTransferred`,
-            async (rosterEvent: PaginatedEvents) => {
-              if (rosterEvent.data.length === 0) return;
-              const rosterData: { id: string } = rosterEvent.data[0].parsedJson as any;
+      //       const rosterUpdateData = await suiRosterInfo({ rosterId: sailData.id });
+      //       const rosterIndex = rosters.findIndex((item) => item.id_ === sailData.id);
+      //       if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdateData;
+      //       else rosters.push(rosterUpdateData);
+      //     }),
+      //   3000
+      // );
+      // setInterval(
+      //   () =>
+      //     SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterShipTransferred`, async (rosterEvent: PaginatedEvents) => {
+      //       if (rosterEvent.data.length === 0) return;
+      //       const rosterData: { id: string } = rosterEvent.data[0].parsedJson as any;
 
-              const rosterUpdateData = await suiRosterInfo({ rosterId: rosterData.id });
-              const rosterIndex = rosters.findIndex((item) => item.id_ === rosterData.id);
-              if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdateData;
-              else rosters.push(rosterUpdateData);
-            }
-          ),
-        3000
-      );
+      //       const rosterUpdateData = await suiRosterInfo({ rosterId: rosterData.id });
+      //       const rosterIndex = rosters.findIndex((item) => item.id_ === rosterData.id);
+      //       if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdateData;
+      //       else rosters.push(rosterUpdateData);
+      //     }),
+      //   3000
+      // );
     }
-  }, [hasMapLoaded, rosters]);
+  }, [hasMapLoaded]);
 
   useEffect(() => {
     if (!gameRef?.scene) return;

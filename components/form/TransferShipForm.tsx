@@ -18,6 +18,7 @@ import { MAIN_PACKAGE_ID } from "@/constant";
 
 import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { getCache, publishData } from "@/actions/redis.action";
 
 export default function TransferShipForm({
   fromRosterId,
@@ -76,6 +77,10 @@ export default function TransferShipForm({
 
       if (status === "success") {
         await refetchPlayer();
+        const cachedRosterFrom = await getCache(fromRosterId);
+        const cachedRosterTo = await getCache(toRosterId);
+        if(cachedRosterFrom) publishData({...cachedRosterFrom, shipsCount: cachedRosterFrom.shipsCount - 1, shipIds: cachedRosterFrom.shipIds.filter(id => id !== shipId)})
+        if(cachedRosterTo) publishData({...cachedRosterTo, shipsCount: cachedRosterTo.shipsCount + 1, shipIds: [...cachedRosterTo.shipIds, shipId]})
 
         toast.custom(<TxToast title="Ship transferred successfully!" digest={digest} />);
       } else if (error) {
