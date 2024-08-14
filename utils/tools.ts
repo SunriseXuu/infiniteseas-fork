@@ -65,11 +65,11 @@ export function calculateTimeLeftInSec(start: string, duration: string): number 
 }
 
 export function truncateString(input: string): string {
-  // Check if the input string is longer than 8 characters
-  if (input.length <= 8) return input;
+  // Check if the input string is longer than 10 characters
+  if (input.length <= 10) return input;
 
-  // Get the first 4 characters
-  const start = input.substring(0, 4);
+  // Get the first 6 characters
+  const start = input.substring(0, 6);
 
   // Get the last 4 characters
   const end = input.substring(input.length - 4);
@@ -94,7 +94,7 @@ export function transferErrIntoReadableMsg(errMsg: string): string {
 
   // Handle common errors like insufficient balance, gas fee, etc.
   if (errMsg.includes("No valid gas coins found for the transaction."))
-    return "Insufficient gas coins to pay for the tx";
+    return "Insufficient gas coins to pay for the tx, please make sure you connect with the wallet you want and have enough coins in it";
 
   // Handle specific errors like something went wrong with the transaction but we don't know what
   if (!(identifier && code && ABORT_MAP[identifier] && ABORT_MAP[identifier][code]))

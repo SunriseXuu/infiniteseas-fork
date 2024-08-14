@@ -17,8 +17,9 @@ import { transferErrIntoReadableMsg, formatInventory } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID } from "@/constant";
+import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { ICollidedShip } from "@/interface";
+import { getCache, publishData } from "@/actions/redis.action";
 
 export default function CombatResultForm({
   combatId,
@@ -178,13 +179,17 @@ export default function CombatResultForm({
       if (status === "success") {
         await refetchPlayer();
 
-        if (choice === 1)
+        if (choice === 1){
+          const cacheRoster = await getCache(initiatorRosterId)
+          if(cacheRoster) await publishData({...cacheRoster, status: ROSTER_STATUS.STOP})
           toast.custom(
             <TxToast
-              title="Loot taken successfully! You can find them in the last surviving ship of your roster."
-              digest={digest}
+            title="Loot taken successfully! You can find them in the last surviving ship of your roster."
+            digest={digest}
             />
           );
+        }
+        //Todo: to publish after I claim lost clean up
         else if (choice === 0) toast.custom(<TxToast title="You left the loot on the battlefield!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);

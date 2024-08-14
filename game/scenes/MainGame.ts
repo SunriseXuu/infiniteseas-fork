@@ -165,7 +165,7 @@ export class MainGame extends Phaser.Scene {
       .setName("map")
       .setInteractive()
       .on("pointerdown", (pointer: any) => {
-        if (pointer.leftButtonDown()) console.log("map:", getWorldCoordinate(this.map.x, this.map.y));
+        if (pointer.leftButtonDown()) EventBus.emit(GameEventType.ClickMapTexture);
       });
 
     this.waves = new Waves(this);

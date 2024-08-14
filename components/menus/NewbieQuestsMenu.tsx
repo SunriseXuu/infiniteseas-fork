@@ -6,7 +6,7 @@ import { useCurrentAccount } from "@mysten/dapp-kit";
 
 import AppLoading from "@/components/ui/AppLoading";
 
-import { getPlayerNft } from "@/actions/player.action";
+import { getNftByOwner } from "@/actions/player.action";
 import { getAllNewbieQuestsByNft, getAllNewbieQuestsByOwner } from "@/actions/quest.action";
 
 export default function NewbieQuestsMenu({ handleCloseMenu }: { handleCloseMenu: () => void }) {
@@ -21,7 +21,7 @@ export default function NewbieQuestsMenu({ handleCloseMenu }: { handleCloseMenu:
       setPending(true);
 
       // Get the NFT objectId of the current player if he/she has one.
-      const nft = await getPlayerNft({ owner: currentAccount.address });
+      const nft = await getNftByOwner({ owner: currentAccount.address });
 
       let newbieQuests = [];
       if (nft && nft.id)

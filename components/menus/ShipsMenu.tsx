@@ -253,7 +253,7 @@ export default function ShipsMenu({
       return toast.error(
         "Your ship is in combat state. Please check out your combat history list. Take loots / accept first!"
       );
-    if (calculateTimeLeftInSec(selectedRoster.coordinatesUpdatedAt, selectedRoster.durationLeft))
+    if (calculateTimeLeftInSec(selectedRoster.setSailAt, selectedRoster.durationLeft))
       return toast.error("Your ship is currently sailing. Please wait for it to complete its sail.");
 
     EventBus.emit(GameEventType.StartSailing, rosterToRender()[0].rosterId);
@@ -625,7 +625,7 @@ export default function ShipsMenu({
 
       {/* Sailing confirmation menu */}
       {sailingFlag && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
-        <SailingForm getRosterPosition={getRosterPosition} roster={playerRosters[currentTag]} endSail={endSail} />
+        <SailingForm roster={playerRosters[currentTag]} endSail={endSail} getRosterPosition={getRosterPosition} />
       )}
     </>
   );

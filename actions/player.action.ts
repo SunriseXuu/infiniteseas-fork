@@ -2,10 +2,10 @@
 
 import axios from "axios";
 
-import { client } from "@/utils/sui.client";
 import { suiRosterInfo } from "@/actions/ship.action";
 import { suiCombatInfo } from "@/actions/combat.action";
 
+import { client } from "@/utils/sui.client";
 import { INDEXER_BASE_URL, MAP } from "@/constant";
 
 export async function suiPlayerInfo({ playerId }: { playerId: string }) {
@@ -120,8 +120,16 @@ export async function getNewPlayerProcessAndRosterIds({ createdIds }: { createdI
 }
 
 // Get the NFT of the given player
-export async function getPlayerNft({ owner }: { owner: string }) {
+export async function getNftByOwner({ owner }: { owner: string }) {
   const { data } = await axios.get(`${INDEXER_BASE_URL}/Avatars?owner=${owner}`);
+
+  if (data.length === 0) return;
+  return data[0];
+}
+
+// Get the NFT of its objectId
+export async function getNftById({ nftId }: { nftId: string }) {
+  const { data } = await axios.get(`${INDEXER_BASE_URL}/Avatars?id=${nftId}`);
 
   if (data.length === 0) return;
   return data[0];

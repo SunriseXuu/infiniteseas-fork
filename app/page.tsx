@@ -2,13 +2,13 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 
 import ContactButtons from "@/components/shared/ContactButtons";
 import AppLoading from "@/components/ui/AppLoading";
 import NoWalletMenu from "@/components/menus/NoWalletMenu";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
-import Link from "next/link";
 
 const CreatePlayerForm = dynamic(() => import("@/components/form/CreatePlayerForm"), { ssr: false });
 
@@ -65,7 +65,7 @@ export default function Page() {
                 className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex flex-col justify-center items-center"
               >
                 <span className="text-white text-3xl leading-none mt-1">FAUCET</span>
-                <span className="text-[#D39853] text-sm leading-none mt-1">Move Testnet Faucet</span>
+                <span className="text-[#D39853] text-sm leading-none mt-1">SUI Testnet Faucet</span>
               </Link>
             </>
           ) : (

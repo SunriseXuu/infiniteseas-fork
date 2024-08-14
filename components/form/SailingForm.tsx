@@ -26,6 +26,7 @@ import { client } from "@/utils/sui.client";
 
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { IRoster, ISailCost } from "@/interface";
+import { publishData } from "@/actions/redis.action";
 
 export default function SailingForm({
   roster,
@@ -54,12 +55,11 @@ export default function SailingForm({
 
   useEffect(() => {
     if (!sailDestinationCoordinate) return;
-    const displacement = Math.sqrt(
-      Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.x, sailDestinationCoordinate.x), 2) +
-        Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.y, sailDestinationCoordinate.y), 2)
-    );
-    console.log('st: ', displacement, "dis:", sailDestinationCoordinate.distance);
-    
+    // const displacement = Math.sqrt(
+    //   Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.x, sailDestinationCoordinate.x), 2) +
+    //     Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.y, sailDestinationCoordinate.y), 2)
+    // );
+
     // Calculate sail Costing
     (async () => {
       setCalculating(true);
@@ -73,13 +73,7 @@ export default function SailingForm({
       setSailCostAndDuration(durationAndCost);
       setCalculating(false);
     })();
-  }, [
-    roster.shipsCount,
-    roster.speed,
-    roster.updatedCoordinates.x,
-    roster.updatedCoordinates.y,
-    sailDestinationCoordinate,
-  ]);
+  }, [roster, sailDestinationCoordinate]);
 
   async function sailAction() {
     if (sailCostAndDuration.durationLeft === 0) return;
@@ -121,9 +115,20 @@ export default function SailingForm({
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 
-      const { status, error } = await waitForReceipt({ digest });
+      const { status, error, timestamp } = await waitForReceipt({ digest });
 
       if (status === "success") {
+        //publish to roster
+        await publishData({...roster, 
+          setSailAt: timestamp || Date.now().toString(), 
+          durationLeft: sailCostAndDuration.durationLeft.toString(), 
+          targetCoordinates: {
+            fields: {
+              x: sailDestinationCoordinate.x, 
+              y: sailDestinationCoordinate.y
+            },
+            type: roster.targetCoordinates?.type!
+          }})
         await refetchPlayer();
         await refetchEnergy();
 
