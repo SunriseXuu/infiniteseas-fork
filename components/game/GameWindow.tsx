@@ -41,6 +41,9 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   // Connection hook
   const { connectionStatus } = useCurrentWallet();
 
+  // Check if the player is connected and has a player objectId
+  if (connectionStatus !== "connected" || !currentPlayerId) router.replace("/");
+
   // Selected island's info
   const [islandOwnerId, setIslandOwnerId] = useState<string>("");
   const [islandOwnerName, setIslandOwnerName] = useState<string>("");
@@ -323,12 +326,6 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     setShipsMenuFlag((prev) => !prev);
     setIslandMenuFlag(false);
     setIslandTopbarFlag(false);
-  }
-
-  // Check if the player is connected and has a player objectId
-  if (connectionStatus !== "connected" || !currentPlayerId) {
-    router.replace("/");
-    return null;
   }
 
   return (
