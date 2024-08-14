@@ -28,7 +28,7 @@ export async function setCache(key: string, data: object) {
   return await redis.set(key, JSON.stringify(data));
 }
 
-export async function getCache(key: string) {
+export async function getCache(key: string): Promise<IRoster | null> {
   return await redis.get(key);
 }
 
