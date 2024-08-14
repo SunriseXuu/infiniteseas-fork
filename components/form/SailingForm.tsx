@@ -24,7 +24,7 @@ import { useGameContext } from "@/context/GameContext";
 import { transferErrIntoReadableMsg, formatSui } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
 
-import { MAIN_PACKAGE_ID } from "@/constant";
+import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { IRoster, ISailCost } from "@/interface";
 import { publishData } from "@/actions/redis.action";
 
@@ -106,8 +106,8 @@ export default function SailingForm({
           tx.object(energyObjectIds[0]),
           tx.pure.u64(sailCostAndDuration.energyCost),
           tx.pure.u64(sailCostAndDuration.durationLeft),
-          tx.pure.u32(Math.round(rosterPosition.x)),
-          tx.pure.u32(Math.round(rosterPosition.y)),
+          tx.pure.u32(roster.status === ROSTER_STATUS.SAILING ? Math.round(rosterPosition.x) : 0),
+          tx.pure.u32(roster.status === ROSTER_STATUS.SAILING ? Math.round(rosterPosition.y) : 0),
         ],
       });
 
