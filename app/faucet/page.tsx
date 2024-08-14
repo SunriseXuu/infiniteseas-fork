@@ -44,7 +44,7 @@ export default function Page() {
 
   async function claimMove() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");
-    toast.loading("Claiming MOVE token...");
+    toast.loading("Claiming SUI coin...");
 
     try {
       await requestSuiFromFaucetV0({
@@ -52,9 +52,9 @@ export default function Page() {
         recipient: currentAccount.address,
       });
 
-      toast.success("1 MOVE token claimed!");
+      toast.success("1 SUI coin claimed!");
     } catch (error: any) {
-      toast.error("Failed to claim MOVE token! Please come back later.");
+      toast.error("Failed to claim SUI coin! Please come back later.");
     }
   }
 
