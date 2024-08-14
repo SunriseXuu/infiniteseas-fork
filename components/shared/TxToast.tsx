@@ -7,7 +7,7 @@ export default function TxToast({ title, digest }: { title: string; digest?: str
   const [url, setUrl] = useState<string>("");
 
   useEffect(() => {
-    setUrl(`https://explorer.devnet.baku.movementlabs.xyz/txblock/${digest}`);
+    setUrl(`https://suiscan.xyz/testnet/tx/${digest}`);
   }, [digest]);
 
   return (
@@ -16,7 +16,7 @@ export default function TxToast({ title, digest }: { title: string; digest?: str
       <div>
         <p className="line-clamp-2">{title}</p>
         <Link className="text-violet-700 hover:text-violet-600 duration-200" href={url} target="_blank">
-          View on Movement Explorer
+          View on Suiscan
         </Link>
         .
       </div>

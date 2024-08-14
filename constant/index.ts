@@ -1,23 +1,25 @@
-export const MVMT_DEVNET_JSON_RPC = "https://devnet.baku.movementlabs.xyz/";
-export const INDEXER_BASE_URL = "http://ec2-34-222-163-11.us-west-2.compute.amazonaws.com:8091/api";
-export const QUEST_BASE_URL = "http://34.83.252.6:3001";
+import { getFullnodeUrl } from "@mysten/sui/client";
 
-export const MAIN_PACKAGE_ID = "0x3a299ef5990725e1827eebc5642ecce465746bc446c962323441ac9847e03ee6";
-export const COIN_PACKAGE_ID = "0x372f9438f69527fcf988efbb9efbf7cff850bf4fe967556ddb2727fa91e181a0";
-export const FAUCET_PACKAGE_ID = "0x78d0d6c0000c662cd621fc14f7d4e286e00de32a286005dce96f4f212b608ec4";
+export const SUI_TESTNET_JSON_RPC = getFullnodeUrl("testnet");
+export const INDEXER_BASE_URL = "http://ec2-34-222-163-11.us-west-2.compute.amazonaws.com:8090/api";
+export const QUEST_BASE_URL = "http://34.83.252.6:3000";
 
-export const MAP = "0xb5ccc87e6b0366b372f4f22c2c11fe76fc6734d0e169e2201f630da86511aff1";
-export const MAP_FRIEND_CONFIG = "0x5264f139c9bc08ed32326ebee682cd51bb744d0f8ff65d96d0d4705e81e86833";
-export const ENERGY_FAUCET = "0xa1cfc9aeaa83ef268e0a9455a6763beaefa4e797d62229d623067d2981b2531f";
+export const MAIN_PACKAGE_ID = "0x7f9a02d73bb539a2c1560fcd778f7dae3453a70d2ba05be9b05ffc46dfd5cf73";
+export const COIN_PACKAGE_ID = "0xe705afc628f31a03968d3aca37fa9860d17a9219348f78a9800ec207bde6cf11";
+export const FAUCET_PACKAGE_ID = "0x8bcd56d3a279fe5d33f3fd3ded4d3dd8a7a1c610abd3b30640d69d09c6c22b6a";
 
-export const EXPERIENCE_TABLE = "0x341502ed6ecba6a0c34d21799ca9f1db0fcee5b0616186fa7020aa20c909f397";
-export const SKILL_PROCESS_TABLE = "0xa6ba712a923cd020d617fea28f18a6faea078cec6c6ec9161dd647d784287f40";
-export const ROSTER_TABLE = "0xc3834798725e4c0e35e8d310ef726c3e9386c1824034c9b8b38b075d837bb73b";
+export const MAP = "0xd3b1c4e4689975c8c21fce048393bb1f05507c155373c4ca5fba1d672bb24566";
+export const MAP_FRIEND_CONFIG = "0x9b5fbb3f262d7cc606456e6712e20be36cf606cda130e0415d8470ddcc8960bd";
+export const ENERGY_FAUCET = "0x9ff1e495fdde9f2bcc34f163ad0a30225c5d17b08fbbccf8d832dbaddb93dc27";
 
-export const ITEM_CREATION_MINING = "0xa8ab3dc68b03bdd327080d68ee18c348d05c95cb3d64b019031b36f7454051da";
-export const ITEM_CREATION_WOODING = "0xc0719c58d2f503bbad9f46b19cf1d8c5b191833d7721b8141cc35cb0aca44499";
-export const ITEM_PRODUCTION_FARMING = "0x82a72d38d7c6b9dc8fe8ffbcab1840ef05334ea2457f45d40f3c72b6d6ee4391";
-export const ITEM_PRODUCTION_CRAFTING = "0x5ded1cb9e454f5fa2f6f3e5f92274ceb2742abf88a4714c730125291599604b7";
+export const EXPERIENCE_TABLE = "0x9659e17e9a5dd582967c1a88c6b820903ce350caecb125a3d4eada5409dc82f2";
+export const SKILL_PROCESS_TABLE = "0xe001a5a592255100e89a7ecf50f4cee55653f919d1987b7d8fd6ed86397bca51";
+export const ROSTER_TABLE = "0x21d6d72bdcb48e4e590a5b3929ab962701f9c48d388dda1d78f1dc8b766bb606";
+
+export const ITEM_CREATION_MINING = "0x9f2ade83d1aa279715cc28a50d8443367632d9d6767a0032c62d413301798a3c";
+export const ITEM_CREATION_WOODING = "0x6a20469fb2c625e4ba2de29178885ce333b3661a3941eceb514744e1f5ff5aed";
+export const ITEM_PRODUCTION_FARMING = "0xb9418d33418a935e89869945f7e77165db1f160b3d719698d3defe5f0c2a61e2";
+export const ITEM_PRODUCTION_CRAFTING = "0xb43b79e250d92590a912c04087d9ac1014a3559306694771cd3f0df636584015";
 
 export const GOOGLE_OAUTH_CLIENT_ID = "381498403868-qs7anfokufs993ei4ur0ed8iiee3u1qp.apps.googleusercontent.com";
 export const ENOKI_PUBLIC_API_KEY = "enoki_public_302d5b323504ef6b5914e69d835d0e6e";
