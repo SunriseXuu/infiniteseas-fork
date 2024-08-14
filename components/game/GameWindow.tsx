@@ -167,18 +167,18 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     };
   }, [currentRosterIds, setCollidedRosters]);
 
-  useEffect(() => {
-    EventBus.removeListener(GameEventType.ClickMapTexture);
-    EventBus.on(GameEventType.ClickMapTexture, () => {
-      setIslandMenuFlag(false);
-      setIslandTopbarFlag(false);
-      setShipsMenuFlag(false);
-    });
+  // useEffect(() => {
+  //   EventBus.removeListener(GameEventType.ClickMapTexture);
+  //   EventBus.on(GameEventType.ClickMapTexture, () => {
+  //     setIslandMenuFlag(false);
+  //     setIslandTopbarFlag(false);
+  //     setShipsMenuFlag(false);
+  //   });
 
-    return () => {
-      EventBus.removeListener(GameEventType.ClickMapTexture);
-    };
-  }, []);
+  //   return () => {
+  //     EventBus.removeListener(GameEventType.ClickMapTexture);
+  //   };
+  // }, []);
 
   useEffect(() => {
     EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
