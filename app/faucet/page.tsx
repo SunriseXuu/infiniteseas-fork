@@ -276,7 +276,7 @@ export default function Page() {
               className="w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
               type="button"
             >
-              <span className="text-white text-lg leading-none mt-1" disabled={!!currentAccount}> {currentAccount ? 'CONNECTED' : 'CONNECT'}></span>
+              <span className="text-white text-lg leading-none mt-1" disabled={!!currentAccount}>{currentAccount ? 'CONNECTED' : 'CONNECT'}</span>
             </button>
           }
           open={open}
