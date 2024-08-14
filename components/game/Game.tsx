@@ -145,7 +145,7 @@ export default function Game({
       });
 
       rosterToRender.forEach((roster: IRoster) => {
-        const { id_, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, coordinatesUpdatedAt } =
+        const { id_, status, updatedCoordinates, environmentOwned, durationLeft, targetCoordinates, coordinatesUpdatedAt } =
           roster;
         const shipOriginPosition = getLocalCoordinate(updatedCoordinates.x, updatedCoordinates.y);
         if (targetCoordinates) {
@@ -169,6 +169,13 @@ export default function Game({
             }
           );
         }
+        if(status === ROSTER_STATUS.BATTLING){
+          //effect for battling ship after 3 second of game load needed for game to settle the rendering
+          setTimeout(() => {
+          const gameRoster = (gameRef?.scene as MainGame).getShip(id_);
+          if(gameRoster) (gameRef?.scene as MainGame).createExplosionEffect(gameRoster.x, gameRoster.y, id_);
+          }, 3000)
+        }
       });
     }
   }, [hasMapLoaded, rosters, playerRosters, gameRef?.scene]);
@@ -187,6 +194,19 @@ export default function Game({
 
             const rosterUpdateData = await suiRosterInfo({ rosterId: sailData.id });
             const rosterIndex = rosters.findIndex((item) => item.id_ === sailData.id);
+            if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdateData;
+            else rosters.push(rosterUpdateData);
+          }),
+        3000
+      );
+      setInterval(
+        () =>
+          SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterShipTransferred`, async (rosterEvent: PaginatedEvents) => {
+            if (rosterEvent.data.length === 0) return;
+            const rosterData: { id: string } = rosterEvent.data[0].parsedJson as any;
+
+            const rosterUpdateData = await suiRosterInfo({ rosterId: rosterData.id });
+            const rosterIndex = rosters.findIndex((item) => item.id_ === rosterData.id);
             if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdateData;
             else rosters.push(rosterUpdateData);
           }),

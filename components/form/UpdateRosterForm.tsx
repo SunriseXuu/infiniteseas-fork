@@ -4,33 +4,36 @@
 "use client";
 
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
+import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
-
 import { useGlobalContext } from "@/context/GlobalContext";
-import { useGameContext } from "@/context/GameContext";
-
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { MAIN_PACKAGE_ID } from "@/constant";
 
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
+
 export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
-  const { gameRef } = useGameContext();
+  const { txLock, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   async function updateRosterAction() {
-    if (!currentPlayerId) return;
+    if (!currentAccount) return;
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
-    //Todo: getRosterPosition method from GameWindow.tsx
+    // Todo: getRosterPosition method from GameWindow.tsx
     // const rosterPosition = getRosterPosition(rosterId);
 
     try {
       const tx = new Transaction();
+
+      tx.setSender(currentAccount.address);
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_aggregate::update_location`,
@@ -42,12 +45,18 @@ export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
         ],
       });
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      await waitForReceipt({ digest });
 
-      // After update, refetchPlayer() will get the newest roster's position and other status
-      // in the context, which will be shared to all components
-      await refetchPlayer();
+      const { status, error } = await waitForReceipt({ digest });
+
+      if (status === "success") {
+        await refetchPlayer();
+        toast.custom(<TxToast title="Roster updated successfully!" digest={digest} />);
+      } else if (error) {
+        const readableErrMsg = transferErrIntoReadableMsg(error);
+        toast.error(`Failed to transfer inventory: ${readableErrMsg}!`);
+      }
     } catch (error: any) {
       if (error.message === "Rejected from user") toast.error("Rejected from user!");
       else {

@@ -29,4 +29,5 @@ export enum GameEventType {
   ToggleInteraction = "toggle-interaction",
   SetCameraPosition = "set-camera-position",
   InvokeBattleIfPossible = "invoke-battle-if-possible",
+  ClickMapTexture = "click-map-texture",
 }

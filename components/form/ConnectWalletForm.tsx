@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { ConnectModal, useCurrentAccount } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
-import { getCurrentPlayerId } from "@/actions/player.action";
+import { checkPlayerInWhitelist, getCurrentPlayerId, getNftByOwner } from "@/actions/player.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 
 export default function ConnectWalletForm({
@@ -31,6 +31,13 @@ export default function ConnectWalletForm({
 
     (async () => {
       handlePending(true);
+
+      const nft = await getNftByOwner({ owner: currentAccount.address });
+      const whiteListFlag = await checkPlayerInWhitelist({ owner: currentAccount.address });
+      if (!nft && !whiteListFlag) {
+        handlePending(false);
+        return toast.error("You are not a Batch 0 NFT holder or in the whitelist! Join our Discord to access Batch 1.");
+      }
 
       // Make sure clear the local storage before login
       // Avoid the old storage data for switching account

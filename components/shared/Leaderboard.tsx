@@ -7,7 +7,7 @@ import { useCurrentAccount } from "@mysten/dapp-kit";
 import AppLoading from "@/components/ui/AppLoading";
 
 import { getPointsPairs } from "@/actions/quest.action";
-import { getPlayerNft } from "@/actions/player.action";
+import { getNftByOwner } from "@/actions/player.action";
 
 export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () => void }) {
   const [rankList, setRankList] = useState<any[]>([]);
@@ -30,7 +30,7 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
 
       // For the current player
       if (!currentAccount) return;
-      const nft = await getPlayerNft({ owner: currentAccount.address });
+      const nft = await getNftByOwner({ owner: currentAccount.address });
       const cpRank =
         sortedPairs.findIndex(
           ({ wallet, nft_id }: { wallet: string; nft_id: string }) =>
@@ -46,7 +46,7 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
     }
 
     initRankList();
-  }, [currentAccount?.address]);
+  }, [currentAccount]);
 
   return (
     <div className="relative w-[240px] bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] text-white z-30">

@@ -1,11 +1,9 @@
 "use server";
 
-import { SuiClient } from "@mysten/sui/client";
 import axios from "axios";
 
-import { INDEXER_BASE_URL, MVMT_DEVNET_JSON_RPC } from "@/constant";
-
-const client = new SuiClient({ url: MVMT_DEVNET_JSON_RPC });
+import { client } from "@/utils/sui.client";
+import { INDEXER_BASE_URL } from "@/constant";
 
 export async function suiCombatInfo({ combatId }: { combatId: string }) {
   const combat = await client.getObject({ id: combatId, options: { showContent: true } });

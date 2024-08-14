@@ -1,7 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import { EventBus } from "@/game/EventBus";
@@ -18,9 +19,10 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
 import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
+
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { IRoster } from "@/interface";
-import { useState } from "react";
 
 export default function CombatForm({
   handleAfterCombat,
@@ -38,6 +40,8 @@ export default function CombatForm({
 }) {
   const [pending, setPending] = useState<boolean>(false);
 
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
@@ -45,7 +49,7 @@ export default function CombatForm({
 
   async function combatAction() {
     if (!collidedRosters || !collidedRosters) return;
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
     setPending(true);
@@ -57,6 +61,8 @@ export default function CombatForm({
 
     try {
       const tx = new Transaction();
+
+      tx.setSender(currentAccount.address);
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::ship_battle_service::initiate_battle_and_auto_play_till_end`,
@@ -72,6 +78,7 @@ export default function CombatForm({
         ],
       });
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

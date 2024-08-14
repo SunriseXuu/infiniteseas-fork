@@ -165,7 +165,7 @@ export class MainGame extends Phaser.Scene {
       .setName("map")
       .setInteractive()
       .on("pointerdown", (pointer: any) => {
-        if (pointer.leftButtonDown()) console.log("map:", getWorldCoordinate(this.map.x, this.map.y));
+        if (pointer.leftButtonDown()) EventBus.emit(GameEventType.ClickMapTexture);
       });
 
     this.waves = new Waves(this);
@@ -216,13 +216,18 @@ export class MainGame extends Phaser.Scene {
 
   handleShipToShipCollision(ship1: Ship, ship2: Ship) {
     //For displacement of Environment ship out of the other Environment ship collision
-
-    if (ship1.isEnvironmentShip && ship2.isEnvironmentShip) {
+    //Also if they are at same position move them apart
+    if ((ship1.isEnvironmentShip && ship2.isEnvironmentShip) || (this.isColliding.get(getUniqueId(ship1?.id, ship2?.id)) && ship1.curve?.tween?.isPaused() && ship2.curve?.tween?.isPaused())) {
       const dirX = ship2.x - ship1.x;
       const dirY = ship2.y - ship1.y;
       const maxPenetration = 1;
       const len = Math.sqrt(dirX * dirX + dirY * dirY);
 
+      if (dirX === 0 || dirY === 0) {
+        ship1.x += maxPenetration;
+        ship1.y += maxPenetration;
+        return;
+      }
       const nx = dirX / len;
       const ny = dirY / len;
 
@@ -234,21 +239,21 @@ export class MainGame extends Phaser.Scene {
     }
 
     //For battle trigger in Frontend with some delay
-    if (this.time.now - this.updateLoopStartTimestamp > 4000) {
+    if (this.time.now - this.updateLoopStartTimestamp > 10000) {
       if (ship1.id === ship2.id) return;
       this.makeBattleRequest(ship1, ship2);
     }
   }
 
   makeBattleRequest(ship1: Ship, ship2: Ship, externallyCalled = false) {
-    const id = getUniqueId(ship1.id, ship2.id);
+    const id = getUniqueId(ship1?.id, ship2?.id);
     if (!this.isColliding.get(id) || externallyCalled) {
       this.isColliding.set(id, true);
       //Play collision effect
-      this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5, id);
-      (ship1 as Ship).pauseSailing();
-      (ship2 as Ship).pauseSailing();
-      EventBus.emit(GameEventType.CallToCombat, ship1.id, ship2.id);
+      // this.createExplosionEffect((ship1.x + ship2.x) * 0.5, (ship1.y + ship2.y) * 0.5, id);
+      (ship1 as Ship)?.pauseSailing();
+      (ship2 as Ship)?.pauseSailing();
+      EventBus.emit(GameEventType.CallToCombat, ship1?.id, ship2?.id);
     }
   }
 
@@ -271,7 +276,7 @@ export class MainGame extends Phaser.Scene {
     if (!ship) {
       ship = this.add
         .ship(x, y, type, id, isEnvironmentShip)
-        .setSize(width * 4, height * 5)
+        .setSize(width * 3, height * 3)
         .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
         .setOffset(-15, -30)
         .setName("ship")

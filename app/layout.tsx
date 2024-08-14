@@ -18,10 +18,11 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  //for production
+  // For production
   console.log = () => {};
   console.error = () => {};
-  console.debug = () => {};
+  console.debug = () => { };
+  
   return (
     <html lang="en">
       <body>

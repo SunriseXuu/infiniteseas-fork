@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
@@ -13,8 +13,10 @@ import { getCombatShipBasedLoots, suiCombatInfo } from "@/actions/combat.action"
 import { suiRosterInfo, suiShipInfo } from "@/actions/ship.action";
 import { waitForReceipt } from "@/actions/system.action";
 
-import { useGlobalContext } from "@/context/GlobalContext";
 import { transferErrIntoReadableMsg, formatInventory } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
+
+import { useGlobalContext } from "@/context/GlobalContext";
 import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID } from "@/constant";
 import { ICollidedShip } from "@/interface";
 
@@ -36,9 +38,11 @@ export default function CombatResultForm({
   const [combatResultFlag, setCombatResultFlag] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);
 
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { txLock, currentPlayerId, playerRosters, toggleTxLock, refetchPlayer } = useGlobalContext();
+  const { txLock, playerRosters, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   // Init combat results
   useEffect(() => {
@@ -140,7 +144,7 @@ export default function CombatResultForm({
 
   // Choice 0 means to cancel collect, 1 means to collect
   async function takeLootAction(choice: 0 | 1) {
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentAccount) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
@@ -148,6 +152,8 @@ export default function CombatResultForm({
 
     try {
       const tx = new Transaction();
+
+      tx.setSender(currentAccount.address);
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::ship_battle_aggregate::take_loot`,
@@ -163,6 +169,7 @@ export default function CombatResultForm({
         ],
       });
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

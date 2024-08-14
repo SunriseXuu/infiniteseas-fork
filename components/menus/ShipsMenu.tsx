@@ -304,7 +304,7 @@ export default function ShipsMenu({
                     <div
                       key={data.id}
                       className={`flex justify-center items-center text-white text-xl cursor-pointer bg-frame-roster bg-center bg-no-repeat bg-[length:100%_100%] px-8 py-2 ${
-                        currentTag === data.id && "!text-red-600"
+                        currentTag === data.id && "!text-red-400"
                       }`}
                       onClick={() => setCurrentTag(data.id)}
                     >
@@ -434,15 +434,16 @@ export default function ShipsMenu({
                 </div>
 
                 {rosterToRender().length > 0 && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
-                  <div className="flex justify-between items-center gap-2">
+                  <div className="flex justify-between items-center">
                     <div>
                       {rosterToRender()[0].status === ROSTER_STATUS.DESTROYED && (
-                        <span className="text-red-500 font-bold p-2 text-right text-xl bg-black/90">
-                          Oops !!!, Your Roster is destroyed by enemy roster.
+                        <span className="text-red-400 font-bold p-2 text-right text-xl bg-black/90">
+                          Oops, Your Roster is destroyed by enemy roster!
                         </span>
                       )}
                     </div>
-                    <div>
+
+                    <div className="flex items-center gap-2">
                       <SortRosterForm rosterId={playerRosters[currentTag].id_} newRosterShipIds={shipIdsOrder} />
 
                       <button
@@ -624,7 +625,7 @@ export default function ShipsMenu({
 
       {/* Sailing confirmation menu */}
       {sailingFlag && playerRosters.length > 0 && [1, 2, 3, 4].includes(currentTag) && (
-        <SailingForm getRosterPosition={getRosterPosition} roster={playerRosters[currentTag]} endSail={endSail} />
+        <SailingForm roster={playerRosters[currentTag]} endSail={endSail} getRosterPosition={getRosterPosition} />
       )}
     </>
   );

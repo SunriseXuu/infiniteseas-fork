@@ -1,14 +1,12 @@
 "use server";
 
-import { SuiClient } from "@mysten/sui/client";
 import axios from "axios";
 
 import { suiRosterInfo } from "@/actions/ship.action";
 import { suiCombatInfo } from "@/actions/combat.action";
 
-import { INDEXER_BASE_URL, MAP, MVMT_DEVNET_JSON_RPC } from "@/constant";
-
-const client = new SuiClient({ url: MVMT_DEVNET_JSON_RPC });
+import { client } from "@/utils/sui.client";
+import { INDEXER_BASE_URL, MAP } from "@/constant";
 
 export async function suiPlayerInfo({ playerId }: { playerId: string }) {
   const player = await client.getObject({ id: playerId, options: { showContent: true } });
@@ -122,8 +120,16 @@ export async function getNewPlayerProcessAndRosterIds({ createdIds }: { createdI
 }
 
 // Get the NFT of the given player
-export async function getPlayerNft({ owner }: { owner: string }) {
+export async function getNftByOwner({ owner }: { owner: string }) {
   const { data } = await axios.get(`${INDEXER_BASE_URL}/Avatars?owner=${owner}`);
+
+  if (data.length === 0) return;
+  return data[0];
+}
+
+// Get the NFT of its objectId
+export async function getNftById({ nftId }: { nftId: string }) {
+  const { data } = await axios.get(`${INDEXER_BASE_URL}/Avatars?id=${nftId}`);
 
   if (data.length === 0) return;
   return data[0];

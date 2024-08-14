@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
-import { useCurrentAccount, useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
@@ -11,8 +11,10 @@ import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
 
-import { useGlobalContext } from "@/context/GlobalContext";
 import { calculateTimeLeftInSec, transferErrIntoReadableMsg, formatTimeFromSec } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
+
+import { useGlobalContext } from "@/context/GlobalContext";
 import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
 
 export default function EnergyFaucetForm() {
@@ -21,9 +23,10 @@ export default function EnergyFaucetForm() {
   const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { txLock, currentPlayerId, toggleTxLock, refetchEnergy } = useGlobalContext();
+  const { txLock, toggleTxLock, refetchEnergy } = useGlobalContext();
 
   const initTimeLeft = useCallback(async () => {
     if (!currentAccount) return;
@@ -55,7 +58,7 @@ export default function EnergyFaucetForm() {
 
   async function claimAction() {
     if (pending) return;
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentAccount) return toast.error("Please login first!");
     if (timeLeftInSec > 0) return toast.error(`You can only claim this after ${formatTimeFromSec(timeLeftInSec)}.`);
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
@@ -65,11 +68,14 @@ export default function EnergyFaucetForm() {
     try {
       const tx = new Transaction();
 
+      tx.setSender(currentAccount.address);
+
       tx.moveCall({
         target: `${FAUCET_PACKAGE_ID}::energy_faucet::request_a_drop`,
         arguments: [tx.object(ENERGY_FAUCET), tx.object("0x6")],
       });
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 
@@ -97,7 +103,7 @@ export default function EnergyFaucetForm() {
 
   return (
     <>
-      {currentPlayerId && (
+      {currentAccount && (
         <div className="text-white flex flex-col items-center z-40" onClick={claimAction}>
           <button
             className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-lg px-4 py-2 gap-2 z-10"

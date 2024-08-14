@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import { Transaction } from "@mysten/sui/transactions";
-import { useSignAndExecuteTransaction } from "@mysten/dapp-kit";
+import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import { EventBus } from "@/game/EventBus";
@@ -22,15 +22,17 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
 import { transferErrIntoReadableMsg, formatSui } from "@/utils/tools";
+import { client } from "@/utils/sui.client";
+
 import { MAIN_PACKAGE_ID } from "@/constant";
-import { ISailCost } from "@/interface";
+import { IRoster, ISailCost } from "@/interface";
 
 export default function SailingForm({
   roster,
   endSail,
   getRosterPosition,
 }: {
-  roster: any;
+  roster: IRoster;
   endSail: (closeShipsMenu?: boolean) => void;
   getRosterPosition: (rosterId: string) => {
     x: number;
@@ -41,6 +43,8 @@ export default function SailingForm({
   const [calculating, setCalculating] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);
 
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   const { txLock, currentPlayerId, energyObjectIds, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
@@ -50,6 +54,10 @@ export default function SailingForm({
 
   useEffect(() => {
     if (!sailDestinationCoordinate) return;
+    const displacement = Math.sqrt(
+      Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.x, sailDestinationCoordinate.x), 2) +
+        Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.y, sailDestinationCoordinate.y), 2)
+    );
 
     // Calculate sail Costing
     (async () => {
@@ -74,7 +82,7 @@ export default function SailingForm({
 
   async function sailAction() {
     if (sailCostAndDuration.durationLeft === 0) return;
-    if (!currentPlayerId) return toast.error("Please login first!");
+    if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
     setPending(true);
@@ -88,9 +96,9 @@ export default function SailingForm({
 
       const tx = new Transaction();
 
-      if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
+      tx.setSender(currentAccount.address);
 
-      tx.setGasBudget(11000000);
+      if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
 
       tx.moveCall({
         target: `${MAIN_PACKAGE_ID}::roster_service::set_sail`,
@@ -108,6 +116,7 @@ export default function SailingForm({
         ],
       });
 
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 
@@ -182,6 +191,7 @@ export default function SailingForm({
               <div
                 className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
                 onClick={() => {
+                  EventBus.emit(GameEventType.ToggleInteraction, true);
                   EventBus.emit(GameEventType.CallToDiscardSailing);
                   setSailDestinationCoordinate(null);
                 }}
