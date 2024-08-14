@@ -14,7 +14,6 @@ export default async function page() {
   const islandsInfo = await suixAllIslandsInfo();
   //get redis cache data for rosters
   const rosters= await  getAllKeysAndValues() as IRoster[];
- console.log({rosters});
  
   return <GameWindow islandsInfo={islandsInfo} rosters={rosters} />;
 }

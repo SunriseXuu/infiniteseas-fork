@@ -3,10 +3,10 @@
 import { IRoster } from "@/interface";
 import Redis from 'ioredis';
 
-const redis = new Redis()
 
 // And publishing messages to the Upstash Redis database with the current timestamp
 export async function publishData(roster: IRoster) {
+  const redis = new Redis()
   "use server";
   console.log("data published");
 
@@ -21,15 +21,18 @@ export async function publishData(roster: IRoster) {
 }
 
 export async function setCache(key: string, data: object) {
+  const redis = new Redis()
   return await redis.set(key, JSON.stringify(data));
 }
 
 export async function getCache(key: string) {
+  const redis = new Redis()
   const cachedData = await redis.get(key);
   return cachedData ? JSON.parse(cachedData) as IRoster : null
 }
 
 export async function getAllKeysAndValues() {
+  const redis = new Redis()
   const results = [];
   let cursor = 0;
 

@@ -6,6 +6,7 @@ export const dynamic = 'force-dynamic'
 
 // Use ioredis to subscribe
 import Redis from 'ioredis'
+import { NextRequest } from 'next/server';
 
 // Define the key to listen and publish messages to
 const setKey = 'rosters'
@@ -13,27 +14,34 @@ const setKey = 'rosters'
 // Create a redis subscriber
 const redisSubscriber = new Redis();
 
-export async function GET() {
+export async function GET(req: NextRequest) {
   const encoder = new TextEncoder()
   // Create a stream
-  const customReadable = new ReadableStream({
-    start(controller) {
-      // Subscribe to Redis updates for the key: "rosters"
-      // In case of any error, just log it
-      redisSubscriber.subscribe(setKey)
-      // Listen for new posts from Redis
-      redisSubscriber.on('message', (channel, message) => {
-        // Send data with the response in the SSE format
-        // Only send data when the channel message is reeived is same as the message is published to
-        if (channel === setKey) controller.enqueue(encoder.encode(`data: ${message}\n\n`))
-      })
-      redisSubscriber.on('end', () => {
-        controller.close()
-      })
-    },
+  const responseStream = new TransformStream();
+  const writer = responseStream.writable.getWriter();
+  
+  // Subscribe to Redis updates for the key: "rosters"
+  // In case of any error, just log it
+  redisSubscriber.subscribe(setKey)
+  // Listen for new posts from Redis
+  redisSubscriber.on('message', (channel, message) => {
+    // Send data with the response in the SSE format
+    // Only send data when the channel message is reeived is same as the message is published to
+    if (channel === setKey) writer.write(encoder.encode(`data: ${message}\n\n`))
   })
+  
+  redisSubscriber.on('end', () => {
+    writer.close()
+  })
+
+  req.signal.onabort = async() => {
+    console.log("Aborted: closing writer.");
+      await writer.ready;
+      await writer.close();
+  };
+
   // Return the stream and try to keep the connection alive
-  return new Response(customReadable, {
+  return new Response(responseStream.readable, {
     // Set headers for Server-Sent Events (SSE) / stream from the server
     headers: {
       Connection: 'keep-alive',

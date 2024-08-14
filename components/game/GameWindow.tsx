@@ -35,7 +35,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const router = useRouter();
 
   // Contexts
-  const { currentPlayerId, currentPlayerInfo, playerRosters } = useGlobalContext();
+  const { currentPlayerId, currentPlayerInfo, playerRosters, refetchPlayer, refetchEnergy } = useGlobalContext();
   const { setSailDestinationCoordinate, setCollidedRosters, gameRef } = useGameContext();
 
   // Connection hook
@@ -132,23 +132,28 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const connectToStream = () => {
     // Connect to /api/stream as the SSE API source
     const eventSource = new EventSource('/api/stream')
-    eventSource.addEventListener('message', (event) => {
+    eventSource.onmessage = async(event) => {
       // Parse the data received from the stream into JSON
       // Add it the list of messages seen on the page
       console.log("new data", event.data);
       
       const rosterUpdatedData = JSON.parse(event.data)
-      const rosterIndex = rosters.findIndex((item) => item.id_ === rosterUpdatedData.id);
-      if (rosterIndex !== -1) rosters[rosterIndex] = rosterUpdatedData;
-      else rosters.push(rosterUpdatedData);
-    })
+      const rosterIndex = rostersInfoRef.current.findIndex((item) => item.id_ === rosterUpdatedData.id);
+      if (rosterIndex !== -1) rostersInfoRef.current[rosterIndex] = rosterUpdatedData;
+      else rostersInfoRef.current.push(rosterUpdatedData);
+
+      //additionally fetch player again if he is  connected from more than one device then need to sync offgame data too
+      await refetchPlayer();
+      await refetchEnergy();
+    }
     // In case of any error, close the event source
     // So that it attempts to connect again
-    eventSource.addEventListener('error', () => {
+    eventSource.onerror = () => {
       eventSource.close()
       setTimeout(connectToStream, 1)
-    })
+    }
     // As soon as SSE API source is closed, attempt to reconnect
+    eventSource.addEventListener('close', () => setTimeout(connectToStream, 1))
     return eventSource
   }
   
@@ -159,7 +164,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     return () => {
       eventSource.close()
     }
-  })
+  }, [])
 
   // Menus toggler
   useEffect(() => {
