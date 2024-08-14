@@ -10,7 +10,9 @@ import AppLoading from "@/components/ui/AppLoading";
 import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
 
 import { getNftById } from "@/actions/player.action";
-import { getPointsPairs } from "@/actions/quest.action";
+import { getPointsPairsForFaucet } from "@/actions/quest.action";
+
+import { truncateString } from "@/utils/tools";
 
 export default function Page() {
   const [rankList, setRankList] = useState<any[]>([]);
@@ -23,15 +25,21 @@ export default function Page() {
     (async () => {
       setLeaderboardPending(true);
 
-      const pairs = await getPointsPairs();
+      const pairs = await getPointsPairsForFaucet();
       const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
       const rankings = await Promise.all(
-        sortedPairs.map(async ({ nft_id: nftId, playerName, totalRewardPoints }, index) => {
+        sortedPairs.map(async ({ nft_id: nftId, wallet, playerName, totalRewardPoints }, index) => {
           if (index < 3 && nftId) {
             const nft = await getNftById({ nftId });
-            return { avatarUrl: nft && nft.imageUrl ? nft.imageUrl : undefined, playerName, points: totalRewardPoints };
+            return {
+              avatarUrl: nft && nft.imageUrl ? nft.imageUrl : undefined,
+              nftId,
+              wallet,
+              playerName,
+              points: totalRewardPoints,
+            };
           }
-          return { playerName, points: totalRewardPoints };
+          return { nftId, wallet, playerName, points: totalRewardPoints };
         })
       );
       setRankList(rankings);
@@ -81,17 +89,16 @@ export default function Page() {
                 target="_blank"
                 className="w-64 h-16 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
               >
-                <Image src="/frontend/onboarding/mvmt.png" alt="mvmt-logo" width={42} height={42} priority />
-                <span className="text-xl leading-none mt-1">GLAIM MOVE</span>
+                <Image
+                  className="rounded-full"
+                  src="/frontend/onboarding/mvmt.png"
+                  alt="mvmt-logo"
+                  width={36}
+                  height={36}
+                  priority
+                />
+                <span className="text-xl leading-none mt-1">CLAIM MOVE</span>
               </Link>
-              {/* <button
-                className="w-64 h-16 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
-                type="button"
-                onClick={claimMove}
-              >
-                <Image src="/frontend/onboarding/mvmt.png" alt="mvmt-logo" width={42} height={42} priority />
-                <span className="text-xl leading-none mt-1">GLAIM MOVE</span>
-              </button> */}
 
               <EnergyOnboardingForm />
             </div>
@@ -117,14 +124,17 @@ export default function Page() {
                   {rankList && rankList.length > 0 && (
                     <div className="flex items-center gap-1">
                       <Image
+                        className="rounded-full"
                         src={rankList[0].avatarUrl ? rankList[0].avatarUrl : "/frontend/icon/avatar.png"}
                         alt="avatar-img"
                         width={42}
                         height={42}
                         priority
                       />
-
-                      <h2 className="text-3xl font-bold">{rankList[0].playerName}</h2>
+                      {/* Change this back to rankList[0].playerName */}
+                      <h2 className="text-3xl font-bold">
+                        {truncateString(rankList[0].nftId ? rankList[0].nftId : rankList[0].wallet)}
+                      </h2>
                     </div>
                   )}
                 </div>
@@ -143,14 +153,17 @@ export default function Page() {
                       {rankList && rankList.length > 1 && (
                         <div className="flex items-center gap-1">
                           <Image
-                            src={rankList[1].avatarUrl ? rankList[10].avatarUrl : "/frontend/icon/avatar.png"}
+                            className="rounded-full"
+                            src={rankList[1].avatarUrl ? rankList[1].avatarUrl : "/frontend/icon/avatar.png"}
                             alt="avatar-img"
                             width={24}
                             height={24}
                             priority
                           />
-
-                          <h3 className="text-xl font-bold">{rankList[1].playerName}</h3>
+                          {/* Change this back to rankList[1].playerName */}
+                          <h3 className="text-xl font-bold">
+                            {truncateString(rankList[1].nftId ? rankList[1].nftId : rankList[1].wallet)}
+                          </h3>
                         </div>
                       )}
                     </div>
@@ -169,13 +182,17 @@ export default function Page() {
                       {rankList && rankList.length > 2 && (
                         <div className="flex items-center gap-1">
                           <Image
+                            className="rounded-full"
                             src={rankList[2].avatarUrl ? rankList[2].avatarUrl : "/frontend/icon/avatar.png"}
                             alt="avatar-img"
                             width={24}
                             height={24}
                             priority
                           />
-                          <h3 className="text-xl font-bold">{rankList[2].playerName}</h3>
+                          {/* Change this back to rankList[2].playerName */}
+                          <h3 className="text-xl font-bold">
+                            {truncateString(rankList[2].nftId ? rankList[2].nftId : rankList[2].wallet)}
+                          </h3>
                         </div>
                       )}
                     </div>
@@ -208,7 +225,8 @@ export default function Page() {
 
           <div className="flex justify-between items-center border-b-[1px] border-b-yellow-600 text-lg px-8 py-3">
             <p>Ranking</p>
-            <p>Player</p>
+            {/* Change back this to Player */}
+            <p>NFT/Address</p>
             <p>Points</p>
           </div>
 
@@ -220,7 +238,8 @@ export default function Page() {
                   className="w-full flex justify-between items-center border-b-[1px] border-b-yellow-600 px-12 py-3"
                 >
                   <p>{index + 1}</p>
-                  <p>{rank.playerName}</p>
+                  {/* Change this back to rank.playerName */}
+                  <p>{truncateString(rank.nftId ? rank.nftId : rank.wallet)}</p>
                   <p>{rank.points}</p>
                 </div>
               ))

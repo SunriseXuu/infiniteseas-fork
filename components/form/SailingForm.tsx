@@ -72,13 +72,7 @@ export default function SailingForm({
       setSailCostAndDuration(durationAndCost);
       setCalculating(false);
     })();
-  }, [
-    roster.shipsCount,
-    roster.speed,
-    roster.updatedCoordinates.x,
-    roster.updatedCoordinates.y,
-    sailDestinationCoordinate,
-  ]);
+  }, [roster, sailDestinationCoordinate]);
 
   async function sailAction() {
     if (sailCostAndDuration.durationLeft === 0) return;

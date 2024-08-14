@@ -58,7 +58,7 @@ export default function ActionQueue() {
           const action = "Sailing";
           const resource = `Roster ${index}`;
 
-          const timeLeft = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
+          const timeLeft = calculateTimeLeftInSec(roster.setSailAt, roster.durationLeft);
 
           return {
             ...roster,
@@ -105,7 +105,7 @@ export default function ActionQueue() {
               <span className="text-zinc-400 line-clamp-1">Sailing</span>
               <span className="text-white line-clamp-1">{data.resource}</span>
               <div className="flex items-center gap-1">
-                <Countdown initialCount={data.timeLeft} startedAt={data.coordinatesUpdatedAt} />
+                <Countdown initialCount={data.timeLeft} startedAt={data.setSailAt} />
                 <span className="text-zinc-400 line-clamp-1">Left</span>
               </div>
             </div>

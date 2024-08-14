@@ -78,7 +78,7 @@ export default function IslandTopbar({
         <div className="flex items-center gap-2">
           {!avatarPending ? (
             <Image
-              className={avatarUrl ? "rounded-full" : ""}
+              className="rounded-full"
               src={avatarUrl ? avatarUrl : "/frontend/icon/avatar.png"}
               alt="avatar-icon"
               width={48}

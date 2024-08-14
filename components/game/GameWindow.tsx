@@ -207,7 +207,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   function updateSailing() {
     rosters.forEach((roster) => {
       if (!roster.targetCoordinates) return null;
-      const timeLeftToSail = calculateTimeLeftInSec(roster.coordinatesUpdatedAt, roster.durationLeft);
+      const timeLeftToSail = calculateTimeLeftInSec(roster.setSailAt, roster.durationLeft);
       if (!timeLeftToSail) {
         const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
         if (!gameRoster) return;
@@ -325,6 +325,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
     setIslandTopbarFlag(false);
   }
 
+  // Check if the player is connected and has a player objectId
   if (connectionStatus !== "connected" || !currentPlayerId) {
     router.replace("/");
     return null;

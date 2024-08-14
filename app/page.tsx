@@ -7,7 +7,7 @@ import dynamic from "next/dynamic";
 import ContactButtons from "@/components/shared/ContactButtons";
 import AppLoading from "@/components/ui/AppLoading";
 import NoWalletMenu from "@/components/menus/NoWalletMenu";
-import ConnectWalletForm from "@/components/form/ConnectWalletForm";
+// import ConnectWalletForm from "@/components/form/ConnectWalletForm";
 import Link from "next/link";
 
 const CreatePlayerForm = dynamic(() => import("@/components/form/CreatePlayerForm"), { ssr: false });
@@ -52,13 +52,14 @@ export default function Page() {
         <div className="w-1/3 absolute top-3/4 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center font-bold gap-6 z-40">
           {!pending ? (
             <>
-              <ConnectWalletForm
+              {/* Comment when faucet prod time */}
+              {/* <ConnectWalletForm
                 handleNoWallet={(code: string) => {
                   if (code === "NO_WALLET") setNoWalletMenuFlag(true);
                 }}
                 handleNewPlayer={() => setNewPlayerMenuFlag(true)}
                 handlePending={(flag) => setPending(flag)}
-              />
+              /> */}
 
               <Link
                 href="/faucet"
