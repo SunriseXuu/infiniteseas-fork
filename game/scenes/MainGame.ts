@@ -81,16 +81,15 @@ export class MainGame extends Phaser.Scene {
       frameWidth: 34,
       frameHeight: 34,
     });
-    this.load.audio("background-music", [
-      "assets/audio/Pirate-1.mp3",
-      "assets/audio/Pirate-2.mp3",
-      "assets/audio/Pirate-3.mp3",
-      "assets/audio/Pirate-4.mp3",
-      "assets/audio/Pirate-5.mp3",
-      "assets/audio/Pirate-6.mp3",
-      "assets/audio/Pirate-7.mp3",
-      "assets/audio/Pirate-8.mp3",
-    ]);
+    this.load.audio("background-music-0", "assets/audio/Pirate-1.mp3")
+    this.load.audio("background-music-1", "assets/audio/Pirate-2.mp3",);
+    this.load.audio("background-music-2", "assets/audio/Pirate-3.mp3",);
+    this.load.audio("background-music-3", "assets/audio/Pirate-4.mp3",);
+    this.load.audio("background-music-4", "assets/audio/Pirate-5.mp3",);
+    this.load.audio("background-music-5", "assets/audio/Pirate-6.mp3",);
+    this.load.audio("background-music-6", "assets/audio/Pirate-7.mp3",);
+    this.load.audio("background-music-7", "assets/audio/Pirate-8.mp3",);
+    
     this.load.atlas("big-boat-ship", "assets/images/ships/big-boat-ship.png", "assets/images/ships/big-boat-ship.json");
     this.load.atlas(
       "medium-boat-ship",
@@ -181,6 +180,7 @@ export class MainGame extends Phaser.Scene {
     createInputs(this);
     this.fullScreenManager = new FullScreenManager(this);
     this.audioManager = new AudioManager(this);
+    this.sound.pauseOnBlur = false;
 
     //add collision
     this.physics.add.collider(this.shipsGroup, this.islandsGroup, (Object1, Object2) =>
