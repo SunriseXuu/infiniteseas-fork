@@ -190,7 +190,7 @@ export class MainGame extends Phaser.Scene {
       this.handleShipToShipCollision(Object1 as Ship, Object2 as Ship)
     );
 
-    // Force game resize event to fix clicking on Safari mobile devices
+    // Force game resize event to fix clicking on Safari mobile devicesrosterUpdatedData
     this.scale.resize(this.scale.gameSize.width, this.scale.gameSize.height);
   }
 
@@ -296,20 +296,22 @@ export class MainGame extends Phaser.Scene {
   }
 
   createIsland(x: number, y: number, width: number, height: number, occupied: boolean, onClick: () => void) {
-    const island = this.add
-      .island(x, y, "island")
-      .setSize(width / SCALING_FACTOR, height / SCALING_FACTOR)
-      .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
-      .setInteractive({ useHandCursor: true })
-      .on("pointerdown", (pointer: any) => {
-        if (pointer.leftButtonDown()) {
-          onClick();
-          console.log("island", getWorldCoordinate(island.x, island.y));
-        }
-      });
-    if (occupied) island.toggleIslandGlow(true);
-    this.pathfinding.addRect(x, y, width / SCALING_FACTOR, height / SCALING_FACTOR);
-    return island;
+    let island = this.islandsGroup.getChildren().find(island => (island as Island).x === x && (island as Island).y === y) as Island;
+    if(island) island.destroy();
+    island = this.add
+   .island(x, y, "island")
+   .setSize(width / SCALING_FACTOR, height / SCALING_FACTOR)
+   .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
+   .setInteractive({ useHanrosterUpdatedDatadCursor: true })
+   .on("pointerdown", (pointer: any) => {
+     if (pointer.leftButtonDown()) {
+       onClick();
+       console.log("island", getWorldCoordinate(island.x, island.y));
+     }
+   });
+   this.pathfinding.addRect(x, y, width / SCALING_FACTOR, height / SCALING_FACTOR);
+   if (occupied) island.toggleIslandGlow(true);
+   return island;
   }
 
   turnOffIslandGlow(x: number, y: number) {
