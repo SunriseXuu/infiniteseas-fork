@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
 import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
@@ -28,22 +28,22 @@ export default function EnergyFaucetForm() {
 
   const { txLock, toggleTxLock, refetchEnergy } = useGlobalContext();
 
-  const initTimeLeft = useCallback(async () => {
-    if (!currentAccount) return;
+  const initTimeLeft = async (address: string) => {
     setPending(true);
-
-    const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: currentAccount.address });
+  
+    const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: address });
     const timeInSec = calculateTimeLeftInSec(grantedAt, (60 * 60 * 24).toString());
 
     setStartedAt(grantedAt);
     setTimeLeftInSec(timeInSec);
 
     setPending(false);
-  }, [currentAccount]);
+  }
 
   useEffect(() => {
-    initTimeLeft();
-  }, [initTimeLeft]);
+    if (!currentAccount) return;
+    initTimeLeft(currentAccount.address);
+  }, [currentAccount])
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -82,7 +82,7 @@ export default function EnergyFaucetForm() {
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
-        await initTimeLeft();
+        await initTimeLeft(currentAccount.address);
         await refetchEnergy();
 
         toast.custom(<TxToast title="50 ENERGY token claimed!" digest={digest} />);

@@ -266,7 +266,7 @@ export default function GameWindow() {
   }, [gameRef?.scene, rostersInfo]);
 
   // Initial setup
-  useLayoutEffect(() => {
+  useEffect(() => {
     // Initiate the first call to connect to SSE API
     const eventSource = connectToStream();
 
@@ -280,7 +280,7 @@ export default function GameWindow() {
     return () => {
       eventSource.close();
     };
-  });
+  }, []);
 
   // Watcher to update currentPlayerInfo reference when it changes
   useEffect(() => {

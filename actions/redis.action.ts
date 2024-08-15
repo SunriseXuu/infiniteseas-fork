@@ -15,10 +15,7 @@ export async function publishData(roster: IRoster) {
 
   await redis.publish(
     "rosters",
-    JSON.stringify({
-      date: new Date().toString(),
-      data: JSON.stringify(roster),
-    })
+    JSON.stringify(roster),
   );
   await setCache(roster.id_, roster);
 }
