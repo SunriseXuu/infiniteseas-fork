@@ -11,7 +11,6 @@ const redis = new Redis({
 
 // And publishing messages to the Upstash Redis database with the current timestamp
 export async function publishData(roster: IRoster) {
-  "use server";
   console.log("data published");
 
   await redis.publish(
