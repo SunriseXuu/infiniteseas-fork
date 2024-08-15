@@ -1,3 +1,6 @@
+import { getFullnodeUrl } from "@mysten/sui/client";
+
+export const SUI_TESTNET_JSON_RPC = getFullnodeUrl("testnet");
 export const MVMT_DEVNET_JSON_RPC = "https://devnet.baku.movementlabs.xyz/";
 export const INDEXER_BASE_URL = "http://ec2-34-213-40-58.us-west-2.compute.amazonaws.com:8091/api";
 export const QUEST_BASE_URL = "http://34.83.252.6:3001";
