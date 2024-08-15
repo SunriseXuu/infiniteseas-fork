@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ConnectModal, useCurrentAccount } from "@mysten/dapp-kit";
+import { ConnectModal, useCurrentAccount, useDisconnectWallet } from "@mysten/dapp-kit";
 
 import ContactButtons from "@/components/shared/ContactButtons";
 import AppLoading from "@/components/ui/AppLoading";
@@ -20,6 +20,7 @@ export default function Page() {
   const [open, setOpen] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
+  const { mutate: disconnect } = useDisconnectWallet();
 
   useEffect(() => {
     (async () => {
@@ -271,18 +272,31 @@ export default function Page() {
           <span className="text-white text-lg leading-none mt-1">GO BACK</span>
         </Link>
 
-        <ConnectModal
-          trigger={
-            <button
-              className="w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
-              type="button"
-            >
-              <span className="text-white text-lg leading-none mt-1">CONNECT</span>
-            </button>
-          }
-          open={open}
-          onOpenChange={(isOpen) => setOpen(isOpen)}
-        />
+        {!currentAccount ? (
+          <ConnectModal
+            trigger={
+              <button
+                className="w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
+                type="button"
+              >
+                <span className="text-white text-lg leading-none mt-1">CONNECT</span>
+              </button>
+            }
+            open={open}
+            onOpenChange={(isOpen) => setOpen(isOpen)}
+          />
+        ) : (
+          <button
+            className="w-44 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
+            type="button"
+            onClick={() => {
+              disconnect();
+              setOpen(false);
+            }}
+          >
+            <span className="text-white text-lg leading-none mt-1">DISCONNECT</span>
+          </button>
+        )}
       </div>
 
       <ContactButtons />
