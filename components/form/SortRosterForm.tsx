@@ -42,7 +42,7 @@ export default function SortRosterForm({
 
     try {
       const tx = new Transaction();
-      
+
       tx.setSender(currentAccount.address);
 
       const targetPositions = bcs
