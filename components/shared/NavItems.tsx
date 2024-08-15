@@ -7,7 +7,7 @@ import Leaderboard from "@/components/shared/Leaderboard";
 import EnergyFaucetForm from "@/components/form/EnergyFaucetForm";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { PLAY_NORMAL_CLICK } from "./audio";
+import { PLAY_BUTTON_CLICK_SOUND } from "./audio";
 
 export default function NavItems({
   getCombatHistoryClicked,
@@ -45,7 +45,10 @@ export default function NavItems({
           width={50}
           height={50}
           priority
-          onClick={() => setLeaderBoardFlag(true)}
+          onClick={() => {
+            PLAY_BUTTON_CLICK_SOUND();
+            setLeaderBoardFlag(true);
+          }}
         />
         <Image
           className="cursor-pointer"
@@ -54,7 +57,10 @@ export default function NavItems({
           width={50}
           height={50}
           priority
-          onClick={getCombatHistoryClicked}
+          onClick={() => {
+            PLAY_BUTTON_CLICK_SOUND();
+            getCombatHistoryClicked();
+          }}
         />
         <Image
           className="cursor-pointer"
@@ -63,7 +69,10 @@ export default function NavItems({
           width={50}
           height={50}
           priority
-          onClick={getDailyQuestsClicked}
+          onClick={() => {
+            PLAY_BUTTON_CLICK_SOUND();
+            getDailyQuestsClicked();
+          }}
         />
         <Image
           className="cursor-pointer"
@@ -72,7 +81,10 @@ export default function NavItems({
           width={50}
           height={50}
           priority
-          onClick={getNewbieQuestsClicked}
+          onClick={() => {
+            PLAY_BUTTON_CLICK_SOUND();
+            getNewbieQuestsClicked();
+          }}
         />
       </div>
 
@@ -101,7 +113,7 @@ export default function NavItems({
           height={160}
           priority
           onClick={() => {
-            PLAY_NORMAL_CLICK();
+            PLAY_BUTTON_CLICK_SOUND();
             getIslandCardClicked();
           }}
         />
@@ -112,7 +124,10 @@ export default function NavItems({
           width={110}
           height={160}
           priority
-          onClick={getShipsCardClicked}
+          onClick={() => {
+            PLAY_BUTTON_CLICK_SOUND();
+            getShipsCardClicked();
+          }}
         />
       </div>
     </>

@@ -16,6 +16,7 @@ import { client } from "@/utils/sui.client";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ITEM_CREATION_MINING, ITEM_CREATION_WOODING, ITEM_PRODUCTION_FARMING, MAIN_PACKAGE_ID } from "@/constant";
+import { PLAY_COTTON_MINING_SOUND, PLAY_METAL_MINING_SOUND, PLAY_WOOD_MINING_SOUND } from "../shared/audio";
 
 export default function StartProductForm({
   productType,
@@ -69,6 +70,7 @@ export default function StartProductForm({
       functionName = "start_creation";
       skillProcessId = miningProcess.id_;
       itemFormulaId = ITEM_CREATION_MINING;
+      PLAY_METAL_MINING_SOUND();
     }
 
     // If the player does wood cutting
@@ -84,6 +86,7 @@ export default function StartProductForm({
       functionName = "start_creation";
       skillProcessId = woodCuttingProcess.id_;
       itemFormulaId = ITEM_CREATION_WOODING;
+      PLAY_WOOD_MINING_SOUND();
     }
 
     // If the player does seed farming
@@ -99,6 +102,7 @@ export default function StartProductForm({
 
       functionName = "start_production";
       itemFormulaId = ITEM_PRODUCTION_FARMING;
+      PLAY_COTTON_MINING_SOUND();
     }
 
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");

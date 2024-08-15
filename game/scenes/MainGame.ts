@@ -217,7 +217,7 @@ export class MainGame extends Phaser.Scene {
   handleShipToShipCollision(ship1: Ship, ship2: Ship) {
     //For displacement of Environment ship out of the other Environment ship collision
     //Also if they are at same position move them apart
-    if ((ship1.isEnvironmentShip && ship2.isEnvironmentShip) || (this.isColliding.get(getUniqueId(ship1?.id, ship2?.id)) && (ship1.curve?.tween?.isPaused() === undefined || ship1.curve?.tween?.isPaused() === true) && (ship2.curve?.tween?.isPaused() === undefined || ship2.curve?.tween?.isPaused() === true))) {
+    if ((ship1.isEnvironmentShip && ship2.isEnvironmentShip) || (this.isColliding.get(getUniqueId(ship1?.id, ship2?.id)) && (ship1.curve?.tween?.isPaused() === undefined || ship1.curve?.tween?.isPaused() || ship1.curve?.tween?.isFinished()) && (ship2.curve?.tween?.isPaused() === undefined || ship2.curve?.tween?.isPaused() || ship2.curve?.tween?.isFinished()))) {
       const dirX = ship2.x - ship1.x;
       const dirY = ship2.y - ship1.y;
       const maxPenetration = 1;
@@ -239,7 +239,7 @@ export class MainGame extends Phaser.Scene {
     }
 
     //For battle trigger in Frontend with some delay
-    if (this.time.now - this.updateLoopStartTimestamp > 10000) {
+    if (this.time.now - this.updateLoopStartTimestamp > 5000) {
       if (ship1.id === ship2.id) return;
       this.makeBattleRequest(ship1, ship2);
     }
@@ -302,7 +302,7 @@ export class MainGame extends Phaser.Scene {
    .island(x, y, "island")
    .setSize(width / SCALING_FACTOR, height / SCALING_FACTOR)
    .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
-   .setInteractive({ useHanrosterUpdatedDatadCursor: true })
+   .setInteractive({ useHandCursor: true })
    .on("pointerdown", (pointer: any) => {
      if (pointer.leftButtonDown()) {
        onClick();

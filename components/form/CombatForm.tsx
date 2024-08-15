@@ -24,16 +24,15 @@ import { client } from "@/utils/sui.client";
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { IRoster } from "@/interface";
 import { publishBattleResultToRedis } from "@/actions/combat.action";
+import { PLAY_BATTLE_1_SOUND } from "../shared/audio";
 
 export default function CombatForm({
   handleAfterCombat,
   handleCloseModal,
-  rosters,
   getRosterPosition,
 }: {
   handleAfterCombat: (combatId: string) => void;
   handleCloseModal: () => void;
-  rosters: IRoster[];
   getRosterPosition: (rosterId: string) => {
     x: number;
     y: number;
@@ -86,8 +85,9 @@ export default function CombatForm({
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
+        PLAY_BATTLE_1_SOUND();
         //publish data to redis
-        publishBattleResultToRedis(created[0].reference.objectId, rosters.find(({id_}) => id_ === collidedRosters.initiatorRosterId)!, rosters.find(({id_}) => id_ === collidedRosters.responderRosterId)!)
+        publishBattleResultToRedis(created[0].reference.objectId, collidedRosters.initiatorRosterId, collidedRosters.responderRosterId)
         await refetchPlayer();
 
         // Fetch updated roster status

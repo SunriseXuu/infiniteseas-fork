@@ -16,6 +16,7 @@ import { client } from "@/utils/sui.client";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
+import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ENERGY_SOUND } from "../shared/audio";
 
 export default function EnergyFaucetForm() {
   const [startedAt, setStartedAt] = useState<string>("");
@@ -82,6 +83,7 @@ export default function EnergyFaucetForm() {
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
+        PLAY_CLAIM_ENERGY_SOUND();
         await initTimeLeft(currentAccount.address);
         await refetchEnergy();
 
@@ -104,7 +106,10 @@ export default function EnergyFaucetForm() {
   return (
     <>
       {currentAccount && (
-        <div className="text-white flex flex-col items-center z-40" onClick={claimAction}>
+        <div className="text-white flex flex-col items-center z-40" onClick={() => {
+          PLAY_BUTTON_CLICK_SOUND();
+          claimAction();
+          }}>
           <button
             className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-lg px-4 py-2 gap-2 z-10"
             type="button"

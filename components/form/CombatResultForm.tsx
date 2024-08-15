@@ -20,6 +20,7 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { ICollidedShip } from "@/interface";
 import { getCache, publishData } from "@/actions/redis.action";
+import { PLAY_LOSER_SOUND, PLAY_WINNER_SOUND } from "../shared/audio";
 
 export default function CombatResultForm({
   combatId,
@@ -84,6 +85,7 @@ export default function CombatResultForm({
 
       // If the current player won as an initiator
       if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 1) {
+        PLAY_WINNER_SOUND();
         setWinnerPlayerId(initiator.owner);
         setLoserPlayerId(responder.owner);
         setYourShips(initiatorShips);
@@ -105,6 +107,7 @@ export default function CombatResultForm({
       }
       // If the current player won as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0) {
+        PLAY_WINNER_SOUND();
         setWinnerPlayerId(responder.owner);
         setLoserPlayerId(initiator.owner);
         setYourShips(responderShips);
@@ -126,6 +129,7 @@ export default function CombatResultForm({
       }
       // If the current player was defeated as an initiator
       else if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 0) {
+        PLAY_LOSER_SOUND();
         setWinnerPlayerId(responder.owner);
         setLoserPlayerId(initiator.owner);
         setYourShips(initiatorShips);
@@ -133,6 +137,7 @@ export default function CombatResultForm({
       }
       // If the current player was defeated as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 1) {
+        PLAY_LOSER_SOUND();
         setWinnerPlayerId(initiator.owner);
         setLoserPlayerId(responder.owner);
         setYourShips(responderShips);

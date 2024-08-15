@@ -33,6 +33,7 @@ import { getAllKeysAndValues } from "@/actions/redis.action";
 import { calculateTimeLeftInSec, formatResource } from "@/utils/tools";
 import { IIsland, IRoster } from "@/interface";
 import { ROSTER_STATUS } from "@/constant";
+import { PLAY_BUTTON_CLICK_SOUND } from "../shared/audio";
 
 export default function GameWindow() {
   const router = useRouter();
@@ -132,6 +133,7 @@ export default function GameWindow() {
   const handleIslandClicked = useCallback(async(x: number, y: number) => {
     setIslandTopbarFlag(true);
     setIslandMenuFlag(false);
+    PLAY_BUTTON_CLICK_SOUND();
 
     const islands = islandsInfo.filter((info) => info.coordinates.x === x && info.coordinates.y === y);
 
@@ -374,19 +376,22 @@ export default function GameWindow() {
     EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
     EventBus.on(GameEventType.InvokeBattleIfPossible, (enemyRosterId: string) => {
       if (currentRosterIds.includes(enemyRosterId)) return toast.error("Clicked your own roster!");
-      const enemyRosterPosition = getRosterPosition(enemyRosterId);
+      const enemyRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", enemyRosterId);
+
 
       currentRosterIds.forEach((ownedRosterId: string) => {
-        const ownedRosterPosition = getRosterPosition(ownedRosterId);
+        const ownedRosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", ownedRosterId);
+        if(ownedRosterPosition && enemyRosterPosition){
         const distance = Math.sqrt(
-          Math.pow(Phaser.Math.Difference(enemyRosterPosition!.x, ownedRosterPosition!.x), 2) +
-            Math.pow(Phaser.Math.Difference(enemyRosterPosition!.y, ownedRosterPosition!.y), 2)
+          Math.pow(Phaser.Math.Difference(enemyRosterPosition.x, ownedRosterPosition.x), 2) +
+            Math.pow(Phaser.Math.Difference(enemyRosterPosition.y, ownedRosterPosition.y), 2)
         );
         if (distance < 1000) {
           const ship1 = (gameRef?.scene as MainGame).getShip(ownedRosterId);
           const ship2 = (gameRef?.scene as MainGame).getShip(enemyRosterId);
           (gameRef?.scene as MainGame).makeBattleRequest(ship1, ship2, true);
         }
+      }
       });
     });
 
@@ -406,6 +411,7 @@ export default function GameWindow() {
       else setRosterInfo([...rostersInfo, playerRoster]);
 
     });
+    //Don;t include rosterInfo as dependency else it will cause circular dependency issue
   }, [playerRosters])
   
   // Check if the player is connected and has a player objectId
@@ -474,7 +480,6 @@ export default function GameWindow() {
             setCurrentCombatId(combatId);
             setCombatResultFlag(true);
           }}
-          rosters={rostersInfo}
           handleCloseModal={() => {
             updateSailing();
             setCombatFormFlag(false);
