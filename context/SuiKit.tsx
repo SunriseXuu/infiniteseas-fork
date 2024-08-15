@@ -4,17 +4,18 @@ import { createNetworkConfig, SuiClientProvider, WalletProvider } from "@mysten/
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import "@mysten/dapp-kit/dist/index.css";
 
-import { MVMT_DEVNET_JSON_RPC } from "@/constant";
+import { SUI_TESTNET_JSON_RPC } from "@/constant";
 
 const queryClient = new QueryClient();
 
 // Config options for the networks you want to connect to
-const { networkConfig } = createNetworkConfig({ mvmtSui: { url: MVMT_DEVNET_JSON_RPC } });
+// @ts-ignore
+const { networkConfig } = createNetworkConfig({ testnet: { url: SUI_TESTNET_JSON_RPC } });
 
 export default function SuiKit({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <SuiClientProvider networks={networkConfig} defaultNetwork="mvmtSui">
+      <SuiClientProvider networks={networkConfig} defaultNetwork="testnet">
         <WalletProvider>{children}</WalletProvider>
       </SuiClientProvider>
     </QueryClientProvider>

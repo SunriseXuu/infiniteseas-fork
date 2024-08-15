@@ -35,7 +35,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   const router = useRouter();
 
   // Contexts
-  const { currentPlayerId, currentPlayerInfo, playerRosters } = useGlobalContext();
+  const { currentPlayerId, currentPlayerInfo, playerRosters, refetchPlayer, refetchEnergy } = useGlobalContext();
   const { setSailDestinationCoordinate, setCollidedRosters, gameRef } = useGameContext();
 
   // Connection hook
@@ -108,14 +108,66 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   // Watcher to update references
   useEffect(() => {
     if (!currentPlayerInfo) return;
-    rostersInfoRef.current = rosters;
     currentPlayerInfoRef.current = currentPlayerInfo;
-
+    
     const { ore, wood, seed } = formatResource(currentPlayerInfoRef.current.inventory);
     setOreLeft(ore);
     setWoodLeft(wood);
     setSeedsLeft(seed);
-  }, [rosters, currentPlayerInfo]);
+  }, [currentPlayerInfo]);
+  
+  //polling of data to avoid any loss in sync, sometime blockchin gives old data dont know why
+  //but this create issue
+  // useEffect(() => {
+  //   setInterval(async() => {
+  //     const rosters: IRoster[] = await getAllRosterInfos();
+  //     rostersInfoRef.current = rosters;
+  //   }, 30000)
+  //   setInterval(async() => {
+  //     const islandsInfo: IIsland[] = await suixAllIslandsInfo();
+  //     islandsInfoRef.current = islandsInfo
+  //   }, 60000)
+  // }, [])
+
+  // Function to take care of initial connect to the SSE API
+  // Also, it reconnects to the SSE API as soon as it shuts down
+  // This keeps the connection alive - forever with micro second delays
+  const connectToStream = () => {
+    // Connect to /api/stream as the SSE API source
+    const eventSource = new EventSource('/api/stream')
+    eventSource.onmessage = async(event) => {
+      // Parse the data received from the stream into JSON
+      // Add it the list of messages seen on the page
+      console.log("new data", event.data);
+      
+      const rosterUpdatedData = JSON.parse(event.data)
+      const rosterIndex = rostersInfoRef.current.findIndex((item) => item.id_ === rosterUpdatedData.id);
+      if (rosterIndex !== -1) rostersInfoRef.current[rosterIndex] = rosterUpdatedData;
+      else rostersInfoRef.current.push(rosterUpdatedData);
+
+      //additionally fetch player again if he is  connected from more than one device then need to sync offgame data too
+      await refetchPlayer();
+      await refetchEnergy();
+    }
+    // In case of any error, close the event source
+    // So that it attempts to connect again
+    eventSource.onerror = () => {
+      eventSource.close()
+      setTimeout(connectToStream, 1)
+    }
+    // As soon as SSE API source is closed, attempt to reconnect
+    eventSource.addEventListener('close', () => setTimeout(connectToStream, 1))
+    return eventSource
+  }
+  
+  useEffect(() => {
+    // Initiate the first call to connect to SSE API
+    const eventSource = connectToStream()
+    // As the component unmounts, close listener to SSE API
+    return () => {
+      eventSource.close()
+    }
+  }, [])
 
   // Menus toggler
   useEffect(() => {
@@ -207,8 +259,9 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
   }, [currentRosterIds, gameRef?.scene, getRosterPosition]);
 
   // Game utility functions
-  function updateSailing() {
-    rosters.forEach((roster) => {
+  const updateSailing = useCallback(() => {
+    if (!gameRef?.scene) return;
+    rostersInfoRef.current.forEach((roster) => {
       if (!roster.targetCoordinates) return null;
       const timeLeftToSail = calculateTimeLeftInSec(roster.setSailAt, roster.durationLeft);
       if (!timeLeftToSail) {
@@ -225,7 +278,7 @@ export default function GameWindow({ islandsInfo, rosters }: { islandsInfo: IIsl
           gameRoster.curve.updateSailingObject(gameRoster, Number(roster!.durationLeft), timeLeftToSail, true);
       }
     });
-  }
+  }, [gameRef?.scene])
 
   // Check if any of the rosters ship is damaged or not
   function isDamaged(rostersArr: string[]) {

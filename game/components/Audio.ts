@@ -9,18 +9,12 @@ export class AudioManager {
     | Phaser.Sound.HTML5AudioSound
     | Phaser.Sound.WebAudioSound;
 
-  constructor(world: MainGame) {
-    this.currentTrack = world.sound.add("background-music", {
-      loop: true,
+  constructor(private world: MainGame) {
+    this.currentTrack = world.sound.add("background-music-1", {
+      volume: 1,
     });
+    this.currentTrack.on('end', this.playNextMusic);
     this.currentTrack.play();
-    // this.audioButton = world.add
-    //   .image(30, window.innerHeight - 100, "audio-button")
-    //   .setScrollFactor(0)
-    //   .setOrigin(0, 0)
-    //   .setInteractive({ useHandCursor: true })
-    //   .setAlpha(0.7)
-    //   .setDepth(10);
 
     let lastToggleTime = 0;
     const toggleDelay = 500;
@@ -67,4 +61,13 @@ export class AudioManager {
       }
     });
   }
+  playNextMusic = () => {
+    // Check if there are more audio files
+    const nextMusicKey = `background-music-${(Number(this.currentTrack.key.slice(-1)) + 1) % 8}`;
+      this.currentTrack = this.world.sound.add(nextMusicKey, {
+        volume: 1,
+      });
+      this.currentTrack.on('end', this.playNextMusic);
+      this.currentTrack.play();
+  };
 }

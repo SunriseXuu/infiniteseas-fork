@@ -47,14 +47,11 @@ export default function ConnectWalletForm({
       try {
         toast.loading("Try to connect your wallet...");
 
-        // If on a wrong network, show an error message
-        // Currently it only returns sui:unknown or sui:testnet
-        // Sui Wallet with Baku => sui:unknown
-        // Razor Wallet with Baku => sui:testnet
-        if (!currentAccount.chains.some((chain) => ["sui:unknown", "sui:testnet"].includes(chain))) {
+        // If on a wrong network
+        if (!currentAccount.chains.includes("sui:testnet")) {
           handlePending(false);
           return toast.error(
-            "Your wallet is connected to a different network. Please switch to `Movement Sui` manually in your wallet plugin."
+            "Your wallet is connected to a different network. Please switch to `Sui Testnet` manually in your wallet plugin."
           );
         }
 

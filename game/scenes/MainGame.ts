@@ -81,16 +81,15 @@ export class MainGame extends Phaser.Scene {
       frameWidth: 34,
       frameHeight: 34,
     });
-    this.load.audio("background-music", [
-      "assets/audio/Pirate-1.mp3",
-      "assets/audio/Pirate-2.mp3",
-      "assets/audio/Pirate-3.mp3",
-      "assets/audio/Pirate-4.mp3",
-      "assets/audio/Pirate-5.mp3",
-      "assets/audio/Pirate-6.mp3",
-      "assets/audio/Pirate-7.mp3",
-      "assets/audio/Pirate-8.mp3",
-    ]);
+    this.load.audio("background-music-0", "assets/audio/Pirate-1.mp3")
+    this.load.audio("background-music-1", "assets/audio/Pirate-2.mp3",);
+    this.load.audio("background-music-2", "assets/audio/Pirate-3.mp3",);
+    this.load.audio("background-music-3", "assets/audio/Pirate-4.mp3",);
+    this.load.audio("background-music-4", "assets/audio/Pirate-5.mp3",);
+    this.load.audio("background-music-5", "assets/audio/Pirate-6.mp3",);
+    this.load.audio("background-music-6", "assets/audio/Pirate-7.mp3",);
+    this.load.audio("background-music-7", "assets/audio/Pirate-8.mp3",);
+    
     this.load.atlas("big-boat-ship", "assets/images/ships/big-boat-ship.png", "assets/images/ships/big-boat-ship.json");
     this.load.atlas(
       "medium-boat-ship",
@@ -181,6 +180,7 @@ export class MainGame extends Phaser.Scene {
     createInputs(this);
     this.fullScreenManager = new FullScreenManager(this);
     this.audioManager = new AudioManager(this);
+    this.sound.pauseOnBlur = false;
 
     //add collision
     this.physics.add.collider(this.shipsGroup, this.islandsGroup, (Object1, Object2) =>
@@ -217,7 +217,7 @@ export class MainGame extends Phaser.Scene {
   handleShipToShipCollision(ship1: Ship, ship2: Ship) {
     //For displacement of Environment ship out of the other Environment ship collision
     //Also if they are at same position move them apart
-    if ((ship1.isEnvironmentShip && ship2.isEnvironmentShip) || (this.isColliding.get(getUniqueId(ship1?.id, ship2?.id)) && ship1.curve?.tween?.isPaused() && ship2.curve?.tween?.isPaused())) {
+    if ((ship1.isEnvironmentShip && ship2.isEnvironmentShip) || (this.isColliding.get(getUniqueId(ship1?.id, ship2?.id)) && (ship1.curve?.tween?.isPaused() === undefined || ship1.curve?.tween?.isPaused() === true) && (ship2.curve?.tween?.isPaused() === undefined || ship2.curve?.tween?.isPaused() === true))) {
       const dirX = ship2.x - ship1.x;
       const dirY = ship2.y - ship1.y;
       const maxPenetration = 1;
@@ -341,6 +341,7 @@ export class MainGame extends Phaser.Scene {
   }
 
   createExplosionEffect(x: number, y: number, id: string) {
+    if(this.explosionMapping.get(id)) return;
     const explosion = this.add.particles(x, y, "explosion", {
       alpha: { start: 1, end: 0, ease: "Cubic.easeIn" },
       blendMode: Phaser.BlendModes.SCREEN,

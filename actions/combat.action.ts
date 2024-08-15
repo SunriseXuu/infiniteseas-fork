@@ -3,7 +3,21 @@
 import axios from "axios";
 
 import { client } from "@/utils/sui.client";
-import { INDEXER_BASE_URL } from "@/constant";
+import { INDEXER_BASE_URL, ROSTER_STATUS } from "@/constant";
+import { getCache, publishData } from "./redis.action";
+import { IRoster } from "@/interface";
+
+export async function publishBattleResultToRedis(combatId: string, initiatorRoster: IRoster, responderRoster: IRoster){
+  const { winner, status } =  await suiCombatInfo({combatId});
+  if(winner === 1){
+    await publishData({...initiatorRoster, status: ROSTER_STATUS.BATTLING})
+    await publishData({...responderRoster, status: ROSTER_STATUS.DESTROYED})
+  }
+  else{
+    await publishData({...initiatorRoster, status: ROSTER_STATUS.DESTROYED})
+    await publishData({...responderRoster, status: ROSTER_STATUS.BATTLING})
+  }
+}
 
 export async function suiCombatInfo({ combatId }: { combatId: string }) {
   const combat = await client.getObject({ id: combatId, options: { showContent: true } });

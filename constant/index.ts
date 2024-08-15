@@ -26,3 +26,7 @@ export const REDIRECT_URL = "https://game.infiniteseas.io/";
 export const ITEM_CODE_LIST = [301, 200, 102];
 export const ROSTER_STATUS = { STOP: 0, SAILING: 1, BATTLING: 2, DESTROYED: 3 };
 export const COMBAT_STATUS = { BATTLING: 0, ENDED: 1, CLEANED: 2 };
+
+export const UPSTASH_REDIS_URL = 'rediss://default:AbhkAAIjcDExOTYzYzA3MWFhZDM0MTE5YWY5NjE4ZmRmZTcwZmZmN3AxMA@open-marten-47204.upstash.io:6379'
+export const UPSTASH_REDIS_REST_URL = 'https://open-marten-47204.upstash.io'
+export const UPSTASH_REDIS_REST_TOKEN = 'AbhkAAIjcDExOTYzYzA3MWFhZDM0MTE5YWY5NjE4ZmRmZTcwZmZmN3AxMA'

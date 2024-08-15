@@ -108,6 +108,7 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
       // Update previous position
       this.prevX = newX;
       this.prevY = newY;
+      (this.scene as MainGame).explosionMapping.get(this.id)?.setPosition(newX, newY);
     }
   }
 }

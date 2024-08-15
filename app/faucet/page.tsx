@@ -29,6 +29,7 @@ export default function Page() {
 
       setInterval(async () => {
         await prepareLeaderboard();
+        console.log("123123");
       }, 15000);
     })();
   }, []);
@@ -137,12 +138,12 @@ export default function Page() {
                         className="rounded-full"
                         src={rankList[0].avatarUrl ? rankList[0].avatarUrl : "/frontend/icon/avatar.png"}
                         alt="avatar-img"
-                        width={42}
-                        height={42}
+                        width={56}
+                        height={56}
                         priority
                       />
                       {/* Change this back to rankList[0].playerName */}
-                      <h2 className="text-3xl font-bold">
+                      <h2 className="text-xl font-bold">
                         {truncateString(rankList[0].nftId ? rankList[0].nftId : rankList[0].wallet)}
                       </h2>
                     </div>
@@ -166,12 +167,12 @@ export default function Page() {
                             className="rounded-full"
                             src={rankList[1].avatarUrl ? rankList[1].avatarUrl : "/frontend/icon/avatar.png"}
                             alt="avatar-img"
-                            width={24}
-                            height={24}
+                            width={36}
+                            height={36}
                             priority
                           />
                           {/* Change this back to rankList[1].playerName */}
-                          <h3 className="text-xl font-bold">
+                          <h3 className="font-bold">
                             {truncateString(rankList[1].nftId ? rankList[1].nftId : rankList[1].wallet)}
                           </h3>
                         </div>
@@ -179,7 +180,7 @@ export default function Page() {
                     </div>
 
                     <div className="flex items-center text-xl gap-1.5">
-                      <h3 className="text-xl">POINTS: </h3>
+                      <h3 className="text-lg">POINTS: </h3>
                       {rankList && rankList.length > 1 && <h3>{rankList[1].points}</h3>}
                     </div>
                   </div>
@@ -195,12 +196,12 @@ export default function Page() {
                             className="rounded-full"
                             src={rankList[2].avatarUrl ? rankList[2].avatarUrl : "/frontend/icon/avatar.png"}
                             alt="avatar-img"
-                            width={24}
-                            height={24}
+                            width={36}
+                            height={36}
                             priority
                           />
                           {/* Change this back to rankList[2].playerName */}
-                          <h3 className="text-xl font-bold">
+                          <h3 className="font-bold">
                             {truncateString(rankList[2].nftId ? rankList[2].nftId : rankList[2].wallet)}
                           </h3>
                         </div>
@@ -208,7 +209,7 @@ export default function Page() {
                     </div>
 
                     <div className="flex items-center text-xl gap-1.5">
-                      <h3 className="text-xl">POINTS: </h3>
+                      <h3 className="text-lg">POINTS: </h3>
                       {rankList && rankList.length > 1 && <h3>{rankList[2].points}</h3>}
                     </div>
                   </div>
@@ -275,9 +276,8 @@ export default function Page() {
             <button
               className="w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
               type="button"
-              disabled={!!currentAccount}
             >
-              <span className="text-white text-lg leading-none mt-1">{currentAccount ? 'CONNECTED' : 'CONNECT'}</span>
+              <span className="text-white text-lg leading-none mt-1">CONNECT</span>
             </button>
           }
           open={open}

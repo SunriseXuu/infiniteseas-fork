@@ -23,6 +23,7 @@ import { client } from "@/utils/sui.client";
 
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { IRoster } from "@/interface";
+import { publishBattleResultToRedis } from "@/actions/combat.action";
 
 export default function CombatForm({
   handleAfterCombat,
@@ -85,16 +86,18 @@ export default function CombatForm({
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
+        //publish data to redis
+        publishBattleResultToRedis(created[0].reference.objectId, rosters.find(({id_}) => id_ === collidedRosters.initiatorRosterId)!, rosters.find(({id_}) => id_ === collidedRosters.responderRosterId)!)
         await refetchPlayer();
 
         // Fetch updated roster status
-        const initiatorRosterUpdateData = await suiRosterInfo({ rosterId: collidedRosters.initiatorRosterId });
-        const responderRosterUpdateData = await suiRosterInfo({ rosterId: collidedRosters.responderRosterId });
+        // const initiatorRosterUpdateData = await suiRosterInfo({ rosterId: collidedRosters.initiatorRosterId });
+        // const responderRosterUpdateData = await suiRosterInfo({ rosterId: collidedRosters.responderRosterId });
 
-        const initiatorRosterIndex = rosters.findIndex((item) => item.id_ === collidedRosters.initiatorRosterId);
-        if (initiatorRosterIndex !== -1) rosters[initiatorRosterIndex] = initiatorRosterUpdateData;
-        const responderRosterIndex = rosters.findIndex((item) => item.id_ === collidedRosters.responderRosterId);
-        if (responderRosterIndex !== -1) rosters[responderRosterIndex] = responderRosterUpdateData;
+        // const initiatorRosterIndex = rosters.findIndex((item) => item.id_ === collidedRosters.initiatorRosterId);
+        // if (initiatorRosterIndex !== -1) rosters[initiatorRosterIndex] = initiatorRosterUpdateData;
+        // const responderRosterIndex = rosters.findIndex((item) => item.id_ === collidedRosters.responderRosterId);
+        // if (responderRosterIndex !== -1) rosters[responderRosterIndex] = responderRosterUpdateData;
 
         EventBus.emit(GameEventType.ConfirmCombat);
         EventBus.emit(GameEventType.ResumeShipSailing, collidedRosters);
