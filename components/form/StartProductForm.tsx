@@ -30,13 +30,6 @@ export default function StartProductForm({
   seedsLeft: number;
   handleCloseModal: () => void;
 }) {
-  const [batchSize, setBatchSize] = useState<string>("");
-  const [pending, setPending] = useState<boolean>(false);
-
-  const currentAccount = useCurrentAccount();
-  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
-  const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
   const {
     txLock,
     currentPlayerId,
@@ -47,6 +40,13 @@ export default function StartProductForm({
     refetchPlayer,
     refetchEnergy,
   } = useGlobalContext();
+
+  const [batchSize, setBatchSize] = useState<string>("");
+  const [pending, setPending] = useState<boolean>(false);
+
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
+  const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   async function startProductAction() {
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");

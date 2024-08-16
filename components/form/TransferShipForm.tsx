@@ -35,11 +35,11 @@ export default function TransferShipForm({
   toPosition: number;
   actionFlag: boolean; // true for adding, false for reomveing
 }) {
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
+
   const currentAccount = useCurrentAccount();
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
-  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   async function transferAction(assignToRoster: boolean) {
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");

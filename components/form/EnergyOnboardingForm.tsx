@@ -17,6 +17,8 @@ import { client } from "@/utils/sui.client";
 import { calculateTimeLeftInSec, transferErrIntoReadableMsg, formatTimeFromSec } from "@/utils/tools";
 
 export default function EnergyOnboardingForm() {
+  const { txLock, toggleTxLock } = useGlobalContext();
+
   const [startedAt, setStartedAt] = useState<string>("");
   const [timeLeftInSec, setTimeLeftInSec] = useState<number>(-1);
   const [pending, setPending] = useState<boolean>(false);
@@ -24,8 +26,6 @@ export default function EnergyOnboardingForm() {
   const currentAccount = useCurrentAccount();
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
-  const { txLock, toggleTxLock } = useGlobalContext();
 
   const initTimeLeft = useCallback(async () => {
     if (!currentAccount?.address) return;
@@ -39,21 +39,6 @@ export default function EnergyOnboardingForm() {
 
     setPending(false);
   }, [currentAccount]);
-
-  useEffect(() => {
-    initTimeLeft();
-  }, [currentAccount, initTimeLeft]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeftInSec((prev) => {
-        if (prev <= 0) return 0;
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [timeLeftInSec, startedAt]);
 
   async function faucetAction() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");
@@ -96,6 +81,21 @@ export default function EnergyOnboardingForm() {
 
     toggleTxLock();
   }
+
+  useEffect(() => {
+    initTimeLeft();
+  }, [currentAccount, initTimeLeft]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeftInSec((prev) => {
+        if (prev <= 0) return 0;
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeftInSec, startedAt]);
 
   return (
     <>

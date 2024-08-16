@@ -36,10 +36,10 @@ export default function ClaimIslandForm({
   const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
+
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
-  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   const { x, y } = getLocalCoordinate(coordinateX, coordinateY);
 

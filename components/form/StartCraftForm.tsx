@@ -35,12 +35,6 @@ export default function StartCraftForm({
   inventoryCotton: number;
   handleCloseModal: () => void;
 }) {
-  const [pending, setPending] = useState<boolean>(false);
-
-  const currentAccount = useCurrentAccount();
-  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
-  const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
   const {
     txLock,
     currentPlayerId,
@@ -51,6 +45,12 @@ export default function StartCraftForm({
     refetchPlayer,
     refetchEnergy,
   } = useGlobalContext();
+
+  const [pending, setPending] = useState<boolean>(false);
+
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
+  const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   async function startCraftAction() {
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");

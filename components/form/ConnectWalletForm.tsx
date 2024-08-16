@@ -17,14 +17,14 @@ export default function ConnectWalletForm({
   handleNewPlayer: () => void;
   handlePending: (flag: boolean) => void;
 }) {
-  const [loginFlag, setLoginFlag] = useState<boolean>(false);
-  const [open, setOpen] = useState<boolean>(false);
+  const { refetchPlayer, refetchEnergy } = useGlobalContext();
 
   const router = useRouter();
 
-  const currentAccount = useCurrentAccount();
+  const [loginFlag, setLoginFlag] = useState<boolean>(false);
+  const [open, setOpen] = useState<boolean>(false);
 
-  const { refetchPlayer, refetchEnergy } = useGlobalContext();
+  const currentAccount = useCurrentAccount();
 
   useEffect(() => {
     if (!currentAccount || !loginFlag) return;

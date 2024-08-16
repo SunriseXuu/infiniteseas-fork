@@ -18,6 +18,8 @@ import { calculateTimeLeftInSec, transferErrIntoReadableMsg, formatTimeFromSec }
 import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ENERGY_SOUND } from "@/utils/audio";
 
 export default function EnergyFaucetForm() {
+  const { txLock, toggleTxLock, refetchEnergy } = useGlobalContext();
+
   const [startedAt, setStartedAt] = useState<string>("");
   const [timeLeftInSec, setTimeLeftInSec] = useState<number>(-1);
   const [pending, setPending] = useState<boolean>(false);
@@ -26,9 +28,7 @@ export default function EnergyFaucetForm() {
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { txLock, toggleTxLock, refetchEnergy } = useGlobalContext();
-
-  const initTimeLeft = async (address: string) => {
+  async function initTimeLeft(address: string) {
     setPending(true);
 
     const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: address });
@@ -38,23 +38,7 @@ export default function EnergyFaucetForm() {
     setTimeLeftInSec(timeInSec);
 
     setPending(false);
-  };
-
-  useEffect(() => {
-    if (!currentAccount) return;
-    initTimeLeft(currentAccount.address);
-  }, [currentAccount]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeftInSec((prev) => {
-        if (prev <= 0) return 0;
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [timeLeftInSec, startedAt]);
+  }
 
   async function claimAction() {
     if (pending) return;
@@ -102,6 +86,22 @@ export default function EnergyFaucetForm() {
     toggleTxLock();
   }
 
+  useEffect(() => {
+    if (!currentAccount) return;
+    initTimeLeft(currentAccount.address);
+  }, [currentAccount]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeftInSec((prev) => {
+        if (prev <= 0) return 0;
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeftInSec, startedAt]);
+
   return (
     <>
       {currentAccount && (
@@ -112,20 +112,14 @@ export default function EnergyFaucetForm() {
             claimAction();
           }}
         >
-          <button
-            className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-lg px-4 py-2 gap-2 z-10"
-            type="button"
-          >
+          <div className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-lg px-5 py-2 gap-2 z-10">
             <Image src="/frontend/icon/energy.png" alt="energy-icon" width={20} height={40} priority />
             <span>Claim Energy</span>
-          </button>
+          </div>
 
-          <button
-            className="w-36 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center text-sm py-1 -mt-1.5 gap-2 z-0"
-            type="button"
-          >
+          <div className="w-36 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center text-sm py-1.5 -mt-1.5 gap-2 z-0">
             {timeLeftInSec === 0 ? "Available now" : `Available in ${formatTimeFromSec(timeLeftInSec)}`}
-          </button>
+          </div>
         </div>
       )}
     </>

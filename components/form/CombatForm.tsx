@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
 import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
@@ -12,27 +13,26 @@ import AppModal from "@/components/ui/AppModal";
 import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
-import { suiRosterInfo } from "@/actions/ship.action";
+import { suiPlayerInfo } from "@/actions/player.action";
+import { suiRosterInfo, suiShipInfo } from "@/actions/ship.action";
+import { publishBattleResultToRedis } from "@/actions/combat.action";
 import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
 import { client } from "@/utils/sui.client";
-import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { transferErrIntoReadableMsg, truncateString } from "@/utils/tools";
 import { PLAY_BATTLE_1_SOUND } from "@/utils/audio";
 
+import { IShip } from "@/interface";
 import { MAIN_PACKAGE_ID } from "@/constant";
-import { IRoster } from "@/interface";
-import { publishBattleResultToRedis } from "@/actions/combat.action";
 
 export default function CombatForm({
-  rosters,
   handleAfterCombat,
   handleCloseModal,
   getRosterPosition,
 }: {
-  rosters: IRoster[];
   handleAfterCombat: (combatId: string) => void;
   handleCloseModal: () => void;
   getRosterPosition: (rosterId: string) => {
@@ -40,21 +40,26 @@ export default function CombatForm({
     y: number;
   };
 }) {
-  const [pending, setPending] = useState<boolean>(false);
+  const { txLock, currentPlayerId, currentPlayerInfo, toggleTxLock, refetchPlayer } = useGlobalContext();
+  const { collidedRosters, setCollidedRosters } = useGameContext();
+
+  const [initiatorShips, setInitiatorShips] = useState<IShip[]>([]);
+  const [responderShips, setResponderShips] = useState<IShip[]>([]);
+  const [responderName, setResponderName] = useState<string>("");
+
+  const [loading, setLoading] = useState<boolean>(false);
+  const [combatPending, setCombatPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
-  const { collidedRosters, setCollidedRosters, gameRef } = useGameContext();
-
   async function combatAction() {
-    if (!collidedRosters || !collidedRosters) return;
+    if (!collidedRosters) return;
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
-    setPending(true);
+    setCombatPending(true);
 
     const initiatorRosterPosition = getRosterPosition(collidedRosters.initiatorRosterId);
     const responderRosterPosition = getRosterPosition(collidedRosters.responderRosterId);
@@ -88,6 +93,7 @@ export default function CombatForm({
 
       if (status === "success" && created) {
         PLAY_BATTLE_1_SOUND();
+
         // Publish data to redis
         publishBattleResultToRedis(
           created[0].reference.objectId,
@@ -96,15 +102,6 @@ export default function CombatForm({
         );
 
         await refetchPlayer();
-
-        // Fetch updated roster status
-        // const initiatorRosterUpdateData = await suiRosterInfo({ rosterId: collidedRosters.initiatorRosterId });
-        // const responderRosterUpdateData = await suiRosterInfo({ rosterId: collidedRosters.responderRosterId });
-
-        // const initiatorRosterIndex = rosters.findIndex((item) => item.id_ === collidedRosters.initiatorRosterId);
-        // if (initiatorRosterIndex !== -1) rosters[initiatorRosterIndex] = initiatorRosterUpdateData;
-        // const responderRosterIndex = rosters.findIndex((item) => item.id_ === collidedRosters.responderRosterId);
-        // if (responderRosterIndex !== -1) rosters[responderRosterIndex] = responderRosterUpdateData;
 
         EventBus.emit(GameEventType.ConfirmCombat);
         EventBus.emit(GameEventType.ResumeShipSailing, collidedRosters);
@@ -124,10 +121,36 @@ export default function CombatForm({
       }
     }
 
-    setPending(false);
+    setCombatPending(false);
     handleCloseModal();
     toggleTxLock();
   }
+
+  // Render rosters and their owners info to UI
+  useEffect(() => {
+    if (!collidedRosters) return;
+
+    (async () => {
+      setLoading(true);
+
+      const initiator = await suiRosterInfo({ rosterId: collidedRosters.initiatorRosterId });
+      const responder = await suiRosterInfo({ rosterId: collidedRosters.responderRosterId });
+
+      const { name: respName } = await suiPlayerInfo({ playerId: responder.owner });
+      setResponderName(respName);
+
+      const initShips: IShip[] = await Promise.all(
+        initiator.shipIds.map(async (shipId: string) => await suiShipInfo({ shipId }))
+      );
+      const respShips: IShip[] = await Promise.all(
+        responder.shipIds.map(async (shipId: string) => await suiShipInfo({ shipId }))
+      );
+
+      setInitiatorShips(initShips);
+      setResponderShips(respShips);
+      setLoading(false);
+    })();
+  }, [collidedRosters]);
 
   // Check if any of the roster belongs to me or not
   if (!collidedRosters?.initiatorRosterId || !collidedRosters?.responderRosterId) {
@@ -137,20 +160,101 @@ export default function CombatForm({
 
   return (
     <AppModal frame="bg-frame-prod">
-      <div className="w-96 min-h-48 flex flex-col justify-between items-center text-2xl text-white">
-        {!pending ? (
+      <div className="min-w-96 min-h-48 flex flex-col justify-between items-center text-white">
+        {!combatPending && !loading ? (
           <>
-            <div className="flex flex-col items-center pt-8 pb-5 gap-2">
-              <p>Do you want to fight</p>
-              <p>with this enemy roster</p>
+            <div className="w-full flex justify-between items-start pt-10 pb-5 px-12">
+              <div className="w-60 flex flex-col items-start gap-4">
+                <p className="text-2xl">{`${currentPlayerInfo.name}'s Roster`}</p>
+
+                <div className="w-full flex flex-col items-center">
+                  {initiatorShips.map((ship, index) => (
+                    <div key={ship.id_} className="w-full flex justify-between items-center -mt-1">
+                      <div className="flex items-center gap-1">
+                        <Image src="/frontend/resource/ship-sm.png" alt="ship-icon" width={36} height={36} priority />
+                        <p className="text-xs">
+                          Ship {index + 1} {truncateString(ship.id_)}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-4">
+                        {[
+                          {
+                            count: ship.attack,
+                            iconUrl: "/frontend/icon/attack.png",
+                          },
+                          {
+                            count: ship.defense,
+                            iconUrl: "/frontend/icon/defense.png",
+                          },
+                          {
+                            count: ship.speed,
+                            iconUrl: "/frontend/icon/speed.png",
+                          },
+                        ].map((attr, index) => (
+                          <div key={index} className="flex items-end">
+                            <Image src={attr.iconUrl} alt="attr-icon" width={24} height={24} priority />
+                            <p>{attr.count}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <p className="text-5xl text-red-400">VS</p>
+
+              <div className="w-60 flex flex-col items-end gap-4">
+                <p className="text-2xl">
+                  {responderName.includes("Environment Player")
+                    ? "Secret Pirate's Roster"
+                    : `${responderName}'s Roster`}
+                </p>
+
+                <div className="w-full flex flex-col items-center">
+                  {responderShips.map((ship, index) => (
+                    <div key={ship.id_} className="w-full flex justify-between items-center -mt-1">
+                      <div className="flex items-center gap-4">
+                        {[
+                          {
+                            count: ship.speed,
+                            iconUrl: "/frontend/icon/speed.png",
+                          },
+                          {
+                            count: ship.defense,
+                            iconUrl: "/frontend/icon/defense.png",
+                          },
+                          {
+                            count: ship.attack,
+                            iconUrl: "/frontend/icon/attack.png",
+                          },
+                        ].map((attr, index) => (
+                          <div key={index} className="flex items-end gap-1">
+                            <Image src={attr.iconUrl} alt="attr-icon" width={24} height={24} priority />
+                            <p>{attr.count}</p>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="flex items-center">
+                        <p className="text-xs text-end">
+                          Ship {index + 1} {truncateString(ship.id_)}
+                        </p>
+                        <Image src="/frontend/resource/ship-sm.png" alt="ship-icon" width={36} height={36} priority />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
 
-            <div className="flex w-full items-center">
+            <div className="flex w-full text-2xl items-center">
               <div
                 className="flex-1 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-3"
                 onClick={combatAction}
               >
-                Yes
+                Combat
               </div>
 
               <div
@@ -161,7 +265,7 @@ export default function CombatForm({
                   handleCloseModal();
                 }}
               >
-                No
+                Escape
               </div>
             </div>
           </>

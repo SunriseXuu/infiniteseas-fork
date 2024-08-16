@@ -35,11 +35,11 @@ export default function TransferResourceForm({
     y: number;
   };
 }) {
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
+
   const currentAccount = useCurrentAccount();
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
-  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   // This action can transfer inventory among ships.
   // Only ships belong to one roster can execute this action.

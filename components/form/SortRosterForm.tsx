@@ -23,11 +23,11 @@ export default function SortRosterForm({
   rosterId: string;
   newRosterShipIds: string[];
 }) {
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
+
   const currentAccount = useCurrentAccount();
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
-  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   // The execution logic of the contract function is to sequentially execute the
   // "ship position adjustment commands" composed of the parameters shipIds and positions.

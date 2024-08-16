@@ -34,26 +34,13 @@ export default function HarvestProductForm({
   initialCount: number;
   startedAt: string;
 }) {
+  const { txLock, currentPlayerId, playerRosters, toggleTxLock, refetchPlayer } = useGlobalContext();
+
   const [count, setCount] = useState<number>(initialCount);
 
   const currentAccount = useCurrentAccount();
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
-  const { txLock, currentPlayerId, playerRosters, toggleTxLock, refetchPlayer } = useGlobalContext();
-
-  useEffect(() => {
-    setCount(initialCount);
-
-    const timer = setInterval(() => {
-      setCount((prev) => {
-        if (prev <= 0) return 0;
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [initialCount, startedAt]);
 
   async function harvestProductAction() {
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
@@ -148,6 +135,19 @@ export default function HarvestProductForm({
 
     toggleTxLock();
   }
+
+  useEffect(() => {
+    setCount(initialCount);
+
+    const timer = setInterval(() => {
+      setCount((prev) => {
+        if (prev <= 0) return 0;
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [initialCount, startedAt]);
 
   return (
     <>
