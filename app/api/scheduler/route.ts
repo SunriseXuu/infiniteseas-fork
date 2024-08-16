@@ -1,4 +1,4 @@
-import { publishData } from "@/actions/redis.action";
+import { flushCache, publishData } from "@/actions/redis.action";
 import { getAllRosterInfos } from "@/actions/ship.action";
 import { IRoster } from "@/interface";
 import { NextResponse } from "next/server";
@@ -10,6 +10,7 @@ export async function POST() {
 
     try {
       console.log("Refreshing data...");
+      await flushCache();
       const freshRosterData = await getAllRosterInfos();
       
       freshRosterData.forEach(

@@ -15,10 +15,7 @@ export async function publishData(roster: IRoster) {
 
   await redis.publish(
     "rosters",
-    JSON.stringify({
-      date: new Date().toString(),
-      data: JSON.stringify(roster),
-    })
+    JSON.stringify(roster),
   );
   await setCache(roster.id_, roster);
 }
@@ -31,13 +28,21 @@ export async function getCache(key: string): Promise<IRoster | null> {
   return await redis.get(key);
 }
 
+export async function deleteCache(key: string) {
+  return await redis.del(key);
+}
+
+export async function flushCache() {
+  return await redis.flushall();
+}
+
 export async function getAllKeysAndValues() {
   const results = [];
   let cursor = 0;
 
   do {
     const scanResult = await redis.scan(cursor, {
-      count: 100
+      count: 100000
     });
     cursor = parseInt(scanResult[0], 10);
     const keys = scanResult[1];

@@ -2,20 +2,22 @@
 
 import axios from "axios";
 
-import { publishData } from "@/actions/redis.action";
+import { getCache, publishData } from "@/actions/redis.action";
 import { client } from "@/utils/sui.client";
 import { INDEXER_BASE_URL, ROSTER_STATUS } from "@/constant";
 import { IRoster } from "@/interface";
 
-export async function publishBattleResultToRedis(combatId: string, initiatorRoster: IRoster, responderRoster: IRoster) {
-  const { winner, status } = await suiCombatInfo({ combatId });
-
+export async function publishBattleResultToRedis(combatId: string, initiatorRosterId: string, responderRosterId: string) {
+  const { winner } = await suiCombatInfo({ combatId });
+  const cachedInitiatorRoster = await getCache(initiatorRosterId);
+  const cachedResponderRoster = await getCache(responderRosterId);
+  
   if (winner === 1) {
-    await publishData({ ...initiatorRoster, status: ROSTER_STATUS.BATTLING });
-    await publishData({ ...responderRoster, status: ROSTER_STATUS.DESTROYED });
+    cachedInitiatorRoster && await publishData({ ...cachedInitiatorRoster, status: ROSTER_STATUS.BATTLING });
+    cachedResponderRoster && await publishData({ ...cachedResponderRoster, status: ROSTER_STATUS.DESTROYED });
   } else {
-    await publishData({ ...initiatorRoster, status: ROSTER_STATUS.DESTROYED });
-    await publishData({ ...responderRoster, status: ROSTER_STATUS.BATTLING });
+    cachedInitiatorRoster && await publishData({ ...cachedInitiatorRoster, status: ROSTER_STATUS.DESTROYED });
+    cachedResponderRoster && await publishData({ ...cachedResponderRoster, status: ROSTER_STATUS.BATTLING });
   }
 }
 

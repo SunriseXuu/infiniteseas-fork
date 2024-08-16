@@ -20,6 +20,7 @@ import { client } from "@/utils/sui.client";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID, MAP, MAP_FRIEND_CONFIG, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
+import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ISLAND_HARVEST_SOUND } from "../shared/audio";
 
 export default function ClaimIslandForm({
   coordinateX,
@@ -101,6 +102,7 @@ export default function ClaimIslandForm({
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
+        PLAY_CLAIM_ISLAND_HARVEST_SOUND();
         const createdIds = created.map((item) => item.reference.objectId);
         const { skillProcessIds, rosterIds } = await getNewPlayerProcessAndRosterIds({ createdIds });
         localStorage.setItem("skill-process-ids", JSON.stringify(skillProcessIds));
@@ -154,7 +156,10 @@ export default function ClaimIslandForm({
             <button
               className="w-full bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-4"
               type="button"
-              onClick={claimIslandAction}
+              onClick={() => {
+                PLAY_BUTTON_CLICK_SOUND();
+                claimIslandAction();
+              }}
             >
               Claim
             </button>

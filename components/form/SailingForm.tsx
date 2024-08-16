@@ -27,6 +27,7 @@ import { client } from "@/utils/sui.client";
 import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { IRoster, ISailCost } from "@/interface";
 import { publishData } from "@/actions/redis.action";
+import { PLAY_SAILING_SOUND } from "../shared/audio";
 
 export default function SailingForm({
   roster,
@@ -118,6 +119,7 @@ export default function SailingForm({
       const { status, error, timestamp } = await waitForReceipt({ digest });
 
       if (status === "success") {
+        PLAY_SAILING_SOUND();
         //publish to roster
         await publishData({...roster, 
           setSailAt: timestamp || Date.now().toString(), 

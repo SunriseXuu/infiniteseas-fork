@@ -16,6 +16,7 @@ import { ITEM_PRODUCTION_CRAFTING, MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/con
 
 import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { PLAY_CRAFTING_SOUND } from "../shared/audio";
 
 export default function StartCraftForm({
   shipCopper,
@@ -96,6 +97,7 @@ export default function StartCraftForm({
       });
 
       await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
+      PLAY_CRAFTING_SOUND();
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

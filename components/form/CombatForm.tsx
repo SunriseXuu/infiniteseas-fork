@@ -24,6 +24,7 @@ import { client } from "@/utils/sui.client";
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { IRoster } from "@/interface";
 import { publishBattleResultToRedis } from "@/actions/combat.action";
+import { PLAY_BATTLE_1_SOUND } from "../shared/audio";
 
 export default function CombatForm({
   rosters,
@@ -86,8 +87,14 @@ export default function CombatForm({
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
+        PLAY_BATTLE_1_SOUND();
         // Publish data to redis
-        publishBattleResultToRedis(created[0].reference.objectId, rosters.find(({id_}) => id_ === collidedRosters.initiatorRosterId)!, rosters.find(({id_}) => id_ === collidedRosters.responderRosterId)!)
+        publishBattleResultToRedis(
+          created[0].reference.objectId,
+          collidedRosters.initiatorRosterId,
+          collidedRosters.responderRosterId
+        );
+
         await refetchPlayer();
 
         // Fetch updated roster status
@@ -101,11 +108,10 @@ export default function CombatForm({
 
         EventBus.emit(GameEventType.ConfirmCombat);
         EventBus.emit(GameEventType.ResumeShipSailing, collidedRosters);
-        handleAfterCombat(created[0].reference.objectId);
 
-        toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
-        // Set collided to null
         setCollidedRosters(null);
+        handleAfterCombat(created[0].reference.objectId);
+        toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to execute combat: ${readableErrMsg}!`);

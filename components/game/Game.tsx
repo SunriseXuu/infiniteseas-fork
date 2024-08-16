@@ -45,24 +45,18 @@ export default function Game({
   updateSailing: () => void;
 }) {
   const prevRosterRef = useRef(new Set());
+  const prevIslandRef = useRef(new Set());
   const [hasMapLoaded, setHasMapLoaded] = useState<boolean>(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(true);
   const [isFullscreenMode, setIsFullscreenMode] = useState<boolean>(false);
-  const { playerRosters, currentPlayerId } = useGlobalContext();
+  const { currentPlayerId } = useGlobalContext();
   const { gameRef } = useGameContext();
 
-  const onSceneActive = async (scene: Phaser.Scene) => {
-    if (scene.scene.key === "MainGame") {
-      //Render the islands
-      islandsInfo.map(({ occupiedBy, coordinates }) => {
-        const { x, y } = getLocalCoordinate(coordinates.x, coordinates.y);
-        (scene as MainGame).createIsland(x, y, ISLAND_WIDTH, ISLAND_HEIGHT, !occupiedBy, () =>
-          getIslandClicked(coordinates.x, coordinates.y)
-        );
-      });
-      setHasMapLoaded(true);
-    }
-  };
+  // const onSceneActive = async (scene: Phaser.Scene) => {
+  //   if (scene.scene.key === "MainGame") {
+
+  //   }
+  // };
 
   const makeShipSail = (
     id_: string,
@@ -121,16 +115,30 @@ export default function Game({
   //   });
   //   setHasMapLoaded(true);
   // }, [gameRef?.scene, getIslandClicked, islandsInfo])
+  useEffect(() => {
+    if(!gameRef?.scene) return;
+      //Render the islands
+      const currentIsland = new Set([...islandsInfo.map((item: any) => JSON.stringify(item))]);
+      const changedIsland = [...currentIsland]
+        .filter((item) => !prevIslandRef.current.has(item))
+        .map((item: any) => JSON.parse(item));
+
+      //update change in cached roster
+      prevIslandRef.current = currentIsland;
+
+      changedIsland.map(({ occupiedBy, coordinates }) => {
+        console.log('count');
+        const { x, y } = getLocalCoordinate(coordinates.x, coordinates.y);
+        (gameRef.scene as MainGame).createIsland(x, y, ISLAND_WIDTH, ISLAND_HEIGHT, !occupiedBy, () =>
+          getIslandClicked(coordinates.x, coordinates.y)
+        );
+      });
+      setHasMapLoaded(true);
+  }, [islandsInfo, gameRef?.scene, getIslandClicked])
 
   useEffect(() => {
     if (hasMapLoaded) {
       //Render the ships
-      playerRosters.forEach((playerRoster) => {
-        const playerRosterIndex = rosters.findIndex((item) => item.id_ === playerRoster.id_);
-        if (playerRosterIndex !== -1) rosters[playerRosterIndex] = playerRoster;
-        else rosters.push(playerRoster);
-      });
-
       //find the change in roster
       const currentRosters = new Set([...rosters.map((item: any) => JSON.stringify(item))]);
       const changedRoster = [...currentRosters]
@@ -148,7 +156,7 @@ export default function Game({
         { rosterToRender: [], rosterToHide: [] }
       );
 
-      console.log({ rosterToRender, rosterToHide });
+      console.log({ rosters, rosterToRender, rosterToHide });
 
       rosterToHide.forEach((roster: IRoster) => {
         (gameRef?.scene as MainGame).shipsGroup.getChildren().forEach((gameRoster: any) => {
@@ -184,7 +192,7 @@ export default function Game({
         }
       });
     }
-  }, [hasMapLoaded, rosters, playerRosters, gameRef?.scene]);
+  }, [hasMapLoaded, rosters, gameRef?.scene]);
 
   useEffect(() => {
     if (hasMapLoaded) {
@@ -229,7 +237,7 @@ export default function Game({
 
   return (
     <>
-      {currentPlayerId && <PhaserGame onSceneActive={onSceneActive} />}
+      {currentPlayerId && <PhaserGame />}
       <div className="fixed bottom-6 left-6 flex flex-col gap-3 z-40">
         <Image
           className="cursor-pointer"

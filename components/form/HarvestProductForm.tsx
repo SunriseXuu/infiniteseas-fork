@@ -19,6 +19,7 @@ import { useGlobalContext } from "@/context/GlobalContext";
 
 import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ISLAND_HARVEST_SOUND } from "../shared/audio";
 
 export default function HarvestProductForm({
   processId,
@@ -130,6 +131,7 @@ export default function HarvestProductForm({
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
+        PLAY_CLAIM_ISLAND_HARVEST_SOUND();
         await refetchPlayer();
         toast.custom(<TxToast title="Creation Harvested successfully!" digest={digest} />);
       } else if (error) {
@@ -155,7 +157,10 @@ export default function HarvestProductForm({
         className="text-xs border-[1px] border-white text-white disabled:border-zinc-400 disabled:text-zinc-400 rounded-sm cursor-pointer px-1"
         type="button"
         disabled={processCompleted || count > 0}
-        onClick={harvestProductAction}
+        onClick={() => {
+          PLAY_BUTTON_CLICK_SOUND();
+          harvestProductAction();
+        }}
       >
         GET
       </button>

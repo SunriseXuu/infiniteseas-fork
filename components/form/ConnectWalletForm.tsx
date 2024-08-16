@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 
 import { checkPlayerInWhitelist, getCurrentPlayerId, getNftByOwner } from "@/actions/player.action";
 import { useGlobalContext } from "@/context/GlobalContext";
+// import { PLAY_BUTTON_CLICK_SOUND } from "../shared/audio";
 
 export default function ConnectWalletForm({
   handleNoWallet,
@@ -90,7 +91,10 @@ export default function ConnectWalletForm({
         <button
           className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
           type="button"
-          onClick={() => setLoginFlag(true)}
+          onClick={() => {
+            // PLAY_BUTTON_CLICK_SOUND();
+            setLoginFlag(true);
+          }}
         >
           <span className="text-white cursor-pointer text-3xl leading-none mt-1">LOGIN</span>
         </button>

@@ -19,6 +19,7 @@ import { MAIN_PACKAGE_ID } from "@/constant";
 import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
 import { getCache, publishData } from "@/actions/redis.action";
+import { PLAY_ADD_ROSTER_SOUND, PLAY_BUTTON_CLICK_SOUND, PLAY_UNASSIGNED_ROSTER_SOUND } from "../shared/audio";
 
 export default function TransferShipForm({
   fromRosterId,
@@ -39,7 +40,7 @@ export default function TransferShipForm({
 
   const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
-  async function transferAction() {
+  async function transferAction(assignToRoster: boolean) {
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
 
     // Validation when the action is adding
@@ -76,6 +77,7 @@ export default function TransferShipForm({
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
+        assignToRoster ? PLAY_ADD_ROSTER_SOUND() : PLAY_UNASSIGNED_ROSTER_SOUND()
         await refetchPlayer();
         const cachedRosterFrom = await getCache(fromRosterId);
         const cachedRosterTo = await getCache(toRosterId);
@@ -104,7 +106,10 @@ export default function TransferShipForm({
         <div className="w-full flex justify-center items-center">
           <div
             className="w-16 h-16 flex justify-center items-center cursor-pointer bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
-            onClick={transferAction}
+            onClick={() => {
+              PLAY_BUTTON_CLICK_SOUND()
+              transferAction(true);
+            }}
           >
             <span className="text-5xl text-white -mt-2">+</span>
           </div>
@@ -117,7 +122,10 @@ export default function TransferShipForm({
           width={28}
           height={28}
           priority
-          onClick={transferAction}
+          onClick={() => {
+            PLAY_BUTTON_CLICK_SOUND();
+            transferAction(false);
+          }}
         />
       )}
     </>

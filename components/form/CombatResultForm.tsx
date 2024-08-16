@@ -19,7 +19,8 @@ import { client } from "@/utils/sui.client";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { ICollidedShip } from "@/interface";
-import { getCache, publishData } from "@/actions/redis.action";
+import { deleteCache, getCache, publishData } from "@/actions/redis.action";
+import { PLAY_LOSER_SOUND, PLAY_WINNER_SOUND } from "../shared/audio";
 
 export default function CombatResultForm({
   combatId,
@@ -84,6 +85,7 @@ export default function CombatResultForm({
 
       // If the current player won as an initiator
       if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 1) {
+        PLAY_WINNER_SOUND();
         setWinnerPlayerId(initiator.owner);
         setLoserPlayerId(responder.owner);
         setYourShips(initiatorShips);
@@ -105,6 +107,7 @@ export default function CombatResultForm({
       }
       // If the current player won as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0) {
+        PLAY_WINNER_SOUND();
         setWinnerPlayerId(responder.owner);
         setLoserPlayerId(initiator.owner);
         setYourShips(responderShips);
@@ -126,6 +129,7 @@ export default function CombatResultForm({
       }
       // If the current player was defeated as an initiator
       else if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 0) {
+        PLAY_LOSER_SOUND();
         setWinnerPlayerId(responder.owner);
         setLoserPlayerId(initiator.owner);
         setYourShips(initiatorShips);
@@ -133,6 +137,7 @@ export default function CombatResultForm({
       }
       // If the current player was defeated as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 1) {
+        PLAY_LOSER_SOUND();
         setWinnerPlayerId(initiator.owner);
         setLoserPlayerId(responder.owner);
         setYourShips(responderShips);
@@ -180,8 +185,9 @@ export default function CombatResultForm({
         await refetchPlayer();
 
         if (choice === 1){
-          const cacheRoster = await getCache(initiatorRosterId)
-          if(cacheRoster) await publishData({...cacheRoster, status: ROSTER_STATUS.STOP})
+          const cacheInitiatorRoster = await getCache(initiatorRosterId);
+          if(cacheInitiatorRoster) await publishData({...cacheInitiatorRoster, status: ROSTER_STATUS.STOP});
+          await deleteCache(responderRosterId);
           toast.custom(
             <TxToast
             title="Loot taken successfully! You can find them in the last surviving ship of your roster."
@@ -190,7 +196,12 @@ export default function CombatResultForm({
           );
         }
         //Todo: to publish after I claim lost clean up
-        else if (choice === 0) toast.custom(<TxToast title="You left the loot on the battlefield!" digest={digest} />);
+        else if (choice === 0){
+          const cacheRoster = await getCache(responderRosterId);
+          if(cacheRoster) await publishData({...cacheRoster, status: ROSTER_STATUS.STOP});
+          await deleteCache(initiatorRosterId);
+          toast.custom(<TxToast title="You left the loot on the battlefield!" digest={digest} />);
+        } 
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to take loot: ${readableErrMsg}!`);
