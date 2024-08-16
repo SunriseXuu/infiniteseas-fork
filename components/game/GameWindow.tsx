@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCurrentWallet } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
@@ -31,9 +31,9 @@ import { suixAllIslandsInfo } from "@/actions/map.action";
 import { getAllKeysAndValues } from "@/actions/redis.action";
 
 import { calculateTimeLeftInSec, formatResource } from "@/utils/tools";
-import { PLAY_BUTTON_CLICK_SOUND } from "@/utils/audio";
 import { IIsland, IRoster } from "@/interface";
 import { ROSTER_STATUS } from "@/constant";
+import { PLAY_BUTTON_CLICK_SOUND } from "@/utils/audio";
 
 export default function GameWindow() {
   // Contexts

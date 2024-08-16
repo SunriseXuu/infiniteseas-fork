@@ -61,6 +61,7 @@ export const ABORT_MAP: AbortMap = {
   roster_transfer_ship_logic: {
     "10": "EShipNotFoundInSourceRoster",
     "11": "ERostersTooFarAway",
+    "12": "ENeedToTakeLoot",
   },
   ship: {
     "102": "EDataTooLong",

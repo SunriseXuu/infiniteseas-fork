@@ -42,7 +42,7 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
     this.id = id;
     this.shipType = texture;
     this.curve = new Curves(this.scene as MainGame);
-    this.isEnvironmentShip = isEnvironmentShip
+    this.isEnvironmentShip = isEnvironmentShip;
   }
 
   createPathToSail(destination: { x: number; y: number }, showCurve = false) {
@@ -58,7 +58,7 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
       destination.y,
       displacement,
       this.curve,
-      showCurve,
+      showCurve
     );
   }
 
@@ -76,15 +76,16 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
     this.curve?.tween?.resume();
   }
 
+  remove() {
+    (this.scene as MainGame).explosionMapping.get(this.id)?.destroy();
+    (this.scene as MainGame).explosionMapping.delete(this.id);
+    this.destroy();
+  }
+
   update() {
     if (this.shouldStartSailing && this.curve.curve) {
       this.shouldStartSailing = false;
-      this.curve.updateSailingObject(
-        this,
-        this.totalDuration,
-        this.durationLeft,
-        this.id === '0x0' ? false : true
-      );
+      this.curve.updateSailingObject(this, this.totalDuration, this.durationLeft, this.id === "0x0" ? false : true);
     }
     this.curve.update();
 
@@ -99,10 +100,10 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
         this.setFlipX(false).play(this.shipType + "-sailing", true);
       } else if (newY > this.prevY) {
         // play down animation
-        this.play(this.shipType + "-sailing", true)
+        this.play(this.shipType + "-sailing", true);
       } else if (newY < this.prevY) {
         // play up animation
-        this.play(this.shipType + "-sailing", true)
+        this.play(this.shipType + "-sailing", true);
       }
 
       // Update previous position
@@ -124,25 +125,14 @@ Phaser.GameObjects.GameObjectFactory.register(
     isEnvironmentShip: boolean,
     frame?: string | number
   ) {
-    const sprite = new Ship(
-      this.scene,
-      x,
-      y,
-      texture,
-      id,
-      isEnvironmentShip,
-      frame
-    ).setDepth(3).setName("ship");
-    
-    sprite.postFX?.addShadow(0,0, 0.05, 1, 0x000, 3, 1);
+    const sprite = new Ship(this.scene, x, y, texture, id, isEnvironmentShip, frame).setDepth(3).setName("ship");
+
+    sprite.postFX?.addShadow(0, 0, 0.05, 1, 0x000, 3, 1);
 
     this.displayList.add(sprite);
     this.updateList.add(sprite);
 
-    this.scene.physics.world.enableBody(
-      sprite,
-      Phaser.Physics.Arcade.DYNAMIC_BODY
-    );
+    this.scene.physics.world.enableBody(sprite, Phaser.Physics.Arcade.DYNAMIC_BODY);
 
     return sprite;
   }

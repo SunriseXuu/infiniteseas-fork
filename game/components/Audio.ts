@@ -4,16 +4,13 @@ import { EventBus } from "../EventBus";
 import { GameEventType } from "../constant";
 
 export class AudioManager {
-  currentTrack:
-    | Phaser.Sound.NoAudioSound
-    | Phaser.Sound.HTML5AudioSound
-    | Phaser.Sound.WebAudioSound;
+  currentTrack: Phaser.Sound.NoAudioSound | Phaser.Sound.HTML5AudioSound | Phaser.Sound.WebAudioSound;
 
   constructor(private world: MainGame) {
     this.currentTrack = world.sound.add("background-music-1", {
-      volume: 0.75,
+      volume: 0.5,
     });
-    this.currentTrack.on('end', this.playNextMusic);
+    this.currentTrack.on("end", this.playNextMusic);
     this.currentTrack.play();
 
     let lastToggleTime = 0;
@@ -37,10 +34,7 @@ export class AudioManager {
           this.currentTrack.resume();
         }
       }
-      EventBus.emit(
-        GameEventType.AudioClickResponse,
-        this.currentTrack.isPlaying
-      );
+      EventBus.emit(GameEventType.AudioClickResponse, this.currentTrack.isPlaying);
     });
 
     world.events.on("shutdown", () => {
@@ -52,10 +46,7 @@ export class AudioManager {
       this.currentTrack.mute = !this.currentTrack.mute;
       if (this.currentTrack.mute) {
         Object.values(SOUNDS).forEach((SOUND) => (SOUND.volume = 0));
-        EventBus.emit(
-          GameEventType.AudioClickResponse,
-          !this.currentTrack.mute
-        );
+        EventBus.emit(GameEventType.AudioClickResponse, !this.currentTrack.mute);
       } else {
         EventBus.emit(GameEventType.AudioClickResponse, this.currentTrack.mute);
       }
@@ -64,10 +55,10 @@ export class AudioManager {
   playNextMusic = () => {
     // Check if there are more audio files
     const nextMusicKey = `background-music-${(Number(this.currentTrack.key.slice(-1)) + 1) % 8}`;
-      this.currentTrack = this.world.sound.add(nextMusicKey, {
-        volume: 1,
-      });
-      this.currentTrack.on('end', this.playNextMusic);
-      this.currentTrack.play();
+    this.currentTrack = this.world.sound.add(nextMusicKey, {
+      volume: 0.5,
+    });
+    this.currentTrack.on("end", this.playNextMusic);
+    this.currentTrack.play();
   };
 }
