@@ -4,6 +4,6 @@ const GameWindow = dynamic(() => import("@/components/game/GameWindow"), { ssr: 
 
 export const revalidate = 10;
 
-export default async function page() {
+export default function page() {
   return <GameWindow />;
 }

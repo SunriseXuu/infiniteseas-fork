@@ -123,10 +123,9 @@ export default function TransferResourceForm({
   // Similarly, players can transfer inventory from their island to their ships docked nearby.
   async function transferBetweenIslandAndShipsAction() {
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
+    if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
-
-    if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
 
     const forwardPath: number[] = transferPath.map((path) => (path.quantity > 0 ? path.quantity : 0));
     const reversePath: number[] = transferPath.map((path) => (path.quantity < 0 ? Math.abs(path.quantity) : 0));

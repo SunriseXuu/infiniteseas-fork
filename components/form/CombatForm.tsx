@@ -26,14 +26,14 @@ import { IRoster } from "@/interface";
 import { publishBattleResultToRedis } from "@/actions/combat.action";
 
 export default function CombatForm({
+  rosters,
   handleAfterCombat,
   handleCloseModal,
-  rosters,
   getRosterPosition,
 }: {
+  rosters: IRoster[];
   handleAfterCombat: (combatId: string) => void;
   handleCloseModal: () => void;
-  rosters: IRoster[];
   getRosterPosition: (rosterId: string) => {
     x: number;
     y: number;
@@ -86,7 +86,7 @@ export default function CombatForm({
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
-        //publish data to redis
+        // Publish data to redis
         publishBattleResultToRedis(created[0].reference.objectId, rosters.find(({id_}) => id_ === collidedRosters.initiatorRosterId)!, rosters.find(({id_}) => id_ === collidedRosters.responderRosterId)!)
         await refetchPlayer();
 

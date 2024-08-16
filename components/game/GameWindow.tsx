@@ -451,12 +451,12 @@ export default function GameWindow() {
 
       {combatFormFlag && (
         <CombatForm
+          rosters={rostersInfoRef.current}
           getRosterPosition={getRosterPosition}
           handleAfterCombat={(combatId) => {
             setCurrentCombatId(combatId);
             setCombatResultFlag(true);
           }}
-          rosters={rostersInfoRef.current}
           handleCloseModal={() => {
             updateSailing();
             setCombatFormFlag(false);
