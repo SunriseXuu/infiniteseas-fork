@@ -7,7 +7,7 @@ import Leaderboard from "@/components/shared/Leaderboard";
 import EnergyFaucetForm from "@/components/form/EnergyFaucetForm";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { PLAY_BUTTON_CLICK_SOUND } from "./audio";
+import { PLAY_BUTTON_CLICK_SOUND } from "@/utils/audio";
 
 export default function NavItems({
   getCombatHistoryClicked,

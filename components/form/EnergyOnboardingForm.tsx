@@ -7,15 +7,14 @@ import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation }
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
-
-import { waitForReceipt } from "@/actions/system.action";
-import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
-
-import { calculateTimeLeftInSec, transferErrIntoReadableMsg, formatTimeFromSec } from "@/utils/tools";
-import { client } from "@/utils/sui.client";
-
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
+
+import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
+import { waitForReceipt } from "@/actions/system.action";
+
+import { client } from "@/utils/sui.client";
+import { calculateTimeLeftInSec, transferErrIntoReadableMsg, formatTimeFromSec } from "@/utils/tools";
 
 export default function EnergyOnboardingForm() {
   const [startedAt, setStartedAt] = useState<string>("");
@@ -81,8 +80,7 @@ export default function EnergyOnboardingForm() {
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
-        // await initTimeLeft();
-        location.reload();
+        await initTimeLeft();
         toast.custom(<TxToast title="50 ENERGY token claimed!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);

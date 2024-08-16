@@ -15,12 +15,12 @@ import TxToast from "@/components/shared/TxToast";
 import { checkPlayerInWhitelist, getNewPlayerProcessAndRosterIds, getNftByOwner } from "@/actions/player.action";
 import { waitForReceipt } from "@/actions/system.action";
 
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ISLAND_HARVEST_SOUND } from "@/utils/audio";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID, MAP, MAP_FRIEND_CONFIG, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
-import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ISLAND_HARVEST_SOUND } from "../shared/audio";
 
 export default function ClaimIslandForm({
   coordinateX,

@@ -14,9 +14,9 @@ import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ITEM_PRODUCTION_CRAFTING, MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
-import { PLAY_CRAFTING_SOUND } from "../shared/audio";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { PLAY_CRAFTING_SOUND } from "@/utils/audio";
 
 export default function StartCraftForm({
   shipCopper,

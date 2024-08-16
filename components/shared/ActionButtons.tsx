@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { PLAY_BUTTON_CLICK_SOUND } from "./audio";
+
+import { PLAY_BUTTON_CLICK_SOUND } from "@/utils/audio";
 
 export default function ActionButtons({ handleActionClick }: { handleActionClick: (flag: string) => void }) {
   const buttonData = [

@@ -13,9 +13,9 @@ import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
-import { PLAY_BUTTON_CLICK_SOUND, PLAY_TRANSFER_INVENTORY_SOUND } from "../shared/audio";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { PLAY_BUTTON_CLICK_SOUND, PLAY_TRANSFER_INVENTORY_SOUND } from "@/utils/audio";
 
 export default function TransferResourceForm({
   rosterId,
@@ -127,10 +127,9 @@ export default function TransferResourceForm({
   async function transferBetweenIslandAndShipsAction() {
     PLAY_BUTTON_CLICK_SOUND();
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
+    if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
-
-    if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
 
     const forwardPath: number[] = transferPath.map((path) => (path.quantity > 0 ? path.quantity : 0));
     const reversePath: number[] = transferPath.map((path) => (path.quantity < 0 ? Math.abs(path.quantity) : 0));

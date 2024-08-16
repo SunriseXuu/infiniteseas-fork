@@ -10,13 +10,12 @@ import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
-
-import { transferErrIntoReadableMsg } from "@/utils/tools";
-import { client } from "@/utils/sui.client";
-
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ITEM_CREATION_MINING, ITEM_CREATION_WOODING, ITEM_PRODUCTION_FARMING, MAIN_PACKAGE_ID } from "@/constant";
-import { PLAY_COTTON_MINING_SOUND, PLAY_METAL_MINING_SOUND, PLAY_WOOD_MINING_SOUND } from "../shared/audio";
+
+import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { PLAY_COTTON_MINING_SOUND, PLAY_METAL_MINING_SOUND, PLAY_WOOD_MINING_SOUND } from "@/utils/audio";
 
 export default function StartProductForm({
   productType,

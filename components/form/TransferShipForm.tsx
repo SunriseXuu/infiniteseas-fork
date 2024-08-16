@@ -12,14 +12,15 @@ import { bcs } from "@mysten/bcs";
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
-import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID } from "@/constant";
 
-import { transferErrIntoReadableMsg } from "@/utils/tools";
-import { client } from "@/utils/sui.client";
 import { getCache, publishData } from "@/actions/redis.action";
-import { PLAY_ADD_ROSTER_SOUND, PLAY_BUTTON_CLICK_SOUND, PLAY_UNASSIGNED_ROSTER_SOUND } from "../shared/audio";
+import { waitForReceipt } from "@/actions/system.action";
+
+import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { PLAY_ADD_ROSTER_SOUND, PLAY_BUTTON_CLICK_SOUND, PLAY_UNASSIGNED_ROSTER_SOUND } from "@/utils/audio";
 
 export default function TransferShipForm({
   fromRosterId,
@@ -77,12 +78,22 @@ export default function TransferShipForm({
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
-        assignToRoster ? PLAY_ADD_ROSTER_SOUND() : PLAY_UNASSIGNED_ROSTER_SOUND()
+        assignToRoster ? PLAY_ADD_ROSTER_SOUND() : PLAY_UNASSIGNED_ROSTER_SOUND();
         await refetchPlayer();
         const cachedRosterFrom = await getCache(fromRosterId);
         const cachedRosterTo = await getCache(toRosterId);
-        if(cachedRosterFrom) publishData({...cachedRosterFrom, shipsCount: cachedRosterFrom.shipsCount - 1, shipIds: cachedRosterFrom.shipIds.filter(id => id !== shipId)})
-        if(cachedRosterTo) publishData({...cachedRosterTo, shipsCount: cachedRosterTo.shipsCount + 1, shipIds: [...cachedRosterTo.shipIds, shipId]})
+        if (cachedRosterFrom)
+          publishData({
+            ...cachedRosterFrom,
+            shipsCount: cachedRosterFrom.shipsCount - 1,
+            shipIds: cachedRosterFrom.shipIds.filter((id) => id !== shipId),
+          });
+        if (cachedRosterTo)
+          publishData({
+            ...cachedRosterTo,
+            shipsCount: cachedRosterTo.shipsCount + 1,
+            shipIds: [...cachedRosterTo.shipIds, shipId],
+          });
 
         toast.custom(<TxToast title="Ship transferred successfully!" digest={digest} />);
       } else if (error) {
@@ -107,7 +118,7 @@ export default function TransferShipForm({
           <div
             className="w-16 h-16 flex justify-center items-center cursor-pointer bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
             onClick={() => {
-              PLAY_BUTTON_CLICK_SOUND()
+              PLAY_BUTTON_CLICK_SOUND();
               transferAction(true);
             }}
           >

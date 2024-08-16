@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ConnectModal, useCurrentAccount } from "@mysten/dapp-kit";
+import { ConnectModal, useCurrentAccount, useDisconnectWallet } from "@mysten/dapp-kit";
 import { getFaucetHost, requestSuiFromFaucetV0 } from "@mysten/sui/faucet";
 import toast from "react-hot-toast";
 
@@ -12,7 +12,7 @@ import AppLoading from "@/components/ui/AppLoading";
 import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
 
 import { getNftById } from "@/actions/player.action";
-import { getPointsPairs } from "@/actions/quest.action";
+import { getPointsPairsForFaucet } from "@/actions/quest.action";
 
 export default function Page() {
   const [rankList, setRankList] = useState<any[]>([]);
@@ -20,29 +20,46 @@ export default function Page() {
   const [open, setOpen] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
+  const { mutate: disconnect } = useDisconnectWallet();
 
   useEffect(() => {
     (async () => {
       setLeaderboardPending(true);
-
-      const pairs = await getPointsPairs();
-      const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
-      const rankings = await Promise.all(
-        sortedPairs.map(async ({ nft_id: nftId, playerName, totalRewardPoints }, index) => {
-          if (index < 3 && nftId) {
-            const nft = await getNftById({ nftId });
-            return { avatarUrl: nft && nft.imageUrl ? nft.imageUrl : undefined, playerName, points: totalRewardPoints };
-          }
-          return { playerName, points: totalRewardPoints };
-        })
-      );
-      setRankList(rankings);
-
+      await prepareLeaderboard();
       setLeaderboardPending(false);
+
+      setInterval(async () => {
+        await prepareLeaderboard();
+      }, 15000);
     })();
   }, []);
 
-  async function claimMove() {
+  async function prepareLeaderboard() {
+    const pairs = await getPointsPairsForFaucet();
+    const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
+
+    const rankings = await Promise.all(
+      sortedPairs.map(async ({ nft_id: nftId, wallet, playerName, totalRewardPoints }, index) => {
+        if (index < 3 && nftId) {
+          const nft = await getNftById({ nftId });
+
+          return {
+            avatarUrl: nft && nft.imageUrl ? nft.imageUrl : undefined,
+            nftId,
+            wallet,
+            playerName,
+            points: totalRewardPoints,
+          };
+        }
+
+        return { nftId, wallet, playerName, points: totalRewardPoints };
+      })
+    );
+
+    setRankList(rankings);
+  }
+
+  async function claimSui() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");
     toast.loading("Claiming SUI coin...");
 
@@ -59,15 +76,15 @@ export default function Page() {
   }
 
   return (
-    <div className="w-full h-screen relative flex justify-center items-center bg-[#060615]">
-      <div className="w-2/3 flex relative text-white gap-4">
+    <div className="lg:h-screen relative flex justify-center items-center bg-[#060615] max-lg:px-16 max-lg:py-24">
+      <div className="lg:fixed lg:w-[992px] flex max-lg:flex-col text-white lg:gap-4 max-lg:gap-12">
         <div className="basis-3/5 flex flex-col gap-4">
           {/* Faucets */}
-          <div className="flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] px-16 py-8 gap-4">
+          <div className="flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] px-12 py-8 gap-4">
             <div className="w-full flex flex-col items-center">
-              <div className="flex justify-between items-end">
+              <div className="w-full flex justify-between items-center">
                 <Image src="/frontend/onboarding/skeleton-left.png" alt="bone" width={100} height={25} priority />
-                <h2 className="text-3xl font-bold">Infinite Seas Faucet</h2>
+                <h2 className="md:text-3xl text-center font-bold">Infinite Seas Faucet</h2>
                 <Image src="/frontend/onboarding/skeleton-right.png" alt="bone" width={100} height={25} priority />
               </div>
 
@@ -97,7 +114,7 @@ export default function Page() {
               <button
                 className="w-64 h-16 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
                 type="button"
-                onClick={claimMove}
+                onClick={claimSui}
               >
                 <Image src="/frontend/onboarding/sui.png" alt="sui-logo" width={32} height={32} priority />
                 <span className="text-xl leading-none mt-1">CLAIM SUI</span>
@@ -108,7 +125,7 @@ export default function Page() {
           </div>
 
           {/* Top players */}
-          <div className="relative flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] p-8 gap-4">
+          <div className="max-lg:hidden relative flex flex-col items-center bg-frame-prod bg-center bg-no-repeat bg-[length:100%_100%] p-8 gap-4">
             <Image
               className="absolute -top-8 -left-16"
               src="/frontend/onboarding/face.png"
@@ -129,8 +146,8 @@ export default function Page() {
                       <Image
                         src={rankList[0].avatarUrl ? rankList[0].avatarUrl : "/frontend/icon/avatar.png"}
                         alt="avatar-img"
-                        width={42}
-                        height={42}
+                        width={56}
+                        height={56}
                         priority
                       />
 
@@ -155,8 +172,8 @@ export default function Page() {
                           <Image
                             src={rankList[1].avatarUrl ? rankList[10].avatarUrl : "/frontend/icon/avatar.png"}
                             alt="avatar-img"
-                            width={24}
-                            height={24}
+                            width={36}
+                            height={36}
                             priority
                           />
 
@@ -166,7 +183,7 @@ export default function Page() {
                     </div>
 
                     <div className="flex items-center text-xl gap-1.5">
-                      <h3 className="text-xl">POINTS: </h3>
+                      <h3 className="text-lg">POINTS: </h3>
                       {rankList && rankList.length > 1 && <h3>{rankList[1].points}</h3>}
                     </div>
                   </div>
@@ -181,8 +198,8 @@ export default function Page() {
                           <Image
                             src={rankList[2].avatarUrl ? rankList[2].avatarUrl : "/frontend/icon/avatar.png"}
                             alt="avatar-img"
-                            width={24}
-                            height={24}
+                            width={36}
+                            height={36}
                             priority
                           />
                           <h3 className="text-xl font-bold">{rankList[2].playerName}</h3>
@@ -191,7 +208,7 @@ export default function Page() {
                     </div>
 
                     <div className="flex items-center text-xl gap-1.5">
-                      <h3 className="text-xl">POINTS: </h3>
+                      <h3 className="text-lg">POINTS: </h3>
                       {rankList && rankList.length > 1 && <h3>{rankList[2].points}</h3>}
                     </div>
                   </div>
@@ -251,18 +268,31 @@ export default function Page() {
           <span className="text-white text-lg leading-none mt-1">GO BACK</span>
         </Link>
 
-        <ConnectModal
-          trigger={
-            <button
-              className="w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
-              type="button"
-            >
-              <span className="text-white text-lg leading-none mt-1">CONNECT</span>
-            </button>
-          }
-          open={open}
-          onOpenChange={(isOpen) => setOpen(isOpen)}
-        />
+        {!currentAccount ? (
+          <ConnectModal
+            trigger={
+              <button
+                className="w-36 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
+                type="button"
+              >
+                <span className="text-white text-lg leading-none mt-1">CONNECT</span>
+              </button>
+            }
+            open={open}
+            onOpenChange={(isOpen) => setOpen(isOpen)}
+          />
+        ) : (
+          <button
+            className="w-44 h-12 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
+            type="button"
+            onClick={() => {
+              disconnect();
+              setOpen(false);
+            }}
+          >
+            <span className="text-white text-lg leading-none mt-1">DISCONNECT</span>
+          </button>
+        )}
       </div>
 
       <ContactButtons />

@@ -33,7 +33,7 @@ import { getAllKeysAndValues } from "@/actions/redis.action";
 import { calculateTimeLeftInSec, formatResource } from "@/utils/tools";
 import { IIsland, IRoster } from "@/interface";
 import { ROSTER_STATUS } from "@/constant";
-import { PLAY_BUTTON_CLICK_SOUND } from "../shared/audio";
+import { PLAY_BUTTON_CLICK_SOUND } from "@/utils/audio";
 
 export default function GameWindow() {
   const router = useRouter();
@@ -288,7 +288,7 @@ export default function GameWindow() {
     return () => {
       eventSource.close();
     };
-  }, []);
+  });
 
   // Watcher to update currentPlayerInfo reference when it changes
   useEffect(() => {
@@ -300,19 +300,6 @@ export default function GameWindow() {
     setWoodLeft(wood);
     setSeedsLeft(seed);
   }, [currentPlayerInfo]);
-
-  // Polling of data to avoid any loss in sync, sometime blockchin gives old data dont know why
-  // But this create issue
-  // useEffect(() => {
-  //   setInterval(async() => {
-  //     const rosters: IRoster[] = await getAllRosterInfos();
-  //     rostersInfoRef.current = rosters;
-  //   }, 30000)
-  //   setInterval(async() => {
-  //     const islandsInfo: IIsland[] = await suixAllIslandsInfo();
-  //     islandsInfoRef.current = islandsInfo
-  //   }, 60000)
-  // }, [])
 
   // Menus toggler
   useEffect(() => {
