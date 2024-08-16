@@ -63,10 +63,9 @@ export default function Page() {
               <Link
                 href="/faucet"
                 className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex flex-col justify-center items-center"
-                // onClick={() => PLAY_BUTTON_CLICK_SOUND()}
               >
                 <span className="text-white text-3xl leading-none mt-1">FAUCET</span>
-                <span className="text-[#D39853] text-sm leading-none mt-1">SUI Testnet Faucet</span>
+                <span className="text-[#D39853] text-sm leading-none mt-1">Claim Energy</span>
               </Link>
             </>
           ) : (

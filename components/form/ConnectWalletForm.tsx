@@ -40,14 +40,15 @@ export default function ConnectWalletForm({
       }
 
       // Make sure clear the local storage before login
-      // Avoid the old storage data for switching account
+      // To avoid the old storage data for switching account
       localStorage.removeItem("skill-process-ids");
       localStorage.removeItem("roster-ids");
 
       try {
         toast.loading("Try to connect your wallet...");
 
-        // If on a wrong network
+        // If on a wrong network we show an error
+        // Here is the sui testnet network
         if (!currentAccount.chains.includes("sui:testnet")) {
           handlePending(false);
           return toast.error(
@@ -90,10 +91,7 @@ export default function ConnectWalletForm({
         <button
           className="w-72 h-20 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center"
           type="button"
-          onClick={() => {
-            // PLAY_BUTTON_CLICK_SOUND();
-            setLoginFlag(true);
-          }}
+          onClick={() => setLoginFlag(true)}
         >
           <span className="text-white cursor-pointer text-3xl leading-none mt-1">LOGIN</span>
         </button>
