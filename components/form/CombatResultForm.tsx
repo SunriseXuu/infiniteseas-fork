@@ -195,7 +195,7 @@ export default function CombatResultForm({
             />
           );
         }
-        //Todo: to publish after I claim lost clean up
+        // Todo: to publish after I claim lost clean up
         else if (choice === 0) {
           const cacheRoster = await getCache(responderRosterId);
           if (cacheRoster) await publishData({ ...cacheRoster, status: ROSTER_STATUS.STOP });

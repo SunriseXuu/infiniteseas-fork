@@ -87,7 +87,7 @@ export default function GameWindow() {
 
   // Initial setup
   useEffect(() => {
-    // Init islands info and rosters info
+    // Initialize islands info and rosters info
     (async () => {
       setIslandInfo((await suixAllIslandsInfo()) as IIsland[]);
       setRosterInfo((await getAllKeysAndValues()) as IRoster[]);
@@ -102,7 +102,7 @@ export default function GameWindow() {
     };
   }, []);
 
-  // Watcher to update currentPlayerInfo reference when it changes
+  // Watcher to update `currentPlayerInfo` reference when it changes
   useEffect(() => {
     if (!currentPlayerInfo) return;
     currentPlayerInfoRef.current = currentPlayerInfo;
@@ -113,18 +113,11 @@ export default function GameWindow() {
     setSeedsLeft(seed);
   }, [currentPlayerInfo]);
 
-  // Polling of data to avoid any loss in sync, sometimes blockchin gives old data dont know why
-  // But this create issue
-  // useEffect(() => {
-  //   setInterval(async() => {
-  //     const rosters: IRoster[] = await getAllRosterInfos();
-  //     rostersInfoRef.current = rosters;
-  //   }, 30000)
-  //   setInterval(async() => {
-  //     const islandsInfo: IIsland[] = await suixAllIslandsInfo();
-  //     islandsInfoRef.current = islandsInfo
-  //   }, 60000)
-  // }, []);
+  // Wathcer to call updateRosterData when `playerRosters` changes
+  useEffect(() => {
+    playerRosters.forEach((playerRoster) => updateRosterData(playerRoster));
+    // Don't include rosterInfo as dependency else it will cause circular dependency issue
+  }, [playerRosters]);
 
   // Menus toggler
   useEffect(() => {
@@ -132,6 +125,7 @@ export default function GameWindow() {
     else setActionQueueFlag(false);
   }, [islandMenuFlag, shipsMenuFlag]);
 
+  // Event toggler for `CallToConfirmSailing`
   useEffect(() => {
     EventBus.removeListener(GameEventType.CallToConfirmSailing);
     EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: number) => {
@@ -162,6 +156,7 @@ export default function GameWindow() {
     [rostersInfo]
   );
 
+  // Event toggler for `CallToCombat`
   useEffect(() => {
     EventBus.removeListener(GameEventType.CallToCombat);
     EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
@@ -190,9 +185,10 @@ export default function GameWindow() {
     };
   }, [currentRosterIds, isDamaged, setCollidedRosters]);
 
-  // Click map texture to close island / island topbar / ships menus
+  // Event toggler for `ClickMapTexture`
   // useEffect(() => {
   //   EventBus.removeListener(GameEventType.ClickMapTexture);
+  // Click map texture to close island / island topbar / ships menus
   //   EventBus.on(GameEventType.ClickMapTexture, () => {
   //     setIslandMenuFlag(false);
   //     setIslandTopbarFlag(false);
@@ -214,6 +210,7 @@ export default function GameWindow() {
     [gameRef?.scene, rostersInfo]
   );
 
+  // Event toggler for `InvokeBattleIfPossible`
   useEffect(() => {
     EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
     EventBus.on(GameEventType.InvokeBattleIfPossible, (enemyRosterId: string) => {
@@ -240,11 +237,6 @@ export default function GameWindow() {
       EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
     };
   }, [currentRosterIds, gameRef?.scene, getRosterPosition]);
-
-  useEffect(() => {
-    playerRosters.forEach((playerRoster) => updateRosterData(playerRoster));
-    //Don;t include rosterInfo as dependency else it will cause circular dependency issue
-  }, [playerRosters]);
 
   // Function to take care of initial connect to the SSE API
   // Also, it reconnects to the SSE API as soon as it shuts down
