@@ -80,6 +80,15 @@ export default function GameWindow() {
   const [dailyQuestsMenuFlag, setDailyQuestsMenuFlag] = useState<boolean>(false);
   const [newbieQuestsMenuFlag, setNewbieQuestsMenuFlag] = useState<boolean>(false);
 
+  function updateRosterData(rosterUpdatedData: IRoster) {
+    const rosterIndex = rostersInfo.findIndex((item) => item.id_ === rosterUpdatedData.id_);
+    if (rosterIndex !== -1) {
+      const updatedRoster = rostersInfo.slice();
+      updatedRoster[rosterIndex] = rosterUpdatedData;
+      setRosterInfo(updatedRoster)
+    }
+    else setRosterInfo([...rostersInfo, rosterUpdatedData]);
+  }
 
   // Function to take care of initial connect to the SSE API
   // Also, it reconnects to the SSE API as soon as it shuts down
@@ -93,14 +102,8 @@ export default function GameWindow() {
       console.log("new data", event.data);
 
       const rosterUpdatedData = JSON.parse(event.data);
-      const rosterIndex = rostersInfo.findIndex((item) => item.id_ === rosterUpdatedData.id);
-      if (rosterIndex !== -1) {
-        const updatedRoster = rostersInfo.slice();
-        updatedRoster[rosterIndex] = rosterUpdatedData
-        setRosterInfo(updatedRoster)
-      }
-      else setRosterInfo([...rostersInfo, rosterUpdatedData]);
-
+      updateRosterData(rosterUpdatedData);
+     
       //additionally fetch player again if he is  connected from more than one device then need to sync offgame data too
       await refetchPlayer();
       await refetchEnergy();
@@ -269,14 +272,15 @@ export default function GameWindow() {
 
   // Initial setup
   useEffect(() => {
-    // Initiate the first call to connect to SSE API
-    const eventSource = connectToStream();
 
     // Init islands info and rosters info
     (async () => {
       setIslandInfo(await suixAllIslandsInfo());
       setRosterInfo((await getAllKeysAndValues()) as IRoster[]);
     })();
+
+    // Initiate the first call to connect to SSE API
+    const eventSource = connectToStream();
 
     // As the component unmounts, close listener to SSE API
     return () => {
@@ -401,16 +405,7 @@ export default function GameWindow() {
   }, [currentRosterIds, gameRef?.scene, getRosterPosition]);
 
   useEffect(() => {
-    playerRosters.forEach((playerRoster) => {
-      const playerRosterIndex = rostersInfo.findIndex((item) => item.id_ === playerRoster.id_);
-      if (playerRosterIndex !== -1) {
-        const updatedRoster = rostersInfo.slice();
-        updatedRoster[playerRosterIndex] = playerRoster
-        setRosterInfo(updatedRoster)
-      }
-      else setRosterInfo([...rostersInfo, playerRoster]);
-
-    });
+    playerRosters.forEach((playerRoster) => updateRosterData(playerRoster));
     //Don;t include rosterInfo as dependency else it will cause circular dependency issue
   }, [playerRosters])
   

@@ -28,6 +28,10 @@ export async function getCache(key: string): Promise<IRoster | null> {
   return await redis.get(key);
 }
 
+export async function deleteCache(key: string) {
+  return await redis.del(key);
+}
+
 export async function flushCache() {
   return await redis.flushall();
 }

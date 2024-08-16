@@ -11,7 +11,7 @@ export class AudioManager {
 
   constructor(private world: MainGame) {
     this.currentTrack = world.sound.add("background-music-1", {
-      volume: 1,
+      volume: 0.75,
     });
     this.currentTrack.on('end', this.playNextMusic);
     this.currentTrack.play();
