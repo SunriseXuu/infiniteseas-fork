@@ -81,13 +81,15 @@ export default function GameWindow() {
   const [newbieQuestsMenuFlag, setNewbieQuestsMenuFlag] = useState<boolean>(false);
 
   function updateRosterData(rosterUpdatedData: IRoster) {
-    const rosterIndex = rostersInfo.findIndex((item) => item.id_ === rosterUpdatedData.id_);
+    setRosterInfo((prevRosterInfo) => {
+    const rosterIndex = prevRosterInfo.findIndex((item) => item.id_ === rosterUpdatedData.id_);
     if (rosterIndex !== -1) {
-      const updatedRoster = rostersInfo.slice();
+      const updatedRoster = [...prevRosterInfo];
       updatedRoster[rosterIndex] = rosterUpdatedData;
-      setRosterInfo(updatedRoster)
+      return updatedRoster;
     }
-    else setRosterInfo([...rostersInfo, rosterUpdatedData]);
+    else return [...prevRosterInfo, rosterUpdatedData];
+  })
   }
 
   // Function to take care of initial connect to the SSE API
@@ -405,6 +407,7 @@ export default function GameWindow() {
   }, [currentRosterIds, gameRef?.scene, getRosterPosition]);
 
   useEffect(() => {
+    console.log("Updating roster with:", playerRosters);
     playerRosters.forEach((playerRoster) => updateRosterData(playerRoster));
     //Don;t include rosterInfo as dependency else it will cause circular dependency issue
   }, [playerRosters])

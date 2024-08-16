@@ -11,7 +11,7 @@ export class AudioManager {
 
   constructor(private world: MainGame) {
     this.currentTrack = world.sound.add("background-music-1", {
-      volume: 0.75,
+      volume: 0.5,
     });
     this.currentTrack.on('end', this.playNextMusic);
     this.currentTrack.play();
@@ -65,7 +65,7 @@ export class AudioManager {
     // Check if there are more audio files
     const nextMusicKey = `background-music-${(Number(this.currentTrack.key.slice(-1)) + 1) % 8}`;
       this.currentTrack = this.world.sound.add(nextMusicKey, {
-        volume: 1,
+        volume: 0.5,
       });
       this.currentTrack.on('end', this.playNextMusic);
       this.currentTrack.play();

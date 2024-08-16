@@ -76,6 +76,12 @@ export default class Ship extends Phaser.Physics.Arcade.Sprite {
     this.curve?.tween?.resume();
   }
 
+  remove() {
+    (this.scene as MainGame).explosionMapping.get(this.id)?.destroy();
+    (this.scene as MainGame).explosionMapping.delete(this.id);
+    this.destroy();
+  }
+
   update() {
     if (this.shouldStartSailing && this.curve.curve) {
       this.shouldStartSailing = false;

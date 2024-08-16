@@ -23,6 +23,7 @@ import { PaginatedEvents } from "@mysten/sui/dist/cjs/client";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 import { suiRosterInfo } from "@/actions/ship.action";
+import Ship from "@/game/components/Ship";
 
 export const SHIPS = {
   BIG_SHIP: "big-boat-ship",
@@ -70,6 +71,7 @@ export default function Game({
     const timeLeftToSail = calculateTimeLeftInSec(setSailAt, durationLeft);
 
     if (timeLeftToSail) {
+      if(id_ === '0x390dd5b8377589b65c7733b8e8bc0f7fc0720e23118c1dec05d39f93233dddc8') console.log('not ok')
       EventBus.emit(
         GameEventType.SailShip,
         id_,
@@ -87,6 +89,7 @@ export default function Game({
         }
       );
     } else {
+      if(id_ === '0x390dd5b8377589b65c7733b8e8bc0f7fc0720e23118c1dec05d39f93233dddc8') console.log('ok')
       EventBus.emit(
         GameEventType.SailShip,
         id_,
@@ -159,9 +162,8 @@ export default function Game({
       console.log({ rosters, rosterToRender, rosterToHide });
 
       rosterToHide.forEach((roster: IRoster) => {
-        (gameRef?.scene as MainGame).shipsGroup.getChildren().forEach((gameRoster: any) => {
-          if (gameRoster.id === roster.id_) gameRoster?.destroy();
-        });
+        const gameRoster = (gameRef?.scene as MainGame).shipsGroup.children.get("id", roster.id_ as any) as Ship;
+          if (gameRoster) gameRoster.remove();
       });
 
       rosterToRender.forEach((roster: IRoster) => {
@@ -171,6 +173,7 @@ export default function Game({
         if (targetCoordinates) {
           makeShipSail(id_, environmentOwned, durationLeft, targetCoordinates.fields, setSailAt, shipOriginPosition);
         } else {
+      if(id_ === '0x390dd5b8377589b65c7733b8e8bc0f7fc0720e23118c1dec05d39f93233dddc8') console.log('not ok')
           EventBus.emit(
             GameEventType.SailShip,
             id_,
