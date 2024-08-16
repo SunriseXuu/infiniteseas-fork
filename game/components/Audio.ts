@@ -1,4 +1,4 @@
-import { SOUNDS } from "@/components/shared/audio";
+import { SOUNDS } from "@/utils/audio";
 import { MainGame } from "../scenes/MainGame";
 import { EventBus } from "../EventBus";
 import { GameEventType } from "../constant";

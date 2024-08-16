@@ -14,7 +14,6 @@ import Game from "@/components/game/Game";
 import NavItems from "@/components/shared/NavItems";
 import IslandTopbar from "@/components/shared/IslandTopbar";
 import ActionQueue from "@/components/shared/ActionQueue";
-import { PLAY_BUTTON_CLICK_SOUND } from "@/components/shared/audio";
 import IslandMenu from "@/components/menus/IslandMenu";
 import ShipsMenu from "@/components/menus/ShipsMenu";
 import CombatHistoryMenu from "@/components/menus/CombatHistoryMenu";
@@ -32,6 +31,7 @@ import { suixAllIslandsInfo } from "@/actions/map.action";
 import { getAllKeysAndValues } from "@/actions/redis.action";
 
 import { calculateTimeLeftInSec, formatResource } from "@/utils/tools";
+import { PLAY_BUTTON_CLICK_SOUND } from "@/utils/audio";
 import { IIsland, IRoster } from "@/interface";
 import { ROSTER_STATUS } from "@/constant";
 

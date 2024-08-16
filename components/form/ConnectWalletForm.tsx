@@ -7,7 +7,6 @@ import toast from "react-hot-toast";
 
 import { checkPlayerInWhitelist, getCurrentPlayerId, getNftByOwner } from "@/actions/player.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-// import { PLAY_BUTTON_CLICK_SOUND } from "../shared/audio";
 
 export default function ConnectWalletForm({
   handleNoWallet,

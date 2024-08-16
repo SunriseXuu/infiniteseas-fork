@@ -7,16 +7,15 @@ import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation }
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
+import { useGlobalContext } from "@/context/GlobalContext";
+import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
 
-import { calculateTimeLeftInSec, transferErrIntoReadableMsg, formatTimeFromSec } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
-
-import { useGlobalContext } from "@/context/GlobalContext";
-import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
-import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ENERGY_SOUND } from "../shared/audio";
+import { calculateTimeLeftInSec, transferErrIntoReadableMsg, formatTimeFromSec } from "@/utils/tools";
+import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ENERGY_SOUND } from "@/utils/audio";
 
 export default function EnergyFaucetForm() {
   const [startedAt, setStartedAt] = useState<string>("");
@@ -31,7 +30,7 @@ export default function EnergyFaucetForm() {
 
   const initTimeLeft = async (address: string) => {
     setPending(true);
-  
+
     const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: address });
     const timeInSec = calculateTimeLeftInSec(grantedAt, (60 * 60 * 24).toString());
 
@@ -39,12 +38,12 @@ export default function EnergyFaucetForm() {
     setTimeLeftInSec(timeInSec);
 
     setPending(false);
-  }
+  };
 
   useEffect(() => {
     if (!currentAccount) return;
     initTimeLeft(currentAccount.address);
-  }, [currentAccount])
+  }, [currentAccount]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -106,10 +105,13 @@ export default function EnergyFaucetForm() {
   return (
     <>
       {currentAccount && (
-        <div className="text-white flex flex-col items-center z-40" onClick={() => {
-          PLAY_BUTTON_CLICK_SOUND();
-          claimAction();
-          }}>
+        <div
+          className="text-white flex flex-col items-center z-40"
+          onClick={() => {
+            PLAY_BUTTON_CLICK_SOUND();
+            claimAction();
+          }}
+        >
           <button
             className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-lg px-4 py-2 gap-2 z-10"
             type="button"

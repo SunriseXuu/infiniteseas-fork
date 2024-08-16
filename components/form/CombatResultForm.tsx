@@ -11,16 +11,16 @@ import AppLoading from "@/components/ui/AppLoading";
 
 import { getCombatShipBasedLoots, suiCombatInfo } from "@/actions/combat.action";
 import { suiRosterInfo, suiShipInfo } from "@/actions/ship.action";
+import { deleteCache, getCache, publishData } from "@/actions/redis.action";
 import { waitForReceipt } from "@/actions/system.action";
 
-import { transferErrIntoReadableMsg, formatInventory } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg, formatInventory } from "@/utils/tools";
+import { PLAY_LOSER_SOUND, PLAY_WINNER_SOUND } from "@/utils/audio";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { ICollidedShip } from "@/interface";
-import { deleteCache, getCache, publishData } from "@/actions/redis.action";
-import { PLAY_LOSER_SOUND, PLAY_WINNER_SOUND } from "../shared/audio";
+import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 
 export default function CombatResultForm({
   combatId,
@@ -184,24 +184,24 @@ export default function CombatResultForm({
       if (status === "success") {
         await refetchPlayer();
 
-        if (choice === 1){
+        if (choice === 1) {
           const cacheInitiatorRoster = await getCache(initiatorRosterId);
-          if(cacheInitiatorRoster) await publishData({...cacheInitiatorRoster, status: ROSTER_STATUS.STOP});
+          if (cacheInitiatorRoster) await publishData({ ...cacheInitiatorRoster, status: ROSTER_STATUS.STOP });
           await deleteCache(responderRosterId);
           toast.custom(
             <TxToast
-            title="Loot taken successfully! You can find them in the last surviving ship of your roster."
-            digest={digest}
+              title="Loot taken successfully! You can find them in the last surviving ship of your roster."
+              digest={digest}
             />
           );
         }
         //Todo: to publish after I claim lost clean up
-        else if (choice === 0){
+        else if (choice === 0) {
           const cacheRoster = await getCache(responderRosterId);
-          if(cacheRoster) await publishData({...cacheRoster, status: ROSTER_STATUS.STOP});
+          if (cacheRoster) await publishData({ ...cacheRoster, status: ROSTER_STATUS.STOP });
           await deleteCache(initiatorRosterId);
           toast.custom(<TxToast title="You left the loot on the battlefield!" digest={digest} />);
-        } 
+        }
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to take loot: ${readableErrMsg}!`);

@@ -5,7 +5,7 @@ import Image from "next/image";
 import toast from "react-hot-toast";
 
 import StartCraftForm from "@/components/form/StartCraftForm";
-import { PLAY_BUTTON_CLICK_SOUND } from "../shared/audio";
+import { PLAY_BUTTON_CLICK_SOUND } from "@/utils/audio";
 
 export default function CraftMenu({
   copperLeft,

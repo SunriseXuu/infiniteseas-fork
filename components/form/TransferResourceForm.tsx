@@ -13,9 +13,9 @@ import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
-import { PLAY_BUTTON_CLICK_SOUND, PLAY_TRANSFER_INVENTORY_SOUND } from "../shared/audio";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { PLAY_BUTTON_CLICK_SOUND, PLAY_TRANSFER_INVENTORY_SOUND } from "@/utils/audio";
 
 export default function TransferResourceForm({
   rosterId,

@@ -18,13 +18,13 @@ import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { PLAY_BATTLE_1_SOUND } from "@/utils/audio";
 
 import { MAIN_PACKAGE_ID } from "@/constant";
 import { IRoster } from "@/interface";
 import { publishBattleResultToRedis } from "@/actions/combat.action";
-import { PLAY_BATTLE_1_SOUND } from "../shared/audio";
 
 export default function CombatForm({
   rosters,

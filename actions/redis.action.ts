@@ -1,22 +1,20 @@
 "use server";
 
-import { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } from "@/constant";
+import { Redis } from "@upstash/redis";
+
 import { IRoster } from "@/interface";
-import { Redis } from '@upstash/redis';
+import { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } from "@/constant";
 
 const redis = new Redis({
   url: UPSTASH_REDIS_REST_URL,
   token: UPSTASH_REDIS_REST_TOKEN,
-})
+});
 
 // And publishing messages to the Upstash Redis database with the current timestamp
 export async function publishData(roster: IRoster) {
   console.log("data published");
 
-  await redis.publish(
-    "rosters",
-    JSON.stringify(roster),
-  );
+  await redis.publish("rosters", JSON.stringify(roster));
   await setCache(roster.id_, roster);
 }
 
@@ -42,7 +40,7 @@ export async function getAllKeysAndValues() {
 
   do {
     const scanResult = await redis.scan(cursor, {
-      count: 100000
+      count: 100000,
     });
     cursor = parseInt(scanResult[0], 10);
     const keys = scanResult[1];
@@ -53,7 +51,5 @@ export async function getAllKeysAndValues() {
     }
   } while (cursor !== 0);
 
-  return results
-    .flat()
-    .map((values) => values) as IRoster[];
+  return results.flat().map((values) => values) as IRoster[];
 }

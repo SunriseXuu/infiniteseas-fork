@@ -15,19 +15,19 @@ import AppModal from "@/components/ui/AppModal";
 import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
-import { waitForReceipt } from "@/actions/system.action";
 import { getSailDurationAndCost } from "@/actions/ship.action";
+import { publishData } from "@/actions/redis.action";
+import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
-import { transferErrIntoReadableMsg, formatSui } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg, formatSui } from "@/utils/tools";
+import { PLAY_SAILING_SOUND } from "@/utils/audio";
 
-import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { IRoster, ISailCost } from "@/interface";
-import { publishData } from "@/actions/redis.action";
-import { PLAY_SAILING_SOUND } from "../shared/audio";
+import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 
 export default function SailingForm({
   roster,
@@ -121,16 +121,18 @@ export default function SailingForm({
       if (status === "success") {
         PLAY_SAILING_SOUND();
         //publish to roster
-        await publishData({...roster, 
-          setSailAt: timestamp || Date.now().toString(), 
-          durationLeft: sailCostAndDuration.durationLeft.toString(), 
+        await publishData({
+          ...roster,
+          setSailAt: timestamp || Date.now().toString(),
+          durationLeft: sailCostAndDuration.durationLeft.toString(),
           targetCoordinates: {
             fields: {
-              x: sailDestinationCoordinate.x, 
-              y: sailDestinationCoordinate.y
+              x: sailDestinationCoordinate.x,
+              y: sailDestinationCoordinate.y,
             },
-            type: roster.targetCoordinates?.type!
-          }})
+            type: roster.targetCoordinates?.type!,
+          },
+        });
         await refetchPlayer();
         await refetchEnergy();
 

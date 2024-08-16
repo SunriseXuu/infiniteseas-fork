@@ -5,11 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 
-import ContactButtons from "@/components/shared/ContactButtons";
-import AppLoading from "@/components/ui/AppLoading";
-import NoWalletMenu from "@/components/menus/NoWalletMenu";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
-// import { PLAY_BUTTON_CLICK_SOUND } from "@/components/shared/audio";
+import ContactButtons from "@/components/shared/ContactButtons";
+import NoWalletMenu from "@/components/menus/NoWalletMenu";
+import AppLoading from "@/components/ui/AppLoading";
 
 const CreatePlayerForm = dynamic(() => import("@/components/form/CreatePlayerForm"), { ssr: false });
 
