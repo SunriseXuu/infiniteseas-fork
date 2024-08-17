@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ConnectModal, useCurrentAccount, useDisconnectWallet } from "@mysten/dapp-kit";
+import { getFaucetHost, requestSuiFromFaucetV0 } from "@mysten/sui/faucet";
+import toast from "react-hot-toast";
 
 import ContactButtons from "@/components/shared/ContactButtons";
 import AppLoading from "@/components/ui/AppLoading";
@@ -11,8 +13,6 @@ import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
 
 import { getNftById } from "@/actions/player.action";
 import { getPointsPairsForFaucet } from "@/actions/quest.action";
-
-import { truncateString } from "@/utils/tools";
 
 export default function Page() {
   const [rankList, setRankList] = useState<any[]>([]);
@@ -59,6 +59,22 @@ export default function Page() {
     setRankList(rankings);
   }
 
+  async function claimSui() {
+    if (!currentAccount) return toast.error("Please connect your wallet first!");
+    toast.loading("Claiming SUI coin...");
+
+    try {
+      await requestSuiFromFaucetV0({
+        host: getFaucetHost("testnet"),
+        recipient: currentAccount.address,
+      });
+
+      toast.success("1 SUI coin claimed!");
+    } catch (error: any) {
+      toast.error("Failed to claim SUI coin! Please come back later.");
+    }
+  }
+
   return (
     <div className="lg:h-screen relative flex justify-center items-center bg-[#060615] max-lg:px-16 max-lg:py-24">
       <div className="lg:fixed lg:w-[992px] flex max-lg:flex-col text-white lg:gap-4 max-lg:gap-12">
@@ -95,21 +111,14 @@ export default function Page() {
             </div>
 
             <div className="flex flex-col items-center font-bold gap-3">
-              <Link
-                href="https://faucet.movementlabs.xyz/?network=sui"
-                target="_blank"
+              <button
                 className="w-64 h-16 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
+                type="button"
+                onClick={claimSui}
               >
-                <Image
-                  className="rounded-full"
-                  src="/frontend/onboarding/mvmt.svg"
-                  alt="mvmt-logo"
-                  width={36}
-                  height={36}
-                  priority
-                />
-                <span className="text-xl leading-none mt-1">CLAIM MOVE</span>
-              </Link>
+                <Image src="/frontend/onboarding/sui.png" alt="sui-logo" width={32} height={32} priority />
+                <span className="text-xl leading-none mt-1">CLAIM SUI</span>
+              </button>
 
               <EnergyOnboardingForm />
             </div>
@@ -135,17 +144,14 @@ export default function Page() {
                   {rankList && rankList.length > 0 && (
                     <div className="flex items-center gap-1">
                       <Image
-                        className="rounded-full"
                         src={rankList[0].avatarUrl ? rankList[0].avatarUrl : "/frontend/icon/avatar.png"}
                         alt="avatar-img"
                         width={56}
                         height={56}
                         priority
                       />
-                      {/* Change this back to rankList[0].playerName */}
-                      <h2 className="text-xl font-bold">
-                        {truncateString(rankList[0].nftId ? rankList[0].nftId : rankList[0].wallet)}
-                      </h2>
+
+                      <h2 className="text-3xl font-bold">{rankList[0].playerName}</h2>
                     </div>
                   )}
                 </div>
@@ -164,17 +170,14 @@ export default function Page() {
                       {rankList && rankList.length > 1 && (
                         <div className="flex items-center gap-1">
                           <Image
-                            className="rounded-full"
-                            src={rankList[1].avatarUrl ? rankList[1].avatarUrl : "/frontend/icon/avatar.png"}
+                            src={rankList[1].avatarUrl ? rankList[10].avatarUrl : "/frontend/icon/avatar.png"}
                             alt="avatar-img"
                             width={36}
                             height={36}
                             priority
                           />
-                          {/* Change this back to rankList[1].playerName */}
-                          <h3 className="font-bold">
-                            {truncateString(rankList[1].nftId ? rankList[1].nftId : rankList[1].wallet)}
-                          </h3>
+
+                          <h3 className="text-xl font-bold">{rankList[1].playerName}</h3>
                         </div>
                       )}
                     </div>
@@ -193,17 +196,13 @@ export default function Page() {
                       {rankList && rankList.length > 2 && (
                         <div className="flex items-center gap-1">
                           <Image
-                            className="rounded-full"
                             src={rankList[2].avatarUrl ? rankList[2].avatarUrl : "/frontend/icon/avatar.png"}
                             alt="avatar-img"
                             width={36}
                             height={36}
                             priority
                           />
-                          {/* Change this back to rankList[2].playerName */}
-                          <h3 className="font-bold">
-                            {truncateString(rankList[2].nftId ? rankList[2].nftId : rankList[2].wallet)}
-                          </h3>
+                          <h3 className="text-xl font-bold">{rankList[2].playerName}</h3>
                         </div>
                       )}
                     </div>
@@ -236,8 +235,7 @@ export default function Page() {
 
           <div className="flex justify-between items-center border-b-[1px] border-b-yellow-600 text-lg px-8 py-3">
             <p>Ranking</p>
-            {/* Change back this to Player */}
-            <p>NFT/Address</p>
+            <p>Player</p>
             <p>Points</p>
           </div>
 
@@ -249,8 +247,7 @@ export default function Page() {
                   className="w-full flex justify-between items-center border-b-[1px] border-b-yellow-600 px-12 py-3"
                 >
                   <p>{index + 1}</p>
-                  {/* Change this back to rank.playerName */}
-                  <p>{truncateString(rank.nftId ? rank.nftId : rank.wallet)}</p>
+                  <p>{rank.playerName}</p>
                   <p>{rank.points}</p>
                 </div>
               ))
