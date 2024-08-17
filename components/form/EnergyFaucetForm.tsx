@@ -106,7 +106,7 @@ export default function EnergyFaucetForm() {
     <>
       {currentAccount && (
         <div
-          className="text-white flex flex-col items-center z-40"
+          className="text-white flex flex-col items-center cursor-pointer z-40"
           onClick={() => {
             PLAY_BUTTON_CLICK_SOUND();
             claimAction();

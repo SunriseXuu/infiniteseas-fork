@@ -18,10 +18,10 @@ export default function CombatHistoryMenu({
   showCombatResults: (combatId: string) => void;
   handleCloseMenu: () => void;
 }) {
+  const { currentPlayerId, playerRosters } = useGlobalContext();
+
   const [histories, setHistories] = useState<any[]>([]);
   const [pending, setPending] = useState<boolean>(false);
-
-  const { currentPlayerId, playerRosters } = useGlobalContext();
 
   useEffect(() => {
     async function initCombatHistories() {

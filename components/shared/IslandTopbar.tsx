@@ -33,6 +33,19 @@ export default function IslandTopbar({
   const [islandOwnerPoints, setIslandOwnerPoints] = useState<number>(0);
   const [avatarPending, setAvatarPending] = useState<boolean>(true);
 
+  const values = [
+    { id: 0, title: "Reward Points", count: islandOwnerPoints, iconUrl: "/frontend/icon/points.png" },
+    { id: 1, title: "Exp:", count: islandOwnerExp, iconUrl: "/frontend/icon/points.png" },
+    { id: 2, title: "Level", count: islandOwnerLevel, iconUrl: "/frontend/icon/points.png" },
+  ];
+
+  const resources = [
+    { id: 1, title: "Ore", count: oreLeft, iconUrl: "/frontend/resource/ore.png" },
+    { id: 0, title: "Wood", count: woodLeft, iconUrl: "/frontend/resource/wood.png" },
+    { id: 2, title: "Seeds", count: seedsLeft, iconUrl: "/frontend/resource/seeds.png" },
+    { id: 3, title: "Ships", count: shipsCount, iconUrl: "/frontend/resource/ship.png" },
+  ];
+
   useEffect(() => {
     (async () => {
       if (!islandOwnerId) return setAvatarUrl("");
@@ -54,13 +67,6 @@ export default function IslandTopbar({
       setIslandOwnerPoints(ps && ps.length > 0 ? ps[0].totalRewardPoints : 0);
     })();
   }, [islandOwnerId]);
-
-  const resources = [
-    { id: 1, title: "Ore", count: oreLeft, iconUrl: "/frontend/resource/ore.png" },
-    { id: 0, title: "Wood", count: woodLeft, iconUrl: "/frontend/resource/wood.png" },
-    { id: 2, title: "Seeds", count: seedsLeft, iconUrl: "/frontend/resource/seeds.png" },
-    { id: 3, title: "Ships", count: shipsCount, iconUrl: "/frontend/resource/ship.png" },
-  ];
 
   return (
     <div className="fixed top-2 left-1/2 -translate-x-1/2 w-3/5 h-[150px] flex flex-col items-center bg-frame-topbar bg-center bg-no-repeat bg-cotain bg-[length:100%_100%] px-16 py-8 gap-6 z-40">
@@ -94,20 +100,14 @@ export default function IslandTopbar({
           </h1>
         </div>
 
-        <div className="flex items-center gap-1">
-          <Image src="/frontend/icon/points.png" alt="points" width={50} height={50} priority />
-          <p className="text-white">Reward Points: {islandOwnerPoints}</p>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <Image src="/frontend/icon/points.png" alt="points" width={50} height={50} priority />
-          <p className="text-white">Exp: {islandOwnerExp}</p>
-        </div>
-
-        <div className="flex items-center gap-1">
-          <Image src="/frontend/icon/points.png" alt="points" width={50} height={50} priority />
-          <p className="text-white">Level: {islandOwnerLevel}</p>
-        </div>
+        {values.map((value) => (
+          <div key={value.id} className="flex items-center gap-1">
+            <Image src={value.iconUrl} alt="points" width={50} height={50} priority />
+            <p className="text-white">
+              {value.title}: {value.count}
+            </p>
+          </div>
+        ))}
       </div>
 
       <div className="w-full h-1/2 flex justify-evenly items-center gap-4">

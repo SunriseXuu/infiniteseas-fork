@@ -11,10 +11,10 @@ import { ROSTER_STATUS } from "@/constant";
 import { IRoster } from "@/interface";
 
 export default function ActionQueue() {
+  const { skillProcesses, playerRosters } = useGlobalContext();
+
   const [productQueue, setProductQueue] = useState<any[]>([]);
   const [sailingQueue, setSailingQueue] = useState<any[]>([]);
-
-  const { skillProcesses, playerRosters } = useGlobalContext();
 
   // Skill processes watcher for products countdown
   useEffect(() => {
@@ -71,7 +71,11 @@ export default function ActionQueue() {
 
       // Index 0 is the unassigned roster that we don't render
       // And we render those rosters are sailing currently
-      const queueToRender = queue.slice(1).filter(({ status, timeLeft }) => status === ROSTER_STATUS.SAILING || (timeLeft && status === ROSTER_STATUS.BATTLING));
+      const queueToRender = queue
+        .slice(1)
+        .filter(
+          ({ status, timeLeft }) => status === ROSTER_STATUS.SAILING || (timeLeft && status === ROSTER_STATUS.BATTLING)
+        );
       setSailingQueue(queueToRender);
     }
 

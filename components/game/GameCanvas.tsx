@@ -253,7 +253,7 @@ export default function GameCanvas({
               Loading... {itemsLoaded} / {itemsTotal}
             </p>
 
-            <div className="flex justify-center items-center bg-frame-progress bg-center bg-no-repeat bg-[length:100%_100%] h-12 overflow-hidden rounded-full overflow-hidden z-40">
+            <div className="flex justify-center items-center bg-frame-progress bg-center bg-no-repeat bg-[length:100%_100%] h-12 rounded-full overflow-hidden z-40">
               <div className="w-[92%]">
                 <Image
                   src="/image/progress/progress.png"

@@ -30,21 +30,6 @@ export default function CraftMenu({
 
   const [modalFlag, setModalFlag] = useState<boolean>(false);
 
-  // Rerender ui related to the current player's info
-  useEffect(() => {
-    setShipCopper(3);
-    setShipLog(3);
-    setShipCotton(3);
-
-    setAttack(3);
-    setProtection(3);
-    setSpeed(3);
-
-    setInventoryCopper(copperLeft - 3);
-    setInventoryLog(logLeft - 3);
-    setInventoryCotton(cottonLeft - 3);
-  }, [copperLeft, logLeft, cottonLeft]);
-
   const sidebarTitle = ["Small Ship", "Locked", "Locked", "Locked", "Locked", "Locked"];
 
   function addCooper() {
@@ -103,6 +88,21 @@ export default function CraftMenu({
     setInventoryCotton((prev) => ++prev);
     PLAY_BUTTON_CLICK_SOUND();
   }
+
+  // Rerender ui related to the current player's info
+  useEffect(() => {
+    setShipCopper(3);
+    setShipLog(3);
+    setShipCotton(3);
+
+    setAttack(3);
+    setProtection(3);
+    setSpeed(3);
+
+    setInventoryCopper(copperLeft - 3);
+    setInventoryLog(logLeft - 3);
+    setInventoryCotton(cottonLeft - 3);
+  }, [copperLeft, logLeft, cottonLeft]);
 
   return (
     <div className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-4/5 h-3/5 z-40 flex items-center gap-2">

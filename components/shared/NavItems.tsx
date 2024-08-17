@@ -22,9 +22,9 @@ export default function NavItems({
   getIslandCardClicked: () => void;
   getShipsCardClicked: () => void;
 }) {
-  const [leaderboardFlag, setLeaderBoardFlag] = useState<boolean>(false);
-
   const { energyBalance } = useGlobalContext();
+
+  const [leaderboardFlag, setLeaderBoardFlag] = useState<boolean>(false);
 
   return (
     <>
