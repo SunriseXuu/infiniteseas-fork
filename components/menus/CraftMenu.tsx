@@ -5,6 +5,7 @@ import Image from "next/image";
 import toast from "react-hot-toast";
 
 import StartCraftForm from "@/components/form/StartCraftForm";
+import { PLAY_BUTTON_CLICK_SOUND } from "@/utils/audio";
 
 export default function CraftMenu({
   copperLeft,
@@ -53,6 +54,7 @@ export default function CraftMenu({
     setShipCopper((prev) => ++prev);
     setAttack((prev) => ++prev);
     setInventoryCopper((prev) => --prev);
+    PLAY_BUTTON_CLICK_SOUND();
   }
 
   function addLog() {
@@ -62,6 +64,7 @@ export default function CraftMenu({
     setShipLog((prev) => ++prev);
     setProtection((prev) => ++prev);
     setInventoryLog((prev) => --prev);
+    PLAY_BUTTON_CLICK_SOUND();
   }
 
   function addCotton() {
@@ -71,6 +74,7 @@ export default function CraftMenu({
     setShipCotton((prev) => ++prev);
     setSpeed((prev) => ++prev);
     setInventoryCotton((prev) => --prev);
+    PLAY_BUTTON_CLICK_SOUND();
   }
 
   function removeCopper() {
@@ -79,6 +83,7 @@ export default function CraftMenu({
     setShipCopper((prev) => --prev);
     setAttack((prev) => --prev);
     setInventoryCopper((prev) => ++prev);
+    PLAY_BUTTON_CLICK_SOUND();
   }
 
   function removeLog() {
@@ -87,6 +92,7 @@ export default function CraftMenu({
     setShipLog((prev) => --prev);
     setProtection((prev) => --prev);
     setInventoryLog((prev) => ++prev);
+    PLAY_BUTTON_CLICK_SOUND();
   }
 
   function removeCotton() {
@@ -95,6 +101,7 @@ export default function CraftMenu({
     setShipCotton((prev) => --prev);
     setSpeed((prev) => --prev);
     setInventoryCotton((prev) => ++prev);
+    PLAY_BUTTON_CLICK_SOUND();
   }
 
   return (

@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 
+import { PLAY_BUTTON_CLICK_SOUND } from "@/utils/audio";
+
 export default function ActionButtons({ handleActionClick }: { handleActionClick: (flag: string) => void }) {
   const buttonData = [
     { id: 0, flag: "inventory", count: "", iconUrl: "/frontend/product/Inventory.png" },
@@ -17,7 +19,10 @@ export default function ActionButtons({ handleActionClick }: { handleActionClick
         <div
           key={data.id}
           className="w-[120px] h-[120px] relative cursor-pointer bg-frame-normal bg-center bg-no-repeat bg-contain"
-          onClick={() => handleActionClick(data.flag)}
+          onClick={() => {
+            PLAY_BUTTON_CLICK_SOUND();
+            handleActionClick(data.flag)
+          }}
         >
           <Image
             className="absolute top-1/2 left-1/2 w-1/2 -translate-x-1/2 -translate-y-1/2"

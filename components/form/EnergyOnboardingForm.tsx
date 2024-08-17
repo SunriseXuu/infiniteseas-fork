@@ -7,17 +7,18 @@ import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation }
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
-
-import { waitForReceipt } from "@/actions/system.action";
-import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
-
-import { calculateTimeLeftInSec, transferErrIntoReadableMsg, formatTimeFromSec } from "@/utils/tools";
-import { client } from "@/utils/sui.client";
-
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
 
+import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
+import { waitForReceipt } from "@/actions/system.action";
+
+import { client } from "@/utils/sui.client";
+import { calculateTimeLeftInSec, transferErrIntoReadableMsg, formatTimeFromSec } from "@/utils/tools";
+
 export default function EnergyOnboardingForm() {
+  const { txLock, toggleTxLock } = useGlobalContext();
+
   const [startedAt, setStartedAt] = useState<string>("");
   const [timeLeftInSec, setTimeLeftInSec] = useState<number>(-1);
   const [pending, setPending] = useState<boolean>(false);
@@ -25,8 +26,6 @@ export default function EnergyOnboardingForm() {
   const currentAccount = useCurrentAccount();
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
-  const { txLock, toggleTxLock } = useGlobalContext();
 
   const initTimeLeft = useCallback(async () => {
     if (!currentAccount?.address) return;
@@ -40,21 +39,6 @@ export default function EnergyOnboardingForm() {
 
     setPending(false);
   }, [currentAccount]);
-
-  useEffect(() => {
-    initTimeLeft();
-  }, [currentAccount, initTimeLeft]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeftInSec((prev) => {
-        if (prev <= 0) return 0;
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [timeLeftInSec, startedAt]);
 
   async function faucetAction() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");
@@ -97,6 +81,21 @@ export default function EnergyOnboardingForm() {
 
     toggleTxLock();
   }
+
+  useEffect(() => {
+    initTimeLeft();
+  }, [currentAccount, initTimeLeft]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeftInSec((prev) => {
+        if (prev <= 0) return 0;
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeftInSec, startedAt]);
 
   return (
     <>

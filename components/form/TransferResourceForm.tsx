@@ -13,8 +13,9 @@ import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { PLAY_BUTTON_CLICK_SOUND, PLAY_TRANSFER_INVENTORY_SOUND } from "@/utils/audio";
 
 export default function TransferResourceForm({
   rosterId,
@@ -34,15 +35,16 @@ export default function TransferResourceForm({
     y: number;
   };
 }) {
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
+
   const currentAccount = useCurrentAccount();
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
-
   // This action can transfer inventory among ships.
   // Only ships belong to one roster can execute this action.
   async function transferBetweenShipsAction() {
+    PLAY_BUTTON_CLICK_SOUND();
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
     if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
@@ -102,6 +104,7 @@ export default function TransferResourceForm({
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
+        PLAY_TRANSFER_INVENTORY_SOUND();
         await refetchPlayer();
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
       } else if (error) {
@@ -122,11 +125,11 @@ export default function TransferResourceForm({
   // Inventory on the player's own ships docked near their island can be transferred to their island.
   // Similarly, players can transfer inventory from their island to their ships docked nearby.
   async function transferBetweenIslandAndShipsAction() {
+    PLAY_BUTTON_CLICK_SOUND();
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
+    if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
-
-    if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
 
     const forwardPath: number[] = transferPath.map((path) => (path.quantity > 0 ? path.quantity : 0));
     const reversePath: number[] = transferPath.map((path) => (path.quantity < 0 ? Math.abs(path.quantity) : 0));
@@ -188,6 +191,7 @@ export default function TransferResourceForm({
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
+        PLAY_TRANSFER_INVENTORY_SOUND();
         await refetchPlayer();
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
       } else if (error) {

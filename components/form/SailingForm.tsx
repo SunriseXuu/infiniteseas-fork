@@ -15,18 +15,19 @@ import AppModal from "@/components/ui/AppModal";
 import AppLoading from "@/components/ui/AppLoading";
 import TxToast from "@/components/shared/TxToast";
 
-import { waitForReceipt } from "@/actions/system.action";
 import { getSailDurationAndCost } from "@/actions/ship.action";
+import { publishData } from "@/actions/redis.action";
+import { waitForReceipt } from "@/actions/system.action";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 
-import { transferErrIntoReadableMsg, formatSui } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg, formatSui } from "@/utils/tools";
+import { PLAY_SAILING_SOUND } from "@/utils/audio";
 
-import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { IRoster, ISailCost } from "@/interface";
-import { publishData } from "@/actions/redis.action";
+import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 
 export default function SailingForm({
   roster,
@@ -40,6 +41,9 @@ export default function SailingForm({
     y: number;
   };
 }) {
+  const { txLock, currentPlayerId, energyObjectIds, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
+  const { sailDestinationCoordinate, setSailDestinationCoordinate } = useGameContext();
+
   const [sailCostAndDuration, setSailCostAndDuration] = useState<ISailCost>({ durationLeft: 0, energyCost: 0 });
   const [calculating, setCalculating] = useState<boolean>(false);
   const [pending, setPending] = useState<boolean>(false);
@@ -48,32 +52,7 @@ export default function SailingForm({
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { txLock, currentPlayerId, energyObjectIds, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
-  const { sailDestinationCoordinate, setSailDestinationCoordinate, gameRef } = useGameContext();
-
   const { x, y } = getLocalCoordinate(sailDestinationCoordinate?.x, sailDestinationCoordinate?.y);
-
-  useEffect(() => {
-    if (!sailDestinationCoordinate) return;
-    // const displacement = Math.sqrt(
-    //   Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.x, sailDestinationCoordinate.x), 2) +
-    //     Math.pow(Phaser.Math.Difference(roster.targetCoordinates!.fields.y, sailDestinationCoordinate.y), 2)
-    // );
-
-    // Calculate sail Costing
-    (async () => {
-      setCalculating(true);
-
-      const durationAndCost = await getSailDurationAndCost({
-        distance: sailDestinationCoordinate.distance,
-        rosterSpeed: roster.speed,
-        shipsCount: roster.shipsCount,
-      });
-
-      setSailCostAndDuration(durationAndCost);
-      setCalculating(false);
-    })();
-  }, [roster, sailDestinationCoordinate]);
 
   async function sailAction() {
     if (sailCostAndDuration.durationLeft === 0) return;
@@ -118,17 +97,20 @@ export default function SailingForm({
       const { status, error, timestamp } = await waitForReceipt({ digest });
 
       if (status === "success") {
+        PLAY_SAILING_SOUND();
         //publish to roster
-        await publishData({...roster, 
-          setSailAt: timestamp || Date.now().toString(), 
-          durationLeft: sailCostAndDuration.durationLeft.toString(), 
+        await publishData({
+          ...roster,
+          setSailAt: timestamp || Date.now().toString(),
+          durationLeft: sailCostAndDuration.durationLeft.toString(),
           targetCoordinates: {
             fields: {
-              x: sailDestinationCoordinate.x, 
-              y: sailDestinationCoordinate.y
+              x: sailDestinationCoordinate.x,
+              y: sailDestinationCoordinate.y,
             },
-            type: roster.targetCoordinates?.type!
-          }})
+            type: roster.targetCoordinates?.type!,
+          },
+        });
         await refetchPlayer();
         await refetchEnergy();
 
@@ -154,6 +136,25 @@ export default function SailingForm({
     toggleTxLock();
   }
 
+  useEffect(() => {
+    if (!sailDestinationCoordinate) return;
+
+    // Calculate sail Costing
+    (async () => {
+      setCalculating(true);
+
+      const durationAndCost = await getSailDurationAndCost({
+        distance: sailDestinationCoordinate.distance,
+        rosterSpeed: roster.speed,
+        shipsCount: roster.shipsCount,
+      });
+
+      setSailCostAndDuration(durationAndCost);
+      setCalculating(false);
+    })();
+  }, [roster, sailDestinationCoordinate]);
+
+  // If no destination, don't open the form
   if (!sailDestinationCoordinate) return null;
 
   return (

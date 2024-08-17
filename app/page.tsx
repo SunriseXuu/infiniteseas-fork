@@ -5,10 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 
-import ContactButtons from "@/components/shared/ContactButtons";
-import AppLoading from "@/components/ui/AppLoading";
-import NoWalletMenu from "@/components/menus/NoWalletMenu";
 import ConnectWalletForm from "@/components/form/ConnectWalletForm";
+import ContactButtons from "@/components/shared/ContactButtons";
+import NoWalletMenu from "@/components/menus/NoWalletMenu";
+import AppLoading from "@/components/ui/AppLoading";
 
 const CreatePlayerForm = dynamic(() => import("@/components/form/CreatePlayerForm"), { ssr: false });
 
@@ -53,9 +53,7 @@ export default function Page() {
           {!pending ? (
             <>
               <ConnectWalletForm
-                handleNoWallet={(code: string) => {
-                  if (code === "NO_WALLET") setNoWalletMenuFlag(true);
-                }}
+                handleNoWallet={() => setNoWalletMenuFlag(true)}
                 handleNewPlayer={() => setNewPlayerMenuFlag(true)}
                 handlePending={(flag) => setPending(flag)}
               />

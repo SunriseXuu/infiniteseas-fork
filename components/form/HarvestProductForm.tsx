@@ -7,6 +7,7 @@ import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
+import { useGlobalContext } from "@/context/GlobalContext";
 import {
   EXPERIENCE_TABLE,
   ITEM_CREATION_MINING,
@@ -15,10 +16,10 @@ import {
   ITEM_PRODUCTION_FARMING,
   MAIN_PACKAGE_ID,
 } from "@/constant";
-import { useGlobalContext } from "@/context/GlobalContext";
 
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ISLAND_HARVEST_SOUND } from "@/utils/audio";
 
 export default function HarvestProductForm({
   processId,
@@ -33,26 +34,13 @@ export default function HarvestProductForm({
   initialCount: number;
   startedAt: string;
 }) {
+  const { txLock, currentPlayerId, playerRosters, toggleTxLock, refetchPlayer } = useGlobalContext();
+
   const [count, setCount] = useState<number>(initialCount);
 
   const currentAccount = useCurrentAccount();
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
-  const { txLock, currentPlayerId, playerRosters, toggleTxLock, refetchPlayer } = useGlobalContext();
-
-  useEffect(() => {
-    setCount(initialCount);
-
-    const timer = setInterval(() => {
-      setCount((prev) => {
-        if (prev <= 0) return 0;
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [initialCount, startedAt]);
 
   async function harvestProductAction() {
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
@@ -130,6 +118,7 @@ export default function HarvestProductForm({
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
+        PLAY_CLAIM_ISLAND_HARVEST_SOUND();
         await refetchPlayer();
         toast.custom(<TxToast title="Creation Harvested successfully!" digest={digest} />);
       } else if (error) {
@@ -147,6 +136,19 @@ export default function HarvestProductForm({
     toggleTxLock();
   }
 
+  useEffect(() => {
+    setCount(initialCount);
+
+    const timer = setInterval(() => {
+      setCount((prev) => {
+        if (prev <= 0) return 0;
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [initialCount, startedAt]);
+
   return (
     <>
       <span className="text-white">{count}s</span>
@@ -155,7 +157,10 @@ export default function HarvestProductForm({
         className="text-xs border-[1px] border-white text-white disabled:border-zinc-400 disabled:text-zinc-400 rounded-sm cursor-pointer px-1"
         type="button"
         disabled={processCompleted || count > 0}
-        onClick={harvestProductAction}
+        onClick={() => {
+          PLAY_BUTTON_CLICK_SOUND();
+          harvestProductAction();
+        }}
       >
         GET
       </button>

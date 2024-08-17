@@ -81,15 +81,15 @@ export class MainGame extends Phaser.Scene {
       frameWidth: 34,
       frameHeight: 34,
     });
-    this.load.audio("background-music-0", "assets/audio/Pirate-1.mp3")
-    this.load.audio("background-music-1", "assets/audio/Pirate-2.mp3",);
-    this.load.audio("background-music-2", "assets/audio/Pirate-3.mp3",);
-    this.load.audio("background-music-3", "assets/audio/Pirate-4.mp3",);
-    this.load.audio("background-music-4", "assets/audio/Pirate-5.mp3",);
-    this.load.audio("background-music-5", "assets/audio/Pirate-6.mp3",);
-    this.load.audio("background-music-6", "assets/audio/Pirate-7.mp3",);
-    this.load.audio("background-music-7", "assets/audio/Pirate-8.mp3",);
-    
+    this.load.audio("background-music-0", "assets/audio/Pirate-1.mp3");
+    this.load.audio("background-music-1", "assets/audio/Pirate-2.mp3");
+    this.load.audio("background-music-2", "assets/audio/Pirate-3.mp3");
+    this.load.audio("background-music-3", "assets/audio/Pirate-4.mp3");
+    this.load.audio("background-music-4", "assets/audio/Pirate-5.mp3");
+    this.load.audio("background-music-5", "assets/audio/Pirate-6.mp3");
+    this.load.audio("background-music-6", "assets/audio/Pirate-7.mp3");
+    this.load.audio("background-music-7", "assets/audio/Pirate-8.mp3");
+
     this.load.atlas("big-boat-ship", "assets/images/ships/big-boat-ship.png", "assets/images/ships/big-boat-ship.json");
     this.load.atlas(
       "medium-boat-ship",
@@ -190,7 +190,7 @@ export class MainGame extends Phaser.Scene {
       this.handleShipToShipCollision(Object1 as Ship, Object2 as Ship)
     );
 
-    // Force game resize event to fix clicking on Safari mobile devices
+    // Force game resize event to fix clicking on Safari mobile devicesrosterUpdatedData
     this.scale.resize(this.scale.gameSize.width, this.scale.gameSize.height);
   }
 
@@ -217,7 +217,16 @@ export class MainGame extends Phaser.Scene {
   handleShipToShipCollision(ship1: Ship, ship2: Ship) {
     //For displacement of Environment ship out of the other Environment ship collision
     //Also if they are at same position move them apart
-    if ((ship1.isEnvironmentShip && ship2.isEnvironmentShip) || (this.isColliding.get(getUniqueId(ship1?.id, ship2?.id)) && (ship1.curve?.tween?.isPaused() === undefined || ship1.curve?.tween?.isPaused() === true) && (ship2.curve?.tween?.isPaused() === undefined || ship2.curve?.tween?.isPaused() === true))) {
+    if (
+      (ship1.isEnvironmentShip && ship2.isEnvironmentShip) ||
+      (this.isColliding.get(getUniqueId(ship1?.id, ship2?.id)) &&
+        (ship1.curve?.tween?.isPaused() === undefined ||
+          ship1.curve?.tween?.isPaused() ||
+          ship1.curve?.tween?.isFinished()) &&
+        (ship2.curve?.tween?.isPaused() === undefined ||
+          ship2.curve?.tween?.isPaused() ||
+          ship2.curve?.tween?.isFinished()))
+    ) {
       const dirX = ship2.x - ship1.x;
       const dirY = ship2.y - ship1.y;
       const maxPenetration = 1;
@@ -239,7 +248,7 @@ export class MainGame extends Phaser.Scene {
     }
 
     //For battle trigger in Frontend with some delay
-    if (this.time.now - this.updateLoopStartTimestamp > 10000) {
+    if (this.time.now - this.updateLoopStartTimestamp > 5000) {
       if (ship1.id === ship2.id) return;
       this.makeBattleRequest(ship1, ship2);
     }
@@ -296,7 +305,11 @@ export class MainGame extends Phaser.Scene {
   }
 
   createIsland(x: number, y: number, width: number, height: number, occupied: boolean, onClick: () => void) {
-    const island = this.add
+    let island = this.islandsGroup
+      .getChildren()
+      .find((island) => (island as Island).x === x && (island as Island).y === y) as Island;
+    if (island) island.destroy();
+    island = this.add
       .island(x, y, "island")
       .setSize(width / SCALING_FACTOR, height / SCALING_FACTOR)
       .setDisplaySize(width / SCALING_FACTOR, height / SCALING_FACTOR)
@@ -307,8 +320,8 @@ export class MainGame extends Phaser.Scene {
           console.log("island", getWorldCoordinate(island.x, island.y));
         }
       });
-    if (occupied) island.toggleIslandGlow(true);
     this.pathfinding.addRect(x, y, width / SCALING_FACTOR, height / SCALING_FACTOR);
+    if (occupied) island.toggleIslandGlow(true);
     return island;
   }
 
@@ -341,7 +354,7 @@ export class MainGame extends Phaser.Scene {
   }
 
   createExplosionEffect(x: number, y: number, id: string) {
-    if(this.explosionMapping.get(id)) return;
+    if (this.explosionMapping.get(id)) return;
     const explosion = this.add.particles(x, y, "explosion", {
       alpha: { start: 1, end: 0, ease: "Cubic.easeIn" },
       blendMode: Phaser.BlendModes.SCREEN,

@@ -12,13 +12,15 @@ import { bcs } from "@mysten/bcs";
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
-import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID } from "@/constant";
 
-import { transferErrIntoReadableMsg } from "@/utils/tools";
-import { client } from "@/utils/sui.client";
 import { getCache, publishData } from "@/actions/redis.action";
+import { waitForReceipt } from "@/actions/system.action";
+
+import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { PLAY_ADD_ROSTER_SOUND, PLAY_BUTTON_CLICK_SOUND, PLAY_UNASSIGNED_ROSTER_SOUND } from "@/utils/audio";
 
 export default function TransferShipForm({
   fromRosterId,
@@ -33,13 +35,13 @@ export default function TransferShipForm({
   toPosition: number;
   actionFlag: boolean; // true for adding, false for reomveing
 }) {
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
+
   const currentAccount = useCurrentAccount();
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
-
-  async function transferAction() {
+  async function transferAction(assignToRoster: boolean) {
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
 
     // Validation when the action is adding
@@ -76,11 +78,22 @@ export default function TransferShipForm({
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
+        assignToRoster ? PLAY_ADD_ROSTER_SOUND() : PLAY_UNASSIGNED_ROSTER_SOUND();
         await refetchPlayer();
         const cachedRosterFrom = await getCache(fromRosterId);
         const cachedRosterTo = await getCache(toRosterId);
-        if(cachedRosterFrom) publishData({...cachedRosterFrom, shipsCount: cachedRosterFrom.shipsCount - 1, shipIds: cachedRosterFrom.shipIds.filter(id => id !== shipId)})
-        if(cachedRosterTo) publishData({...cachedRosterTo, shipsCount: cachedRosterTo.shipsCount + 1, shipIds: [...cachedRosterTo.shipIds, shipId]})
+        if (cachedRosterFrom)
+          publishData({
+            ...cachedRosterFrom,
+            shipsCount: cachedRosterFrom.shipsCount - 1,
+            shipIds: cachedRosterFrom.shipIds.filter((id) => id !== shipId),
+          });
+        if (cachedRosterTo)
+          publishData({
+            ...cachedRosterTo,
+            shipsCount: cachedRosterTo.shipsCount + 1,
+            shipIds: [...cachedRosterTo.shipIds, shipId],
+          });
 
         toast.custom(<TxToast title="Ship transferred successfully!" digest={digest} />);
       } else if (error) {
@@ -104,7 +117,10 @@ export default function TransferShipForm({
         <div className="w-full flex justify-center items-center">
           <div
             className="w-16 h-16 flex justify-center items-center cursor-pointer bg-frame-normal bg-center bg-no-repeat bg-[length:100%_100%]"
-            onClick={transferAction}
+            onClick={() => {
+              PLAY_BUTTON_CLICK_SOUND();
+              transferAction(true);
+            }}
           >
             <span className="text-5xl text-white -mt-2">+</span>
           </div>
@@ -117,7 +133,10 @@ export default function TransferShipForm({
           width={28}
           height={28}
           priority
-          onClick={transferAction}
+          onClick={() => {
+            PLAY_BUTTON_CLICK_SOUND();
+            transferAction(false);
+          }}
         />
       )}
     </>

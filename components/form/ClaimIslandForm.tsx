@@ -15,8 +15,9 @@ import TxToast from "@/components/shared/TxToast";
 import { checkPlayerInWhitelist, getNewPlayerProcessAndRosterIds, getNftByOwner } from "@/actions/player.action";
 import { waitForReceipt } from "@/actions/system.action";
 
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ISLAND_HARVEST_SOUND } from "@/utils/audio";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID, MAP, MAP_FRIEND_CONFIG, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
@@ -35,10 +36,10 @@ export default function ClaimIslandForm({
   const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
+  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
+
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
-  const { txLock, currentPlayerId, toggleTxLock, refetchPlayer } = useGlobalContext();
 
   const { x, y } = getLocalCoordinate(coordinateX, coordinateY);
 
@@ -101,6 +102,7 @@ export default function ClaimIslandForm({
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
+        PLAY_CLAIM_ISLAND_HARVEST_SOUND();
         const createdIds = created.map((item) => item.reference.objectId);
         const { skillProcessIds, rosterIds } = await getNewPlayerProcessAndRosterIds({ createdIds });
         localStorage.setItem("skill-process-ids", JSON.stringify(skillProcessIds));
@@ -154,7 +156,10 @@ export default function ClaimIslandForm({
             <button
               className="w-full bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] text-center cursor-pointer py-4"
               type="button"
-              onClick={claimIslandAction}
+              onClick={() => {
+                PLAY_BUTTON_CLICK_SOUND();
+                claimIslandAction();
+              }}
             >
               Claim
             </button>

@@ -20,16 +20,16 @@ import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID } from "@/constant";
 
 export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModal: (registerFlag: boolean) => void }) {
-  const [username, setUsername] = useState<string>("");
-  const [pending, setPending] = useState<boolean>(false);
+  const { txLock, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
 
   const router = useRouter();
+
+  const [username, setUsername] = useState<string>("");
+  const [pending, setPending] = useState<boolean>(false);
 
   const currentAccount = useCurrentAccount();
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
-  const { txLock, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
 
   async function createAction() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");

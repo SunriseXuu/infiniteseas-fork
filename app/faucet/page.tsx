@@ -30,7 +30,6 @@ export default function Page() {
 
       setInterval(async () => {
         await prepareLeaderboard();
-        console.log("123123");
       }, 15000);
     })();
   }, []);

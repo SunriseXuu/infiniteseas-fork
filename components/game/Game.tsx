@@ -23,6 +23,7 @@ import { PaginatedEvents } from "@mysten/sui/dist/cjs/client";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
 import { suiRosterInfo } from "@/actions/ship.action";
+import Ship from "@/game/components/Ship";
 
 export const SHIPS = {
   BIG_SHIP: "big-boat-ship",
@@ -45,24 +46,18 @@ export default function Game({
   updateSailing: () => void;
 }) {
   const prevRosterRef = useRef(new Set());
+  const prevIslandRef = useRef(new Set());
   const [hasMapLoaded, setHasMapLoaded] = useState<boolean>(false);
   const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(true);
   const [isFullscreenMode, setIsFullscreenMode] = useState<boolean>(false);
-  const { playerRosters, currentPlayerId } = useGlobalContext();
+  const { currentPlayerId } = useGlobalContext();
   const { gameRef } = useGameContext();
 
-  const onSceneActive = async (scene: Phaser.Scene) => {
-    if (scene.scene.key === "MainGame") {
-      //Render the islands
-      islandsInfo.map(({ occupiedBy, coordinates }) => {
-        const { x, y } = getLocalCoordinate(coordinates.x, coordinates.y);
-        (scene as MainGame).createIsland(x, y, ISLAND_WIDTH, ISLAND_HEIGHT, !occupiedBy, () =>
-          getIslandClicked(coordinates.x, coordinates.y)
-        );
-      });
-      setHasMapLoaded(true);
-    }
-  };
+  // const onSceneActive = async (scene: Phaser.Scene) => {
+  //   if (scene.scene.key === "MainGame") {
+
+  //   }
+  // };
 
   const makeShipSail = (
     id_: string,
@@ -76,6 +71,7 @@ export default function Game({
     const timeLeftToSail = calculateTimeLeftInSec(setSailAt, durationLeft);
 
     if (timeLeftToSail) {
+      if (id_ === "0x390dd5b8377589b65c7733b8e8bc0f7fc0720e23118c1dec05d39f93233dddc8") console.log("not ok");
       EventBus.emit(
         GameEventType.SailShip,
         id_,
@@ -93,6 +89,7 @@ export default function Game({
         }
       );
     } else {
+      if (id_ === "0x390dd5b8377589b65c7733b8e8bc0f7fc0720e23118c1dec05d39f93233dddc8") console.log("ok");
       EventBus.emit(
         GameEventType.SailShip,
         id_,
@@ -121,16 +118,30 @@ export default function Game({
   //   });
   //   setHasMapLoaded(true);
   // }, [gameRef?.scene, getIslandClicked, islandsInfo])
+  useEffect(() => {
+    if (!gameRef?.scene) return;
+    //Render the islands
+    const currentIsland = new Set([...islandsInfo.map((item: any) => JSON.stringify(item))]);
+    const changedIsland = [...currentIsland]
+      .filter((item) => !prevIslandRef.current.has(item))
+      .map((item: any) => JSON.parse(item));
+
+    //update change in cached roster
+    prevIslandRef.current = currentIsland;
+
+    changedIsland.map(({ occupiedBy, coordinates }) => {
+      console.log("count");
+      const { x, y } = getLocalCoordinate(coordinates.x, coordinates.y);
+      (gameRef.scene as MainGame).createIsland(x, y, ISLAND_WIDTH, ISLAND_HEIGHT, !occupiedBy, () =>
+        getIslandClicked(coordinates.x, coordinates.y)
+      );
+    });
+    setHasMapLoaded(true);
+  }, [islandsInfo, gameRef?.scene, getIslandClicked]);
 
   useEffect(() => {
     if (hasMapLoaded) {
       //Render the ships
-      playerRosters.forEach((playerRoster) => {
-        const playerRosterIndex = rosters.findIndex((item) => item.id_ === playerRoster.id_);
-        if (playerRosterIndex !== -1) rosters[playerRosterIndex] = playerRoster;
-        else rosters.push(playerRoster);
-      });
-
       //find the change in roster
       const currentRosters = new Set([...rosters.map((item: any) => JSON.stringify(item))]);
       const changedRoster = [...currentRosters]
@@ -148,12 +159,11 @@ export default function Game({
         { rosterToRender: [], rosterToHide: [] }
       );
 
-      console.log({ rosterToRender, rosterToHide });
+      console.log({ rosters, rosterToRender, rosterToHide });
 
       rosterToHide.forEach((roster: IRoster) => {
-        (gameRef?.scene as MainGame).shipsGroup.getChildren().forEach((gameRoster: any) => {
-          if (gameRoster.id === roster.id_) gameRoster?.destroy();
-        });
+        const gameRoster = (gameRef?.scene as MainGame).shipsGroup.children.get("id", roster.id_ as any) as Ship;
+        if (gameRoster) gameRoster.remove();
       });
 
       rosterToRender.forEach((roster: IRoster) => {
@@ -163,6 +173,7 @@ export default function Game({
         if (targetCoordinates) {
           makeShipSail(id_, environmentOwned, durationLeft, targetCoordinates.fields, setSailAt, shipOriginPosition);
         } else {
+          if (id_ === "0x390dd5b8377589b65c7733b8e8bc0f7fc0720e23118c1dec05d39f93233dddc8") console.log("not ok");
           EventBus.emit(
             GameEventType.SailShip,
             id_,
@@ -174,17 +185,16 @@ export default function Game({
             }
           );
         }
-        if(status === ROSTER_STATUS.BATTLING){
+        if (status === ROSTER_STATUS.BATTLING) {
           const gameRoster = (gameRef?.scene as MainGame).getShip(id_);
-          if(gameRoster) (gameRef?.scene as MainGame).createExplosionEffect(gameRoster.x, gameRoster.y, id_);
-        } 
-        else if((gameRef?.scene as MainGame).explosionMapping.get(id_)){
+          if (gameRoster) (gameRef?.scene as MainGame).createExplosionEffect(gameRoster.x, gameRoster.y, id_);
+        } else if ((gameRef?.scene as MainGame).explosionMapping.get(id_)) {
           (gameRef?.scene as MainGame).explosionMapping.get(id_)?.destroy();
           (gameRef?.scene as MainGame).explosionMapping.delete(id_);
         }
       });
     }
-  }, [hasMapLoaded, rosters, playerRosters, gameRef?.scene]);
+  }, [hasMapLoaded, rosters, gameRef?.scene]);
 
   useEffect(() => {
     if (hasMapLoaded) {
@@ -229,7 +239,7 @@ export default function Game({
 
   return (
     <>
-      {currentPlayerId && <PhaserGame onSceneActive={onSceneActive} />}
+      {currentPlayerId && <PhaserGame />}
       <div className="fixed bottom-6 left-6 flex flex-col gap-3 z-40">
         <Image
           className="cursor-pointer"

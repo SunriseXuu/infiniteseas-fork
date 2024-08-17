@@ -14,8 +14,9 @@ import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ITEM_PRODUCTION_CRAFTING, MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
+import { PLAY_CRAFTING_SOUND } from "@/utils/audio";
 
 export default function StartCraftForm({
   shipCopper,
@@ -34,12 +35,6 @@ export default function StartCraftForm({
   inventoryCotton: number;
   handleCloseModal: () => void;
 }) {
-  const [pending, setPending] = useState<boolean>(false);
-
-  const currentAccount = useCurrentAccount();
-  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
-  const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
-
   const {
     txLock,
     currentPlayerId,
@@ -50,6 +45,12 @@ export default function StartCraftForm({
     refetchPlayer,
     refetchEnergy,
   } = useGlobalContext();
+
+  const [pending, setPending] = useState<boolean>(false);
+
+  const currentAccount = useCurrentAccount();
+  const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
+  const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
   async function startCraftAction() {
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
@@ -96,6 +97,7 @@ export default function StartCraftForm({
       });
 
       await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
+      PLAY_CRAFTING_SOUND();
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

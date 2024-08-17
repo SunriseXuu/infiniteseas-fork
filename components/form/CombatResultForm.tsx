@@ -11,15 +11,16 @@ import AppLoading from "@/components/ui/AppLoading";
 
 import { getCombatShipBasedLoots, suiCombatInfo } from "@/actions/combat.action";
 import { suiRosterInfo, suiShipInfo } from "@/actions/ship.action";
+import { deleteCache, getCache, publishData } from "@/actions/redis.action";
 import { waitForReceipt } from "@/actions/system.action";
 
-import { transferErrIntoReadableMsg, formatInventory } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg, formatInventory } from "@/utils/tools";
+import { PLAY_LOSER_SOUND, PLAY_WINNER_SOUND } from "@/utils/audio";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { ICollidedShip } from "@/interface";
-import { getCache, publishData } from "@/actions/redis.action";
+import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 
 export default function CombatResultForm({
   combatId,
@@ -28,6 +29,8 @@ export default function CombatResultForm({
   combatId: string;
   handleCloseModal: () => void;
 }) {
+  const { txLock, playerRosters, toggleTxLock, refetchPlayer } = useGlobalContext();
+
   const [winnerPlayerId, setWinnerPlayerId] = useState<string>("");
   const [loserPlayerId, setLoserPlayerId] = useState<string>("");
   const [initiatorRosterId, setInitiatorRosterId] = useState<string>("");
@@ -43,7 +46,79 @@ export default function CombatResultForm({
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { txLock, playerRosters, toggleTxLock, refetchPlayer } = useGlobalContext();
+  // Choice 0 means to cancel collect, 1 means to collect
+  async function takeLootAction(choice: 0 | 1) {
+    if (!currentAccount) return toast.error("Please login first!");
+    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
+    toggleTxLock();
+
+    toast.loading("Taking loot, it may take a while...");
+
+    try {
+      const tx = new Transaction();
+
+      tx.setSender(currentAccount.address);
+
+      tx.moveCall({
+        target: `${MAIN_PACKAGE_ID}::ship_battle_aggregate::take_loot`,
+        arguments: [
+          tx.object(combatId),
+          tx.object(winnerPlayerId),
+          tx.object(loserPlayerId),
+          tx.object(initiatorRosterId),
+          tx.object(responderRosterId),
+          tx.object(EXPERIENCE_TABLE),
+          tx.object("0x6"),
+          tx.pure.u8(choice),
+        ],
+      });
+
+      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
+      const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
+      toast.loading("Tx sent, please wait for results...");
+
+      const { status, error } = await waitForReceipt({ digest });
+
+      if (status === "success") {
+        await refetchPlayer();
+
+        if (choice === 1) {
+          const cacheInitiatorRoster = await getCache(initiatorRosterId);
+          if (cacheInitiatorRoster) await publishData({ ...cacheInitiatorRoster, status: ROSTER_STATUS.STOP });
+          await deleteCache(responderRosterId);
+
+          toast.custom(
+            <TxToast
+              title="Loot taken successfully! You can find them in the last surviving ship of your roster."
+              digest={digest}
+            />
+          );
+        }
+        // Todo: to publish after I claim lost clean up
+        else if (choice === 0) {
+          const cacheRoster = await getCache(responderRosterId);
+          if (cacheRoster) await publishData({ ...cacheRoster, status: ROSTER_STATUS.STOP });
+          await deleteCache(initiatorRosterId);
+
+          toast.custom(<TxToast title="You left the loot on the battlefield!" digest={digest} />);
+        }
+      } else if (error) {
+        const readableErrMsg = transferErrIntoReadableMsg(error);
+        if (choice === 1) toast.error(`Failed to take loot: ${readableErrMsg}!`);
+        else if (choice === 0) toast.error(`Failed to clean up: ${readableErrMsg}!`);
+      }
+    } catch (error: any) {
+      if (error.message === "Rejected from user") toast.error("Rejected from user!");
+      else {
+        const readableErrMsg = transferErrIntoReadableMsg(error.message);
+        if (choice === 1) toast.error(`Failed to take loot: ${readableErrMsg}!`);
+        else if (choice === 0) toast.error(`Failed to clean up: ${readableErrMsg}!`);
+      }
+    }
+
+    handleCloseModal();
+    toggleTxLock();
+  }
 
   // Init combat results
   useEffect(() => {
@@ -84,6 +159,7 @@ export default function CombatResultForm({
 
       // If the current player won as an initiator
       if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 1) {
+        PLAY_WINNER_SOUND();
         setWinnerPlayerId(initiator.owner);
         setLoserPlayerId(responder.owner);
         setYourShips(initiatorShips);
@@ -105,6 +181,7 @@ export default function CombatResultForm({
       }
       // If the current player won as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0) {
+        PLAY_WINNER_SOUND();
         setWinnerPlayerId(responder.owner);
         setLoserPlayerId(initiator.owner);
         setYourShips(responderShips);
@@ -126,6 +203,7 @@ export default function CombatResultForm({
       }
       // If the current player was defeated as an initiator
       else if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 0) {
+        PLAY_LOSER_SOUND();
         setWinnerPlayerId(responder.owner);
         setLoserPlayerId(initiator.owner);
         setYourShips(initiatorShips);
@@ -133,6 +211,7 @@ export default function CombatResultForm({
       }
       // If the current player was defeated as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 1) {
+        PLAY_LOSER_SOUND();
         setWinnerPlayerId(initiator.owner);
         setLoserPlayerId(responder.owner);
         setYourShips(responderShips);
@@ -142,70 +221,6 @@ export default function CombatResultForm({
       setPending(false);
     })();
   }, [combatId, playerRosters]);
-
-  // Choice 0 means to cancel collect, 1 means to collect
-  async function takeLootAction(choice: 0 | 1) {
-    if (!currentAccount) return toast.error("Please login first!");
-    if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
-    toggleTxLock();
-
-    toast.loading("Taking loot, it may take a while...");
-
-    try {
-      const tx = new Transaction();
-
-      tx.setSender(currentAccount.address);
-
-      tx.moveCall({
-        target: `${MAIN_PACKAGE_ID}::ship_battle_aggregate::take_loot`,
-        arguments: [
-          tx.object(combatId),
-          tx.object(winnerPlayerId),
-          tx.object(loserPlayerId),
-          tx.object(initiatorRosterId),
-          tx.object(responderRosterId),
-          tx.object(EXPERIENCE_TABLE),
-          tx.object("0x6"),
-          tx.pure.u8(choice),
-        ],
-      });
-
-      await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
-      const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
-      toast.loading("Tx sent, please wait for results...");
-
-      const { status, error } = await waitForReceipt({ digest });
-
-      if (status === "success") {
-        await refetchPlayer();
-
-        if (choice === 1){
-          const cacheRoster = await getCache(initiatorRosterId)
-          if(cacheRoster) await publishData({...cacheRoster, status: ROSTER_STATUS.STOP})
-          toast.custom(
-            <TxToast
-            title="Loot taken successfully! You can find them in the last surviving ship of your roster."
-            digest={digest}
-            />
-          );
-        }
-        //Todo: to publish after I claim lost clean up
-        else if (choice === 0) toast.custom(<TxToast title="You left the loot on the battlefield!" digest={digest} />);
-      } else if (error) {
-        const readableErrMsg = transferErrIntoReadableMsg(error);
-        toast.error(`Failed to take loot: ${readableErrMsg}!`);
-      }
-    } catch (error: any) {
-      if (error.message === "Rejected from user") toast.error("Rejected from user!");
-      else {
-        const readableErrMsg = transferErrIntoReadableMsg(error.message);
-        toast.error(`Failed to take loot: ${readableErrMsg}!`);
-      }
-    }
-
-    handleCloseModal();
-    toggleTxLock();
-  }
 
   return (
     <div className="w-1/2 fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-white gap-4 z-40">

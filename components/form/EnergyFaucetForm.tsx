@@ -1,23 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import { Transaction } from "@mysten/sui/transactions";
 import { useCurrentAccount, useSignAndExecuteTransaction, useSuiClientMutation } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
+import { useGlobalContext } from "@/context/GlobalContext";
+import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { suixLastTimeOfEnergyClaiming } from "@/actions/coin.action";
 
-import { calculateTimeLeftInSec, transferErrIntoReadableMsg, formatTimeFromSec } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
-
-import { useGlobalContext } from "@/context/GlobalContext";
-import { ENERGY_FAUCET, FAUCET_PACKAGE_ID } from "@/constant";
+import { calculateTimeLeftInSec, transferErrIntoReadableMsg, formatTimeFromSec } from "@/utils/tools";
+import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ENERGY_SOUND } from "@/utils/audio";
 
 export default function EnergyFaucetForm() {
+  const { txLock, toggleTxLock, refetchEnergy } = useGlobalContext();
+
   const [startedAt, setStartedAt] = useState<string>("");
   const [timeLeftInSec, setTimeLeftInSec] = useState<number>(-1);
   const [pending, setPending] = useState<boolean>(false);
@@ -26,35 +28,17 @@ export default function EnergyFaucetForm() {
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { txLock, toggleTxLock, refetchEnergy } = useGlobalContext();
-
-  const initTimeLeft = useCallback(async () => {
-    if (!currentAccount) return;
+  async function initTimeLeft(address: string) {
     setPending(true);
 
-    const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: currentAccount.address });
+    const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: address });
     const timeInSec = calculateTimeLeftInSec(grantedAt, (60 * 60 * 24).toString());
 
     setStartedAt(grantedAt);
     setTimeLeftInSec(timeInSec);
 
     setPending(false);
-  }, [currentAccount]);
-
-  useEffect(() => {
-    initTimeLeft();
-  }, [initTimeLeft]);
-
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setTimeLeftInSec((prev) => {
-        if (prev <= 0) return 0;
-        return prev - 1;
-      });
-    }, 1000);
-
-    return () => clearInterval(timer);
-  }, [timeLeftInSec, startedAt]);
+  }
 
   async function claimAction() {
     if (pending) return;
@@ -82,7 +66,8 @@ export default function EnergyFaucetForm() {
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
-        await initTimeLeft();
+        PLAY_CLAIM_ENERGY_SOUND();
+        await initTimeLeft(currentAccount.address);
         await refetchEnergy();
 
         toast.custom(<TxToast title="50 ENERGY token claimed!" digest={digest} />);
@@ -101,24 +86,40 @@ export default function EnergyFaucetForm() {
     toggleTxLock();
   }
 
+  useEffect(() => {
+    if (!currentAccount) return;
+    initTimeLeft(currentAccount.address);
+  }, [currentAccount]);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeftInSec((prev) => {
+        if (prev <= 0) return 0;
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeftInSec, startedAt]);
+
   return (
     <>
       {currentAccount && (
-        <div className="text-white flex flex-col items-center z-40" onClick={claimAction}>
-          <button
-            className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-lg px-4 py-2 gap-2 z-10"
-            type="button"
-          >
+        <div
+          className="text-white flex flex-col items-center z-40"
+          onClick={() => {
+            PLAY_BUTTON_CLICK_SOUND();
+            claimAction();
+          }}
+        >
+          <div className="bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex items-center text-lg px-5 py-2 gap-2 z-10">
             <Image src="/frontend/icon/energy.png" alt="energy-icon" width={20} height={40} priority />
             <span>Claim Energy</span>
-          </button>
+          </div>
 
-          <button
-            className="w-36 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center text-sm py-1 -mt-1.5 gap-2 z-0"
-            type="button"
-          >
+          <div className="w-36 bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center text-sm py-1.5 -mt-1.5 gap-2 z-0">
             {timeLeftInSec === 0 ? "Available now" : `Available in ${formatTimeFromSec(timeLeftInSec)}`}
-          </button>
+          </div>
         </div>
       )}
     </>
