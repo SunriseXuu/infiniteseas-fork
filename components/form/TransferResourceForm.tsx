@@ -44,7 +44,6 @@ export default function TransferResourceForm({
   // This action can transfer inventory among ships.
   // Only ships belong to one roster can execute this action.
   async function transferBetweenShipsAction() {
-    PLAY_BUTTON_CLICK_SOUND();
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
     if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
@@ -104,8 +103,9 @@ export default function TransferResourceForm({
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
-        PLAY_TRANSFER_INVENTORY_SOUND();
         await refetchPlayer();
+
+        PLAY_TRANSFER_INVENTORY_SOUND();
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);
@@ -125,7 +125,6 @@ export default function TransferResourceForm({
   // Inventory on the player's own ships docked near their island can be transferred to their island.
   // Similarly, players can transfer inventory from their island to their ships docked nearby.
   async function transferBetweenIslandAndShipsAction() {
-    PLAY_BUTTON_CLICK_SOUND();
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
     if (!transferPath.some((path) => path.quantity !== 0)) return toast.error("No tranfer found!");
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
@@ -191,8 +190,9 @@ export default function TransferResourceForm({
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
-        PLAY_TRANSFER_INVENTORY_SOUND();
         await refetchPlayer();
+
+        PLAY_TRANSFER_INVENTORY_SOUND();
         toast.custom(<TxToast title="Resouces transferred successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);
@@ -213,7 +213,11 @@ export default function TransferResourceForm({
     <button
       className="h-12 text-white flex justify-center items-center cursor-pointer bg-frame-btn bg-center bg-no-repeat bg-[length:100%_100%] px-8 py-1"
       type="button"
-      onClick={col2IslandFlag ? transferBetweenIslandAndShipsAction : transferBetweenShipsAction}
+      onClick={() => {
+        PLAY_BUTTON_CLICK_SOUND();
+        if (col2IslandFlag) transferBetweenIslandAndShipsAction();
+        else transferBetweenShipsAction();
+      }}
     >
       Transfer
     </button>

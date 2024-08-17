@@ -160,6 +160,7 @@ export default function CombatResultForm({
       // If the current player won as an initiator
       if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 1) {
         PLAY_WINNER_SOUND();
+
         setWinnerPlayerId(initiator.owner);
         setLoserPlayerId(responder.owner);
         setYourShips(initiatorShips);
@@ -182,6 +183,7 @@ export default function CombatResultForm({
       // If the current player won as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0) {
         PLAY_WINNER_SOUND();
+        
         setWinnerPlayerId(responder.owner);
         setLoserPlayerId(initiator.owner);
         setYourShips(responderShips);

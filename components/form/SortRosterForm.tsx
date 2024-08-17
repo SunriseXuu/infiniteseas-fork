@@ -13,8 +13,8 @@ import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID } from "@/constant";
 
-import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
+import { transferErrIntoReadableMsg } from "@/utils/tools";
 
 export default function SortRosterForm({
   rosterId,

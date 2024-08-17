@@ -71,6 +71,7 @@ export default function StartCraftForm({
     toggleTxLock();
     setPending(true);
 
+    PLAY_CRAFTING_SOUND();
     toast.loading("Starting crafting, it may take a while...");
 
     try {
@@ -97,7 +98,6 @@ export default function StartCraftForm({
       });
 
       await dryRunTransactionAsync({ transactionBlock: await tx.build({ client }) });
-      PLAY_CRAFTING_SOUND();
       const { digest } = await signAndExecuteTransactionAsync({ transaction: tx });
       toast.loading("Tx sent, please wait for results...");
 

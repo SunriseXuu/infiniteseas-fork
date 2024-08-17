@@ -69,7 +69,6 @@ export default function StartProductForm({
       functionName = "start_creation";
       skillProcessId = miningProcess.id_;
       itemFormulaId = ITEM_CREATION_MINING;
-      PLAY_METAL_MINING_SOUND();
     }
 
     // If the player does wood cutting
@@ -85,7 +84,6 @@ export default function StartProductForm({
       functionName = "start_creation";
       skillProcessId = woodCuttingProcess.id_;
       itemFormulaId = ITEM_CREATION_WOODING;
-      PLAY_WOOD_MINING_SOUND();
     }
 
     // If the player does seed farming
@@ -101,13 +99,15 @@ export default function StartProductForm({
 
       functionName = "start_production";
       itemFormulaId = ITEM_PRODUCTION_FARMING;
-      PLAY_COTTON_MINING_SOUND();
     }
 
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
     setPending(true);
 
+    if (productType === "ore") PLAY_METAL_MINING_SOUND();
+    else if (productType === "wood") PLAY_WOOD_MINING_SOUND();
+    else if (productType === "seed") PLAY_COTTON_MINING_SOUND();
     toast.loading("Starting creation, it may take a while...");
 
     try {

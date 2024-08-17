@@ -97,8 +97,7 @@ export function transferErrIntoReadableMsg(errMsg: string): string {
     return "Insufficient gas coins to pay for the tx, please make sure you connect with the wallet you want and have enough coins in it";
 
   // Handle specific errors like something went wrong with the transaction but we don't know what
-  if (!(identifier && code && ABORT_MAP[identifier] && ABORT_MAP[identifier][code]))
-    return "An unknown error occurred, please try again later. If the issue persists, contact the administrator";
+  if (!(identifier && code && ABORT_MAP[identifier] && ABORT_MAP[identifier][code])) return errMsg;
 
   // Handle known errors with specific messages
   const abortCode = ABORT_MAP[identifier][code];

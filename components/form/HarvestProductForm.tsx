@@ -83,6 +83,7 @@ export default function HarvestProductForm({
     if (txLock) return toast.error("You are operating too frequently, please wait for your previous tx!");
     toggleTxLock();
 
+    PLAY_CLAIM_ISLAND_HARVEST_SOUND();
     toast.loading("Harvesting creation, it may take a while...");
 
     try {
@@ -118,7 +119,6 @@ export default function HarvestProductForm({
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
-        PLAY_CLAIM_ISLAND_HARVEST_SOUND();
         await refetchPlayer();
         toast.custom(<TxToast title="Creation Harvested successfully!" digest={digest} />);
       } else if (error) {

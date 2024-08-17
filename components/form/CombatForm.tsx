@@ -92,8 +92,6 @@ export default function CombatForm({
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
-        PLAY_BATTLE_1_SOUND();
-
         // Publish data to redis
         publishBattleResultToRedis(
           created[0].reference.objectId,
@@ -101,13 +99,15 @@ export default function CombatForm({
           collidedRosters.responderRosterId
         );
 
-        await refetchPlayer();
-
         EventBus.emit(GameEventType.ConfirmCombat);
         EventBus.emit(GameEventType.ResumeShipSailing, collidedRosters);
 
+        await refetchPlayer();
+
         setCollidedRosters(null);
         handleAfterCombat(created[0].reference.objectId);
+
+        PLAY_BATTLE_1_SOUND();
         toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);

@@ -102,7 +102,6 @@ export default function ClaimIslandForm({
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
-        PLAY_CLAIM_ISLAND_HARVEST_SOUND();
         const createdIds = created.map((item) => item.reference.objectId);
         const { skillProcessIds, rosterIds } = await getNewPlayerProcessAndRosterIds({ createdIds });
         localStorage.setItem("skill-process-ids", JSON.stringify(skillProcessIds));
@@ -112,6 +111,8 @@ export default function ClaimIslandForm({
 
         // Temporary way to update island topbar UI
         handleClaimSucceeded(coordinateX, coordinateY);
+        
+        PLAY_CLAIM_ISLAND_HARVEST_SOUND();
         toast.custom(<TxToast title="Island claimed successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);

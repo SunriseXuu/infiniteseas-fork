@@ -78,8 +78,6 @@ export default function TransferShipForm({
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
-        assignToRoster ? PLAY_ADD_ROSTER_SOUND() : PLAY_UNASSIGNED_ROSTER_SOUND();
-        await refetchPlayer();
         const cachedRosterFrom = await getCache(fromRosterId);
         const cachedRosterTo = await getCache(toRosterId);
         if (cachedRosterFrom)
@@ -95,6 +93,9 @@ export default function TransferShipForm({
             shipIds: [...cachedRosterTo.shipIds, shipId],
           });
 
+        await refetchPlayer();
+
+        assignToRoster ? PLAY_ADD_ROSTER_SOUND() : PLAY_UNASSIGNED_ROSTER_SOUND();
         toast.custom(<TxToast title="Ship transferred successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);
