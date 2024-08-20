@@ -215,8 +215,8 @@ export default function GameWindow() {
       updateRosterData(rosterUpdatedData);
 
       //additionally fetch player again if he is  connected from more than one device then need to sync offgame data too
-      await refetchPlayer();
-      await refetchEnergy();
+      // await refetchPlayer();
+      // await refetchEnergy();
     };
 
     // In case of any error, close the event source
