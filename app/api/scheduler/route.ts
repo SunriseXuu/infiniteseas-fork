@@ -5,7 +5,7 @@ import { getAllRosterInfos } from "@/actions/ship.action";
 
 import { IRoster } from "@/interface";
 
-export async function POST() {
+export async function GET() {
   console.log("need to create scheduled cron job");
   console.log("Data refresh started at:", new Date().toLocaleString());
 
