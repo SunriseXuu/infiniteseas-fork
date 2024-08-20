@@ -10,13 +10,16 @@ export async function GET() {
   console.log("Data refresh started at:", new Date().toLocaleString());
 
   try {
-    console.log("Refreshing data...");
+    console.log("flusihing data...");
 
     await flushCache();
+
+    console.log("getting data...");
     const freshRosterData = await getAllRosterInfos();
+    console.log("length of data", freshRosterData.length)
     
     freshRosterData.forEach(async (roster: IRoster) => await publishData(roster));
-    console.log("Data refresh completed successfully at:", new Date().toLocaleString());
+    console.log(`Data ${freshRosterData.length} refresh completed successfully at:`, new Date().toLocaleString());
 
     return NextResponse.json({ data: "Success", status: 200 });
   } catch (error) {
