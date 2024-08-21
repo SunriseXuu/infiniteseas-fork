@@ -10,7 +10,7 @@ import AppLoading from "@/components/ui/AppLoading";
 import EnergyOnboardingForm from "@/components/form/EnergyOnboardingForm";
 
 import { getNftById } from "@/actions/player.action";
-import { getPointsPairsForFaucet } from "@/actions/quest.action";
+import { getLeaderboard } from "@/actions/quest.action";
 
 import { truncateString } from "@/utils/tools";
 
@@ -35,7 +35,7 @@ export default function Page() {
   }, []);
 
   async function prepareLeaderboard() {
-    const pairs = await getPointsPairsForFaucet();
+    const pairs = await getLeaderboard();
     const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
 
     const rankings = await Promise.all(
@@ -142,10 +142,13 @@ export default function Page() {
                         height={56}
                         priority
                       />
-                      {/* Change this back to rankList[0].playerName */}
-                      <h2 className="text-xl font-bold">
-                        {truncateString(rankList[0].nftId ? rankList[0].nftId : rankList[0].wallet)}
-                      </h2>
+                      {rankList[0].playerName ? (
+                        <h2 className="text-xl font-bold">{rankList[0].playerName}</h2>
+                      ) : (
+                        <h2 className="text-xl font-bold">
+                          {truncateString(rankList[0].nftId ? rankList[0].nftId : rankList[0].wallet)}
+                        </h2>
+                      )}
                     </div>
                   )}
                 </div>
@@ -171,10 +174,13 @@ export default function Page() {
                             height={36}
                             priority
                           />
-                          {/* Change this back to rankList[1].playerName */}
-                          <h3 className="font-bold">
-                            {truncateString(rankList[1].nftId ? rankList[1].nftId : rankList[1].wallet)}
-                          </h3>
+                          {rankList[1].playerName ? (
+                            <h3 className="font-bold">{rankList[1].playerName}</h3>
+                          ) : (
+                            <h3 className="font-bold">
+                              {truncateString(rankList[1].nftId ? rankList[1].nftId : rankList[1].wallet)}
+                            </h3>
+                          )}
                         </div>
                       )}
                     </div>
@@ -200,10 +206,13 @@ export default function Page() {
                             height={36}
                             priority
                           />
-                          {/* Change this back to rankList[2].playerName */}
-                          <h3 className="font-bold">
-                            {truncateString(rankList[2].nftId ? rankList[2].nftId : rankList[2].wallet)}
-                          </h3>
+                          {rankList[2].playerName ? (
+                            <h3 className="font-bold">{rankList[2].playerName}</h3>
+                          ) : (
+                            <h3 className="font-bold">
+                              {truncateString(rankList[2].nftId ? rankList[2].nftId : rankList[2].wallet)}
+                            </h3>
+                          )}
                         </div>
                       )}
                     </div>
@@ -236,8 +245,7 @@ export default function Page() {
 
           <div className="flex justify-between items-center border-b-[1px] border-b-yellow-600 text-lg px-8 py-3">
             <p>Ranking</p>
-            {/* Change back this to Player */}
-            <p>NFT/Address</p>
+            <p>Player/NFT/Address</p>
             <p>Points</p>
           </div>
 
@@ -249,8 +257,11 @@ export default function Page() {
                   className="w-full flex justify-between items-center border-b-[1px] border-b-yellow-600 px-12 py-3"
                 >
                   <p>{index + 1}</p>
-                  {/* Change this back to rank.playerName */}
-                  <p>{truncateString(rank.nftId ? rank.nftId : rank.wallet)}</p>
+                  {rank.playerName ? (
+                    <p>{rank.playerName}</p>
+                  ) : (
+                    <p>{truncateString(rank.nftId ? rank.nftId : rank.wallet)}</p>
+                  )}
                   <p>{rank.points}</p>
                 </div>
               ))

@@ -6,7 +6,7 @@ import { useCurrentAccount } from "@mysten/dapp-kit";
 
 import AppLoading from "@/components/ui/AppLoading";
 
-import { getPointsPairs } from "@/actions/quest.action";
+import { getLeaderboard } from "@/actions/quest.action";
 import { getNftByOwner } from "@/actions/player.action";
 
 export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () => void }) {
@@ -21,7 +21,7 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
       setPending(true);
 
       // For other players
-      const pairs = await getPointsPairs();
+      const pairs = await getLeaderboard();
       const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
       const rankings = sortedPairs.map(({ playerName, totalRewardPoints }) => {
         return { playerName, points: totalRewardPoints };
