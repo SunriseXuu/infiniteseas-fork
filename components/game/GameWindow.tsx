@@ -291,22 +291,21 @@ export default function GameWindow() {
     };
   }, []);
 
-  
   // Call only Once for getting initial islands info and rosters info
   useEffect(() => {
     const setIslands = async () => setIslandInfo(await suixAllIslandsInfo());
     const setRosters = async () => setRostersInfo((await getAllKeysAndValues()) as IRoster[]);
     toast.promise(setIslands(), {
-      loading: 'Getting islands info...',
-      success: 'Islands Rendered',
-      error: 'Failed to render island. Please try again later or refresh the page manually.',
+      loading: "Getting islands info...",
+      success: "Islands Rendered",
+      error: "Failed to render island. Please try again later or refresh the page manually.",
     });
     toast.promise(setRosters(), {
-      loading: 'Loading game rosters...',
-      success: 'Rosters loaded',
-      error: 'Failed to render rosters. Please try again later or refresh the page manually.',
+      loading: "Loading game rosters...",
+      success: "Rosters loaded",
+      error: "Failed to render rosters. Please try again later or refresh the page manually.",
     });
-}, []);
+  }, []);
 
   // Watcher to update currentPlayerInfo reference when it changes
   useEffect(() => {
