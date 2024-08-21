@@ -26,7 +26,6 @@ export async function GET(req: NextRequest) {
   redisSubscriber.subscribe(setKey);
   // Listen for new posts from Redis
   redisSubscriber.on("message", (channel, message) => {
-    
     // Send data with the response in the SSE format
     // Only send data when the channel message is reeived is same as the message is published to
     if (channel === setKey) writer.write(encoder.encode(`data: ${message}\n\n`));
