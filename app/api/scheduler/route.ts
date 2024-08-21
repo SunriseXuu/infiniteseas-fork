@@ -11,7 +11,7 @@ export async function GET() {
   try {
     await flushCache();
     const freshRosterData = await getAllRosterInfos();
-    
+
     freshRosterData.forEach(async (roster: IRoster) => await publishData(roster));
     console.log(`Data ${freshRosterData.length} refresh completed successfully at:`, new Date().toLocaleString());
 

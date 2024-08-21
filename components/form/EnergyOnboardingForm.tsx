@@ -27,7 +27,7 @@ export default function EnergyOnboardingForm() {
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  async function initTimeLeft (address: string) {
+  async function initTimeLeft(address: string) {
     setPending(true);
 
     const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: address });
@@ -37,7 +37,7 @@ export default function EnergyOnboardingForm() {
     setTimeLeftInSec(timeInSec);
 
     setPending(false);
-  };
+  }
 
   async function faucetAction() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");
