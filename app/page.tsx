@@ -33,7 +33,7 @@ export default function Page() {
       )}
 
       <Image
-        className="absolute w-full h-full z-0"
+        className="absolute w-full h-full object-cover brightness-50 z-0"
         src="/frontend/onboarding/cover.png"
         alt="cover-img"
         width={1024}
