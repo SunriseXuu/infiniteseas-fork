@@ -93,9 +93,7 @@ export function transferErrIntoReadableMsg(errMsg: string): string {
   const code = codeMatch ? codeMatch[1] : undefined;
 
   // Handle common errors like insufficient balance, gas fee, etc.
-  if (errMsg.includes("No valid gas coins found for the transaction."))
-    return "Insufficient gas coins to pay for the tx, please make sure you connect with the wallet you want and have enough coins in it";
-
+  if (errMsg.includes("No valid gas coins found for the transaction.")) return errMsg;
   // Handle specific errors like something went wrong with the transaction but we don't know what
   if (!(identifier && code && ABORT_MAP[identifier] && ABORT_MAP[identifier][code]))
     return "An unknown error occurred, please try again later. If the issue persists, contact the administrator";

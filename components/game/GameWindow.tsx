@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
-import { useCurrentWallet } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
 
 import { MainGame } from "@/game/scenes/MainGame";
@@ -37,15 +35,10 @@ import { IIsland, IRoster } from "@/interface";
 import { ROSTER_STATUS } from "@/constant";
 
 export default function GameWindow() {
-  const router = useRouter();
-
   // Contexts
   const { currentPlayerId, currentPlayerInfo, playerRosters, refetchPlayer, refetchEnergy } = useGlobalContext();
   const { setSailDestinationCoordinate, setCollidedRosters, gameRef } = useGameContext();
   const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
-
-  // Connection hook
-  const { connectionStatus } = useCurrentWallet();
 
   // Data of islandsInfo and rostersInfo
   const [islandsInfo, setIslandInfo] = useState<IIsland[]>([]);
@@ -414,11 +407,6 @@ export default function GameWindow() {
     //Don;t include rosterInfo as dependency else it will cause circular dependency issue
   }, [playerRosters]);
 
-  // Check if the player is connected and has a player objectId
-  if (connectionStatus !== "connected" || !currentPlayerId) {
-    router.replace("/");
-    return null;
-  }
 
   return (
     <>
