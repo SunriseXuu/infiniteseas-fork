@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCurrentWallet } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
@@ -49,7 +49,7 @@ export default function GameWindow() {
 
   // Data of islandsInfo and rostersInfo
   const [islandsInfo, setIslandInfo] = useState<IIsland[]>([]);
-  const [rostersInfo, setRosterInfo] = useState<IRoster[]>([]);
+  const [rostersInfo, setRostersInfo] = useState<IRoster[]>([]);
   const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
 
   // Selected island's info
@@ -82,7 +82,7 @@ export default function GameWindow() {
   const [newbieQuestsMenuFlag, setNewbieQuestsMenuFlag] = useState<boolean>(false);
 
   function updateRosterData(rosterUpdatedData: IRoster) {
-    setRosterInfo((prevRosterInfo) => {
+    setRostersInfo((prevRosterInfo) => {
       const rosterIndex = prevRosterInfo.findIndex((item) => item.id_ === rosterUpdatedData.id_);
       if (rosterIndex !== -1) {
         const updatedRoster = [...prevRosterInfo];
@@ -280,7 +280,7 @@ export default function GameWindow() {
     });
   }, [gameRef?.scene, rostersInfo]);
 
-  // Initial setup
+  // Call only Once for listening the redis call
   useEffect(() => {
     // Initiate the first call to connect to SSE API
     const eventSource = connectToStream();
@@ -291,13 +291,13 @@ export default function GameWindow() {
     };
   }, []);
 
+  // Call only Once for getting initial islands info and rosters info
   useEffect(() => {
-    // Init islands info and rosters info
     (async () => {
       setIslandInfo(await suixAllIslandsInfo());
-      setRosterInfo((await getAllKeysAndValues()) as IRoster[]);
+      setRostersInfo((await getAllKeysAndValues()) as IRoster[]);
     })();
-});
+}, []);
 
   // Watcher to update currentPlayerInfo reference when it changes
   useEffect(() => {
