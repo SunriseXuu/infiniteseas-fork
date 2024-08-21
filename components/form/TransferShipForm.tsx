@@ -13,7 +13,7 @@ import toast from "react-hot-toast";
 
 import TxToast from "@/components/shared/TxToast";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { MAIN_PACKAGE_ID } from "@/constant";
+import { CONFIGURATION?.MAIN_PACKAGE_ID } from "@/constant";
 
 import { getCache, publishData } from "@/actions/redis.action";
 import { waitForReceipt } from "@/actions/system.action";
@@ -61,7 +61,7 @@ export default function TransferShipForm({
       const targetPosition = bcs.vector(bcs.u64()).serialize([toPosition]).toBytes();
 
       tx.moveCall({
-        target: `${MAIN_PACKAGE_ID}::roster_aggregate::transfer_ship`,
+        target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::roster_aggregate::transfer_ship`,
         arguments: [
           tx.object(fromRosterId),
           tx.object(currentPlayerId),

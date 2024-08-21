@@ -12,7 +12,7 @@ import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { ITEM_PRODUCTION_CRAFTING, MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
+import { ITEM_PRODUCTION_CRAFTING, CONFIGURATION?.MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
 import { client } from "@/utils/sui.client";
 import { transferErrIntoReadableMsg } from "@/utils/tools";
@@ -84,7 +84,7 @@ export default function StartCraftForm({
       const quantities = bcs.vector(bcs.u32()).serialize([shipCopper, shipLog, shipCotton]).toBytes();
 
       tx.moveCall({
-        target: `${MAIN_PACKAGE_ID}::skill_process_service::start_ship_production`,
+        target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::skill_process_service::start_ship_production`,
         arguments: [
           tx.object(processId),
           tx.pure(resources),

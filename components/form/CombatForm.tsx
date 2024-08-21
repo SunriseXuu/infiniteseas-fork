@@ -26,7 +26,7 @@ import { transferErrIntoReadableMsg, truncateString } from "@/utils/tools";
 import { PLAY_BATTLE_1_SOUND } from "@/utils/audio";
 
 import { IShip } from "@/interface";
-import { MAIN_PACKAGE_ID } from "@/constant";
+import { CONFIGURATION?.MAIN_PACKAGE_ID } from "@/constant";
 
 export default function CombatForm({
   handleAfterCombat,
@@ -72,7 +72,7 @@ export default function CombatForm({
       tx.setSender(currentAccount.address);
 
       tx.moveCall({
-        target: `${MAIN_PACKAGE_ID}::ship_battle_service::initiate_battle_and_auto_play_till_end`,
+        target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::ship_battle_service::initiate_battle_and_auto_play_till_end`,
         arguments: [
           tx.object(currentPlayerId),
           tx.object(collidedRosters.initiatorRosterId),

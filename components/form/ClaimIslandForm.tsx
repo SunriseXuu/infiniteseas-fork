@@ -20,7 +20,8 @@ import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ISLAND_HARVEST_SOUND } from "@/utils/audio";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { MAIN_PACKAGE_ID, MAP, MAP_FRIEND_CONFIG, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
+import { CONFIGURATION } from "@/constant";
+const { MAIN_PACKAGE_ID, MAP, MAP_FRIEND_CONFIG, ROSTER_TABLE, SKILL_PROCESS_TABLE } = CONFIGURATION;
 
 export default function ClaimIslandForm({
   coordinateX,

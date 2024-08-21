@@ -11,7 +11,7 @@ import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { ITEM_CREATION_MINING, ITEM_CREATION_WOODING, ITEM_PRODUCTION_FARMING, MAIN_PACKAGE_ID } from "@/constant";
+import { ITEM_CREATION_MINING, ITEM_CREATION_WOODING, ITEM_PRODUCTION_FARMING, CONFIGURATION?.MAIN_PACKAGE_ID } from "@/constant";
 
 import { client } from "@/utils/sui.client";
 import { transferErrIntoReadableMsg } from "@/utils/tools";
@@ -118,7 +118,7 @@ export default function StartProductForm({
       if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
 
       tx.moveCall({
-        target: `${MAIN_PACKAGE_ID}::skill_process_service::${functionName}`,
+        target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::skill_process_service::${functionName}`,
         arguments: [
           tx.object(skillProcessId),
           tx.pure.u32(Number(batchSize)),

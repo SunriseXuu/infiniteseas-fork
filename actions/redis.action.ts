@@ -3,11 +3,11 @@
 import { Redis } from "@upstash/redis";
 
 import { IRoster } from "@/interface";
-import { UPSTASH_REDIS_REST_URL, UPSTASH_REDIS_REST_TOKEN } from "@/constant";
+import { CONFIGURATION  } from "@/constant";
 
 const redis = new Redis({
-  url: UPSTASH_REDIS_REST_URL,
-  token: UPSTASH_REDIS_REST_TOKEN,
+  url: CONFIGURATION?.UPSTASH_REDIS_REST_URL,
+  token: CONFIGURATION?.UPSTASH_REDIS_REST_TOKEN,
 });
 
 // And publishing messages to the Upstash Redis database with the current timestamp
@@ -39,10 +39,11 @@ export async function getCountOfKeys(): Promise<number> {
 export async function getAllKeysAndValues() {
   const results = [];
   let cursor = 0;
-  const count = await getCountOfKeys();
+  console.time('getAllValues');
   do {
+    console.time('getAllKeysAndValues');
     const scanResult = await redis.scan(cursor, {
-      count: count,
+      count: await redis.dbsize()
     });
     cursor = parseInt(scanResult[0], 10);
     const keys = scanResult[1];
@@ -50,6 +51,9 @@ export async function getAllKeysAndValues() {
       const values = await redis.mget(keys);
       results.push(values);
     }
+    console.timeEnd('getAllKeysAndValues');
   } while (cursor !== 0);
+  console.timeEnd('getAllValues');
+
   return results.flat().map((values) => values) as IRoster[];
 }

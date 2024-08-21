@@ -11,7 +11,7 @@ import toast from "react-hot-toast";
 import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
+import { CONFIGURATION?.MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
 import { client } from "@/utils/sui.client";
 import { transferErrIntoReadableMsg } from "@/utils/tools";
@@ -69,7 +69,7 @@ export default function TransferResourceForm({
         const quantities = bcs.vector(bcs.u32()).serialize(forwardPath).toBytes();
 
         tx.moveCall({
-          target: `${MAIN_PACKAGE_ID}::roster_aggregate::transfer_ship_inventory`,
+          target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::roster_aggregate::transfer_ship_inventory`,
           arguments: [
             tx.object(rosterId),
             tx.object(currentPlayerId),
@@ -85,7 +85,7 @@ export default function TransferResourceForm({
         const quantities = bcs.vector(bcs.u32()).serialize(reversePath).toBytes();
 
         tx.moveCall({
-          target: `${MAIN_PACKAGE_ID}::roster_aggregate::transfer_ship_inventory`,
+          target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::roster_aggregate::transfer_ship_inventory`,
           arguments: [
             tx.object(rosterId),
             tx.object(currentPlayerId),
@@ -152,7 +152,7 @@ export default function TransferResourceForm({
         const quantities = bcs.vector(bcs.u32()).serialize(forwardPath).toBytes();
 
         tx.moveCall({
-          target: `${MAIN_PACKAGE_ID}::roster_aggregate::take_out_ship_inventory`,
+          target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::roster_aggregate::take_out_ship_inventory`,
           arguments: [
             tx.object(rosterId),
             tx.object(currentPlayerId),
@@ -170,7 +170,7 @@ export default function TransferResourceForm({
         const quantities = bcs.vector(bcs.u32()).serialize(reversePath).toBytes();
 
         tx.moveCall({
-          target: `${MAIN_PACKAGE_ID}::roster_aggregate::put_in_ship_inventory`,
+          target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::roster_aggregate::put_in_ship_inventory`,
           arguments: [
             tx.object(rosterId),
             tx.object(currentPlayerId),

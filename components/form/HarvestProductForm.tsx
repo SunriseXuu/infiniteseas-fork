@@ -14,7 +14,7 @@ import {
   ITEM_CREATION_WOODING,
   ITEM_PRODUCTION_CRAFTING,
   ITEM_PRODUCTION_FARMING,
-  MAIN_PACKAGE_ID,
+  CONFIGURATION?.MAIN_PACKAGE_ID,
 } from "@/constant";
 
 import { client } from "@/utils/sui.client";
@@ -91,7 +91,7 @@ export default function HarvestProductForm({
       tx.setSender(currentAccount.address);
 
       tx.moveCall({
-        target: `${MAIN_PACKAGE_ID}::skill_process_aggregate::${functionName}`,
+        target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::skill_process_aggregate::${functionName}`,
         arguments:
           skillType === 6
             ? [

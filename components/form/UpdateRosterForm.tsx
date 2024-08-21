@@ -10,7 +10,7 @@ import toast from "react-hot-toast";
 import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { MAIN_PACKAGE_ID } from "@/constant";
+import { CONFIGURATION?.MAIN_PACKAGE_ID } from "@/constant";
 
 import { client } from "@/utils/sui.client";
 import { transferErrIntoReadableMsg } from "@/utils/tools";
@@ -36,7 +36,7 @@ export default function UpdateRosterForm({ rosterId }: { rosterId: string }) {
       tx.setSender(currentAccount.address);
 
       tx.moveCall({
-        target: `${MAIN_PACKAGE_ID}::roster_aggregate::update_location`,
+        target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::roster_aggregate::update_location`,
         arguments: [
           tx.object(rosterId),
           tx.object("0x6"),

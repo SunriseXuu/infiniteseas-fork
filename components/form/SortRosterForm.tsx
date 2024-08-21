@@ -11,7 +11,7 @@ import toast from "react-hot-toast";
 import TxToast from "@/components/shared/TxToast";
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { MAIN_PACKAGE_ID } from "@/constant";
+import { CONFIGURATION?.MAIN_PACKAGE_ID } from "@/constant";
 
 import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
@@ -52,7 +52,7 @@ export default function SortRosterForm({
       const shipIds = bcs.vector(bcs.u256()).serialize(newRosterShipIds).toBytes();
 
       tx.moveCall({
-        target: `${MAIN_PACKAGE_ID}::roster_aggregate::adjust_ships_position`,
+        target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::roster_aggregate::adjust_ships_position`,
         arguments: [tx.object(rosterId), tx.object(currentPlayerId), tx.pure(targetPositions), tx.pure(shipIds)],
       });
 

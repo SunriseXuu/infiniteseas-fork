@@ -17,7 +17,7 @@ import { transferErrIntoReadableMsg } from "@/utils/tools";
 import { client } from "@/utils/sui.client";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { MAIN_PACKAGE_ID } from "@/constant";
+import { CONFIGURATION?.MAIN_PACKAGE_ID } from "@/constant";
 
 export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModal: (registerFlag: boolean) => void }) {
   const { txLock, toggleTxLock, refetchPlayer, refetchEnergy } = useGlobalContext();
@@ -46,7 +46,7 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
       tx.setSender(currentAccount.address);
 
       tx.moveCall({
-        target: `${MAIN_PACKAGE_ID}::player_aggregate::create`,
+        target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::player_aggregate::create`,
         arguments: [tx.pure.string(username)],
       });
 

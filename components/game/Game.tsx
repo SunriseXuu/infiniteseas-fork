@@ -18,7 +18,7 @@ import { IRoster } from "@/interface";
 
 import { calculateTimeLeftInSec } from "@/utils/tools";
 import SuiClientService from "@/utils/sui.client";
-import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
+import { CONFIGURATION?.MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { PaginatedEvents } from "@mysten/sui/dist/cjs/client";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
@@ -119,6 +119,7 @@ export default function Game({
   useEffect(() => {
     if (!gameRef?.scene) return;
     //Render the islands
+    console.time("island");
     const currentIsland = new Set([...islandsInfo.map((item: any) => JSON.stringify(item))]);
     const changedIsland = [...currentIsland]
       .filter((item) => !prevIslandRef.current.has(item))
@@ -134,6 +135,7 @@ export default function Game({
         getIslandClicked(coordinates.x, coordinates.y)
       );
     });
+    console.timeEnd("island");
     setHasMapLoaded(true);
   }, [islandsInfo, gameRef?.scene, getIslandClicked]);
 
@@ -141,6 +143,7 @@ export default function Game({
     if (hasMapLoaded) {
       //Render the ships
       //find the change in roster
+      console.time("roster");
       const currentRosters = new Set([...rosters.map((item: any) => JSON.stringify(item))]);
       const changedRoster = [...currentRosters]
         .filter((item) => !prevRosterRef.current.has(item))
@@ -191,6 +194,7 @@ export default function Game({
           (gameRef?.scene as MainGame).explosionMapping.delete(id_);
         }
       });
+      console.timeEnd("roster");
     }
   }, [hasMapLoaded, rosters, gameRef?.scene]);
 
@@ -202,7 +206,7 @@ export default function Game({
       // const SuiClient = new SuiClientService();
       // setInterval(
       //   () =>
-      //     SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
+      //     SuiClient.fetchEvents(`${CONFIGURATION?.MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
       //       if (sailEvent.data.length === 0) return;
       //       const sailData: { id: string } = sailEvent.data[0].parsedJson as any;
 
@@ -215,7 +219,7 @@ export default function Game({
       // );
       // setInterval(
       //   () =>
-      //     SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterShipTransferred`, async (rosterEvent: PaginatedEvents) => {
+      //     SuiClient.fetchEvents(`${CONFIGURATION?.MAIN_PACKAGE_ID}::roster::RosterShipTransferred`, async (rosterEvent: PaginatedEvents) => {
       //       if (rosterEvent.data.length === 0) return;
       //       const rosterData: { id: string } = rosterEvent.data[0].parsedJson as any;
 
