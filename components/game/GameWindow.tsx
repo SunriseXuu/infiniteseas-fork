@@ -298,9 +298,9 @@ export default function GameWindow() {
       console.timeEnd("initial");
     }
     toast.promise(setRosters(), {
-      loading: "Loading game rosters...",
-      success: "Rosters loaded",
-      error: "Failed to render rosters. Please try again later or refresh the page manually.",
+      loading: "Loading game rosters & islands...",
+      success: "Game Assets loaded",
+      error: "Failed to render. Please try again later or refresh the page manually.",
     });
   }, []);
 
