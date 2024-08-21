@@ -32,22 +32,24 @@ export async function flushCache() {
   return await redis.flushall();
 }
 
+export async function getCountOfKeys(): Promise<number> {
+  return await redis.dbsize();
+}
+
 export async function getAllKeysAndValues() {
   const results = [];
   let cursor = 0;
-
+  const count = await getCountOfKeys();
   do {
     const scanResult = await redis.scan(cursor, {
-      count: 100000,
+      count: count,
     });
     cursor = parseInt(scanResult[0], 10);
     const keys = scanResult[1];
-
     if (keys.length > 0) {
       const values = await redis.mget(keys);
       results.push(values);
     }
   } while (cursor !== 0);
-
   return results.flat().map((values) => values) as IRoster[];
 }
