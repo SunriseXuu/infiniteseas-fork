@@ -60,7 +60,7 @@ export default function StartCraftForm({
     if (inventoryCotton < 0) return toast.error("Not enough cotton in your inventory!");
     if (shipCopper + shipLog + shipCotton !== 15) return toast.error("The total resources added must be 15!");
 
-    const craftingProcess = skillProcesses.filter((process) => process.skillType === 6)[0];
+    const craftingProcess = skillProcesses.find((process) => process.skillType === 6);
     if (!craftingProcess.completed)
       return toast.error("Please wait for the end of the crafting process and harvest first!");
     const processId = craftingProcess.id_;

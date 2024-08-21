@@ -24,7 +24,7 @@ export async function suixLastTimeOfEnergyClaiming({ owner }: { owner: string })
 
   const { data: faucetRecords } = await client.getDynamicFields({ parentId: fieldId });
 
-  const grantRecord = faucetRecords.filter((record) => record.name.value === owner)[0];
+  const grantRecord = faucetRecords.find((record) => record.name.value === owner);
   if (!grantRecord) return { amount: "", grantedAt: "" };
 
   const grantRecordData = await client.getObject({ id: grantRecord.objectId, options: { showContent: true } });

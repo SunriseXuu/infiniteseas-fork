@@ -194,7 +194,6 @@ export default function Game({
         }
       });
       console.timeEnd("roster");
-
     }
   }, [hasMapLoaded, rosters, gameRef?.scene]);
 

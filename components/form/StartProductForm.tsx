@@ -62,8 +62,8 @@ export default function StartProductForm({
       if (Number(batchSize) > energyBalance)
         return toast.error("You don't have enough energy coin, please claim some first!");
 
-      const miningProcess = skillProcesses.filter((process) => process.skillType === 3)[0];
-      if (!miningProcess?.completed)
+      const miningProcess = skillProcesses.find((process) => process.skillType === 3);
+      if (!miningProcess.completed)
         return toast.error("Please wait for the end of the mining process and harvest first!");
 
       functionName = "start_creation";
@@ -78,7 +78,7 @@ export default function StartProductForm({
       if (Number(batchSize) > energyBalance)
         return toast.error("You don't have enough energy coin, please claim some first!");
 
-      const woodCuttingProcess = skillProcesses.filter((process) => process.skillType === 1)[0];
+      const woodCuttingProcess = skillProcesses.find((process) => process.skillType === 1);
       if (!woodCuttingProcess.completed)
         return toast.error("Please wait for the end of the wood cutting process and harvest first!");
 

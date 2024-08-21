@@ -133,25 +133,27 @@ export default function GameWindow() {
   // Click island on the game canvas, and only display the topbar
   const handleIslandClicked = useCallback(
     async (x: number, y: number) => {
-      setIslandTopbarFlag(true);
-      setIslandMenuFlag(false);
       PLAY_BUTTON_CLICK_SOUND();
 
-      const islands = islandsInfo.filter((info) => info.coordinates.x === x && info.coordinates.y === y);
+      setIslandTopbarFlag(true);
+      setIslandMenuFlag(false);
 
       // setIslandCoordinateX(islands[0].coordinates.x);
-      setIsland(islands[0]);
+      const islands = islandsInfo.find(({ coordinates }) => coordinates.x === x && coordinates.y === y);
+      if (!islands) return;
+      setIsland(islands);
+
 
       // Render based on it was occupied or not
-      if (islands[0].occupiedBy) {
-        const player = await suiPlayerInfo({ playerId: islands[0].occupiedBy });
+      if (islands.occupiedBy) {
+        const player = await suiPlayerInfo({ playerId: islands.occupiedBy });
 
         const { ore, wood, seed } = formatResource(player.inventory);
         setOreLeft(ore);
         setWoodLeft(wood);
         setSeedsLeft(seed);
 
-        setIslandOwnerId(islands[0].occupiedBy);
+        setIslandOwnerId(islands.occupiedBy);
         setIslandOwnerName(player.name);
         setIslandOwnerExp(player.experience);
         setIslandOwnerLevel(player.level);
@@ -159,11 +161,11 @@ export default function GameWindow() {
         setIslandFreeFlag(false);
 
         let count = 0;
-        const rosters = await getPlayerRosters({ playerId: islands[0].occupiedBy });
+        const rosters = await getPlayerRosters({ playerId: islands.occupiedBy });
         rosters.forEach((roster) => (count += roster.shipsCount));
         setIslandShipsCount(count);
       } else {
-        const { ore, wood, seed } = formatResource(islands[0].resources);
+        const { ore, wood, seed } = formatResource(islands.resources);
         setOreLeft(ore);
         setWoodLeft(wood);
         setSeedsLeft(seed);
@@ -408,7 +410,6 @@ export default function GameWindow() {
     playerRosters.forEach((playerRoster) => updateRosterData(playerRoster));
     //Don;t include rosterInfo as dependency else it will cause circular dependency issue
   }, [playerRosters]);
-
 
   return (
     <>
