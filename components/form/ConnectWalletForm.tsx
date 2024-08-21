@@ -13,7 +13,7 @@ export default function ConnectWalletForm({
   handleNewPlayer,
   handlePending,
 }: {
-  handleNoWallet: (code: string) => void;
+  handleNoWallet: () => void;
   handleNewPlayer: () => void;
   handlePending: (flag: boolean) => void;
 }) {
@@ -49,12 +49,13 @@ export default function ConnectWalletForm({
 
         // If on a wrong network, show an error message
         // Currently it only returns sui:unknown or sui:testnet
+        // Sui Wallet with Sui Testnet => sui:testnet
         // Sui Wallet with Baku => sui:unknown
         // Razor Wallet with Baku => sui:testnet
         if (!currentAccount.chains.some((chain) => ["sui:unknown", "sui:testnet"].includes(chain))) {
           handlePending(false);
           return toast.error(
-            "Your wallet is connected to a different network. Please switch to `Movement Sui` manually in your wallet plugin."
+            "Your wallet is connected to a different network. Please switch it manually in your wallet plugin."
           );
         }
 
@@ -80,8 +81,7 @@ export default function ConnectWalletForm({
         }
       } catch (error: any) {
         if (error.message === "Rejected from user") toast.error("Rejected from user!");
-        else if (error.message === "Cannot read properties of undefined (reading 'features')")
-          handleNoWallet("NO_WALLET");
+        else if (error.message === "Cannot read properties of undefined (reading 'features')") handleNoWallet();
         else toast.error("Failed to connect your wallet!");
       }
     })();

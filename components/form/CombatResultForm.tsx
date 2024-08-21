@@ -20,7 +20,7 @@ import { PLAY_LOSER_SOUND, PLAY_WINNER_SOUND } from "@/utils/audio";
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { ICollidedShip } from "@/interface";
-import { EXPERIENCE_TABLE, ITEM_CODE_LIST, CONFIGURATION?.MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
+import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 
 export default function CombatResultForm({
   combatId,
@@ -60,7 +60,7 @@ export default function CombatResultForm({
       tx.setSender(currentAccount.address);
 
       tx.moveCall({
-        target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::ship_battle_aggregate::take_loot`,
+        target: `${MAIN_PACKAGE_ID}::ship_battle_aggregate::take_loot`,
         arguments: [
           tx.object(combatId),
           tx.object(winnerPlayerId),

@@ -6,7 +6,7 @@ import Image from "next/image";
 import AppLoading from "@/components/ui/AppLoading";
 
 import { getNftByOwner, suiPlayerInfo } from "@/actions/player.action";
-import { getPointsPairs } from "@/actions/quest.action";
+import { getLeaderboard } from "@/actions/quest.action";
 
 export default function IslandTopbar({
   islandOwnerId,
@@ -59,12 +59,12 @@ export default function IslandTopbar({
       setAvatarPending(false);
 
       // Prepare reward points
-      const pairs = await getPointsPairs();
-      const ps = pairs.filter(
+      const pairs = await getLeaderboard();
+      const ps = pairs.find(
         ({ wallet, nft_id }: { wallet: string; nft_id: string }) =>
           wallet === playerInfo.owner || (nft && nft_id === nft.id)
       );
-      setIslandOwnerPoints(ps && ps.length > 0 ? ps[0].totalRewardPoints : 0);
+      setIslandOwnerPoints(ps ? ps.totalRewardPoints : 0);
     })();
   }, [islandOwnerId]);
 

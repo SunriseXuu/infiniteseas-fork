@@ -6,7 +6,7 @@ import { useCurrentAccount } from "@mysten/dapp-kit";
 
 import AppLoading from "@/components/ui/AppLoading";
 
-import { getPointsPairs } from "@/actions/quest.action";
+import { getLeaderboard } from "@/actions/quest.action";
 import { getNftByOwner } from "@/actions/player.action";
 
 export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () => void }) {
@@ -21,7 +21,7 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
       setPending(true);
 
       // For other players
-      const pairs = await getPointsPairs();
+      const pairs = await getLeaderboard();
       const sortedPairs = [...pairs].sort((a, b) => b.totalRewardPoints - a.totalRewardPoints);
       const rankings = sortedPairs.map(({ playerName, totalRewardPoints }) => {
         return { playerName, points: totalRewardPoints };
@@ -36,11 +36,11 @@ export default function Leaderboard({ handleCloseMenu }: { handleCloseMenu: () =
           ({ wallet, nft_id }: { wallet: string; nft_id: string }) =>
             wallet === currentAccount.address || (nft && nft_id === nft.id)
         ) + 1;
-      const cpPoints = sortedPairs.filter(
+      const cpPoints = sortedPairs.find(
         ({ wallet, nft_id }: { wallet: string; nft_id: string }) =>
           wallet === currentAccount.address || (nft && nft_id === nft.id)
       );
-      setCurrentPlayerRank({ cpRank, cpPoints: cpPoints && cpPoints.length > 0 ? cpPoints[0].totalRewardPoints : 0 });
+      setCurrentPlayerRank({ cpRank, cpPoints: cpPoints ? cpPoints.totalRewardPoints : 0 });
 
       setPending(false);
     }

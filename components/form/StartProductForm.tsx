@@ -11,7 +11,7 @@ import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { ITEM_CREATION_MINING, ITEM_CREATION_WOODING, ITEM_PRODUCTION_FARMING, CONFIGURATION?.MAIN_PACKAGE_ID } from "@/constant";
+import { ITEM_CREATION_MINING, ITEM_CREATION_WOODING, ITEM_PRODUCTION_FARMING, MAIN_PACKAGE_ID } from "@/constant";
 
 import { client } from "@/utils/sui.client";
 import { transferErrIntoReadableMsg } from "@/utils/tools";
@@ -62,8 +62,8 @@ export default function StartProductForm({
       if (Number(batchSize) > energyBalance)
         return toast.error("You don't have enough energy coin, please claim some first!");
 
-      const miningProcess = skillProcesses.filter((process) => process.skillType === 3)[0];
-      if (!miningProcess?.completed)
+      const miningProcess = skillProcesses.find((process) => process.skillType === 3);
+      if (!miningProcess.completed)
         return toast.error("Please wait for the end of the mining process and harvest first!");
 
       functionName = "start_creation";
@@ -78,7 +78,7 @@ export default function StartProductForm({
       if (Number(batchSize) > energyBalance)
         return toast.error("You don't have enough energy coin, please claim some first!");
 
-      const woodCuttingProcess = skillProcesses.filter((process) => process.skillType === 1)[0];
+      const woodCuttingProcess = skillProcesses.find((process) => process.skillType === 1);
       if (!woodCuttingProcess.completed)
         return toast.error("Please wait for the end of the wood cutting process and harvest first!");
 
@@ -118,7 +118,7 @@ export default function StartProductForm({
       if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
 
       tx.moveCall({
-        target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::skill_process_service::${functionName}`,
+        target: `${MAIN_PACKAGE_ID}::skill_process_service::${functionName}`,
         arguments: [
           tx.object(skillProcessId),
           tx.pure.u32(Number(batchSize)),

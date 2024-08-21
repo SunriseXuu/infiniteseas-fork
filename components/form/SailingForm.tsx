@@ -27,7 +27,7 @@ import { transferErrIntoReadableMsg, formatSui } from "@/utils/tools";
 import { PLAY_SAILING_SOUND } from "@/utils/audio";
 
 import { IRoster, ISailCost } from "@/interface";
-import { CONFIGURATION?.MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
+import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 
 export default function SailingForm({
   roster,
@@ -75,7 +75,7 @@ export default function SailingForm({
       if (energyObjectIds.length > 1) tx.mergeCoins(tx.object(energyObjectIds[0]), energyObjectIds.slice(1));
 
       tx.moveCall({
-        target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::roster_service::set_sail`,
+        target: `${MAIN_PACKAGE_ID}::roster_service::set_sail`,
         arguments: [
           tx.object(roster.id_),
           tx.object(currentPlayerId),

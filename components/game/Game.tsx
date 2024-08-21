@@ -18,7 +18,7 @@ import { IRoster } from "@/interface";
 
 import { calculateTimeLeftInSec } from "@/utils/tools";
 import SuiClientService from "@/utils/sui.client";
-import { CONFIGURATION?.MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
+import { MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 import { PaginatedEvents } from "@mysten/sui/dist/cjs/client";
 import { useGlobalContext } from "@/context/GlobalContext";
 import { useGameContext } from "@/context/GameContext";
@@ -206,7 +206,7 @@ export default function Game({
       // const SuiClient = new SuiClientService();
       // setInterval(
       //   () =>
-      //     SuiClient.fetchEvents(`${CONFIGURATION?.MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
+      //     SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
       //       if (sailEvent.data.length === 0) return;
       //       const sailData: { id: string } = sailEvent.data[0].parsedJson as any;
 
@@ -219,7 +219,7 @@ export default function Game({
       // );
       // setInterval(
       //   () =>
-      //     SuiClient.fetchEvents(`${CONFIGURATION?.MAIN_PACKAGE_ID}::roster::RosterShipTransferred`, async (rosterEvent: PaginatedEvents) => {
+      //     SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterShipTransferred`, async (rosterEvent: PaginatedEvents) => {
       //       if (rosterEvent.data.length === 0) return;
       //       const rosterData: { id: string } = rosterEvent.data[0].parsedJson as any;
 

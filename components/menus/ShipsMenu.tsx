@@ -152,15 +152,18 @@ export default function ShipsMenu({
   }
 
   function prepareInventory(rosterId: string, col1ShipId: string, col2Code: string) {
-    const roster = [unassignedRoster, roster1, roster2, roster3, roster4].filter(
+    const roster = [unassignedRoster, roster1, roster2, roster3, roster4].find(
       (roster) => roster[0] && roster[0].rosterId === rosterId
-    )[0];
+    );
+    if (!roster) return;
 
     const options = roster.filter((ship) => ship.id_ !== col1ShipId).map((ship) => ship.name);
     setCol2Options([...options, "Your Island"]);
 
     // For col1
-    const col1Ship = roster.filter((ship) => ship.id_ === col1ShipId)[0];
+    const col1Ship = roster.find((ship) => ship.id_ === col1ShipId);
+    if (!col1Ship) return;
+
     const { copper: col1Copper, tree: col1Tree, cotton: col1Cotton } = formatInventory(col1Ship.inventory);
     const col1Intentory = ITEM_CODE_LIST.map((itemId) => {
       if (itemId === 301) return { itemId, iconUrl: "/frontend/resource/copper.png", quantity: col1Copper };
@@ -190,8 +193,9 @@ export default function ShipsMenu({
     else {
       const col2Ship =
         col2Code === "INIT"
-          ? roster.filter((ship) => ship.name === options[0])[0]
-          : roster.filter((ship) => ship.name === col2Code)[0];
+          ? roster.find((ship) => ship.name === options[0])
+          : roster.find((ship) => ship.name === col2Code);
+      if (!col2Ship) return;
 
       const { copper, tree, cotton } = formatInventory(col2Ship.inventory);
       col2Copper = copper;

@@ -12,7 +12,7 @@ import TxToast from "@/components/shared/TxToast";
 
 import { waitForReceipt } from "@/actions/system.action";
 import { useGlobalContext } from "@/context/GlobalContext";
-import { ITEM_PRODUCTION_CRAFTING, CONFIGURATION?.MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
+import { ITEM_PRODUCTION_CRAFTING, MAIN_PACKAGE_ID, ITEM_CODE_LIST } from "@/constant";
 
 import { client } from "@/utils/sui.client";
 import { transferErrIntoReadableMsg } from "@/utils/tools";
@@ -60,7 +60,7 @@ export default function StartCraftForm({
     if (inventoryCotton < 0) return toast.error("Not enough cotton in your inventory!");
     if (shipCopper + shipLog + shipCotton !== 15) return toast.error("The total resources added must be 15!");
 
-    const craftingProcess = skillProcesses.filter((process) => process.skillType === 6)[0];
+    const craftingProcess = skillProcesses.find((process) => process.skillType === 6);
     if (!craftingProcess.completed)
       return toast.error("Please wait for the end of the crafting process and harvest first!");
     const processId = craftingProcess.id_;
@@ -84,7 +84,7 @@ export default function StartCraftForm({
       const quantities = bcs.vector(bcs.u32()).serialize([shipCopper, shipLog, shipCotton]).toBytes();
 
       tx.moveCall({
-        target: `${CONFIGURATION?.MAIN_PACKAGE_ID}::skill_process_service::start_ship_production`,
+        target: `${MAIN_PACKAGE_ID}::skill_process_service::start_ship_production`,
         arguments: [
           tx.object(processId),
           tx.pure(resources),

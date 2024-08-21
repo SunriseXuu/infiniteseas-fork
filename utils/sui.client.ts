@@ -1,8 +1,8 @@
-import { MVMT_DEVNET_JSON_RPC } from "@/constant";
+import { JSON_RPC } from "@/constant";
 import { sleep } from "@/utils/tools";
 import { EventId, PaginatedEvents, SuiClient } from "@mysten/sui/client";
 
-export const client = new SuiClient({ url: MVMT_DEVNET_JSON_RPC });
+export const client = new SuiClient({ url: JSON_RPC });
 
 export class SuiClientService {
   private eventCursor: Map<string, EventId | null> = new Map();
