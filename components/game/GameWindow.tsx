@@ -282,12 +282,6 @@ export default function GameWindow() {
 
   // Initial setup
   useEffect(() => {
-    // Init islands info and rosters info
-    (async () => {
-      setIslandInfo(await suixAllIslandsInfo());
-      setRosterInfo((await getAllKeysAndValues()) as IRoster[]);
-    })();
-
     // Initiate the first call to connect to SSE API
     const eventSource = connectToStream();
 
@@ -295,7 +289,15 @@ export default function GameWindow() {
     return () => {
       eventSource.close();
     };
-  });
+  }, []);
+
+  useEffect(() => {
+    // Init islands info and rosters info
+    (async () => {
+      setIslandInfo(await suixAllIslandsInfo());
+      setRosterInfo((await getAllKeysAndValues()) as IRoster[]);
+    })();
+});
 
   // Watcher to update currentPlayerInfo reference when it changes
   useEffect(() => {

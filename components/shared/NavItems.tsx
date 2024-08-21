@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import dynamic from "next/dynamic";
 
 import Leaderboard from "@/components/shared/Leaderboard";
-import EnergyFaucetForm from "@/components/form/EnergyFaucetForm";
+const EnergyFaucetForm = dynamic(() => import("@/components/form/EnergyFaucetForm"), { ssr: false });
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { PLAY_BUTTON_CLICK_SOUND } from "@/utils/audio";
