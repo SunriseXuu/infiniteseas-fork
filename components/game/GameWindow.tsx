@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useCurrentWallet } from "@mysten/dapp-kit";
 import toast from "react-hot-toast";
@@ -37,16 +37,20 @@ import { IIsland, IRoster } from "@/interface";
 import { ROSTER_STATUS } from "@/constant";
 
 export default function GameWindow() {
+  const router = useRouter();
+
   // Contexts
   const { currentPlayerId, currentPlayerInfo, playerRosters, refetchPlayer, refetchEnergy } = useGlobalContext();
   const { setSailDestinationCoordinate, setCollidedRosters, gameRef } = useGameContext();
+  const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
 
-  // Router hook
-  const router = useRouter();
+  // Connection hook
+  const { connectionStatus } = useCurrentWallet();
 
   // Data of islandsInfo and rostersInfo
   const [islandsInfo, setIslandInfo] = useState<IIsland[]>([]);
-  const [rostersInfo, setRosterInfo] = useState<IRoster[]>([]);
+  const [rostersInfo, setRostersInfo] = useState<IRoster[]>([]);
+  const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
 
   // Selected island's info
   const [islandOwnerId, setIslandOwnerId] = useState<string>("");
@@ -77,46 +81,47 @@ export default function GameWindow() {
   const [dailyQuestsMenuFlag, setDailyQuestsMenuFlag] = useState<boolean>(false);
   const [newbieQuestsMenuFlag, setNewbieQuestsMenuFlag] = useState<boolean>(false);
 
-  // Use useRef to keep currentPlayerInfo in sync
-  const currentPlayerInfoRef = useRef<any>(currentPlayerInfo);
-
-  // Connection hook
-  const { connectionStatus } = useCurrentWallet();
-
-  // Get the list of rosters owned by the player
-  const currentRosterIds = playerRosters.filter(({ shipsCount }) => shipsCount > 0).map((roster) => roster.id_);
-
-  // Game utility functions
-  const getRosterPosition = useCallback(
-    (rosterId: string) => {
-      const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
-      if (rosterPosition) return rosterPosition;
-      return rostersInfo.find(({ id_ }) => id_ === rosterId)!.updatedCoordinates;
-    },
-    [gameRef?.scene, rostersInfo]
-  );
-
-  // Game utility functions
-  const updateSailing = useCallback(() => {
-    if (!gameRef?.scene) return;
-    rostersInfo.forEach((roster) => {
-      if (!roster.targetCoordinates) return null;
-      const timeLeftToSail = calculateTimeLeftInSec(roster.setSailAt, roster.durationLeft);
-      if (!timeLeftToSail) {
-        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
-        if (!gameRoster) return;
-        const shipDestinationPosition = getLocalCoordinate(
-          roster.targetCoordinates.fields.x,
-          roster.targetCoordinates.fields.y
-        );
-        gameRoster.setPosition(shipDestinationPosition.x, shipDestinationPosition.y);
-      } else {
-        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
-        if (gameRoster)
-          gameRoster.curve.updateSailingObject(gameRoster, Number(roster!.durationLeft), timeLeftToSail, true);
-      }
+  function updateRosterData(rosterUpdatedData: IRoster) {
+    setRostersInfo((prevRosterInfo) => {
+      const rosterIndex = prevRosterInfo.findIndex((item) => item.id_ === rosterUpdatedData.id_);
+      if (rosterIndex !== -1) {
+        const updatedRoster = [...prevRosterInfo];
+        updatedRoster[rosterIndex] = rosterUpdatedData;
+        return updatedRoster;
+      } else return [...prevRosterInfo, rosterUpdatedData];
     });
-  }, [gameRef?.scene, rostersInfo]);
+  }
+
+  // Function to take care of initial connect to the SSE API
+  // Also, it reconnects to the SSE API as soon as it shuts down
+  // This keeps the connection alive - forever with micro second delays
+  function connectToStream() {
+    // Connect to /api/stream as the SSE API source
+    const eventSource = new EventSource("/api/stream");
+    eventSource.onmessage = async (event) => {
+      // Parse the data received from the stream into JSON
+      // Add it the list of messages seen on the page
+      console.log("new data", event.data);
+
+      const rosterUpdatedData = JSON.parse(event.data);
+      updateRosterData(rosterUpdatedData);
+
+      // Additionally fetch player again if he is  connected from more than one device then need to sync offgame data too
+      // await refetchPlayer();
+      // await refetchEnergy();
+    };
+
+    // In case of any error, close the event source
+    // So that it attempts to connect again
+    eventSource.onerror = () => {
+      eventSource.close();
+      setTimeout(connectToStream, 1);
+    };
+
+    // As soon as SSE API source is closed, attempt to reconnect
+    eventSource.addEventListener("close", () => setTimeout(connectToStream, 1));
+    return eventSource;
+  }
 
   // Check if any of the rosters ship is damaged or not
   const isDamaged = useCallback(
@@ -184,63 +189,6 @@ export default function GameWindow() {
     [islandsInfo]
   );
 
-  // A temporary way to rerender owner after an island is claimed
-  const handleClaimSucceeded = useCallback(
-    (coordinateX: number, coordinateY: number) => {
-      setIslandInfo(
-        islandsInfo.map((island) =>
-          island.coordinates.x === coordinateX && island.coordinates.y === coordinateY
-            ? { ...island, occupiedBy: currentPlayerId }
-            : island
-        )
-      );
-
-      (gameRef?.scene as MainGame).turnOffIslandGlow(coordinateX, coordinateY);
-      handleIslandClicked(coordinateX, coordinateY);
-    },
-    [islandsInfo, gameRef?.scene, handleIslandClicked, currentPlayerId]
-  );
-
-  // Function to take care of initial connect to the SSE API
-  // Also, it reconnects to the SSE API as soon as it shuts down
-  // This keeps the connection alive - forever with micro second delays
-  function connectToStream() {
-    // Connect to /api/stream as the SSE API source
-    const eventSource = new EventSource("/api/stream");
-    eventSource.onmessage = async (event) => {
-      // Parse the data received from the stream into JSON
-      // Add it the list of messages seen on the page
-      console.log("new data", event.data);
-
-      const rosterUpdatedData = JSON.parse(event.data);
-      updateRosterData(rosterUpdatedData);
-
-      // Additionally fetch player again if he is connected from more than one device then need to sync offgame data too
-      await refetchPlayer();
-      await refetchEnergy();
-    };
-
-    // In case of any error, close the event source
-    // So that it attempts to connect again
-    eventSource.onerror = () => {
-      eventSource.close();
-      setTimeout(connectToStream, 1);
-    };
-
-    // As soon as SSE API source is closed, attempt to reconnect
-    eventSource.addEventListener("close", () => setTimeout(connectToStream, 1));
-    return eventSource;
-  }
-
-  function updateRosterData(rosterUpdatedData: IRoster) {
-    const rosterIndex = rostersInfo.findIndex((item) => item.id_ === rosterUpdatedData.id_);
-    if (rosterIndex !== -1) {
-      const updatedRoster = rostersInfo.slice();
-      updatedRoster[rosterIndex] = rosterUpdatedData;
-      setRosterInfo(updatedRoster);
-    } else setRosterInfo([...rostersInfo, rosterUpdatedData]);
-  }
-
   // Click island card can display not only topbar but also other menus of the current player
   async function handleIslandCardClicked() {
     if (!currentPlayerId) return toast.error("Please login first!");
@@ -283,14 +231,57 @@ export default function GameWindow() {
     setIslandTopbarFlag(false);
   }
 
-  // Initial setup
-  useEffect(() => {
-    // Initialize islands info and rosters info
-    (async () => {
-      setIslandInfo((await suixAllIslandsInfo()) as IIsland[]);
-      setRosterInfo((await getAllKeysAndValues()) as IRoster[]);
-    })();
+  // A temporary way to rerender owner after an island is claimed
+  const handleClaimSucceeded = useCallback(
+    (coordinateX: number, coordinateY: number) => {
+      setIslandInfo(
+        islandsInfo.map((island) =>
+          island.coordinates.x === coordinateX && island.coordinates.y === coordinateY
+            ? { ...island, occupiedBy: currentPlayerId }
+            : island
+        )
+      );
 
+      (gameRef?.scene as MainGame).turnOffIslandGlow(coordinateX, coordinateY);
+      handleIslandClicked(coordinateX, coordinateY);
+    },
+    [islandsInfo, gameRef?.scene, handleIslandClicked, currentPlayerId]
+  );
+
+  // Game utility functions
+  const getRosterPosition = useCallback(
+    (rosterId: string) => {
+      const rosterPosition = (gameRef?.scene as MainGame).getSpriteWorldPosition("ship", rosterId);
+      if (rosterPosition) return rosterPosition;
+      return rostersInfo.find(({ id_ }) => id_ === rosterId)!.updatedCoordinates;
+    },
+    [gameRef?.scene, rostersInfo]
+  );
+
+  // Game utility functions
+  const updateSailing = useCallback(() => {
+    if (!gameRef?.scene) return;
+    rostersInfo.forEach((roster) => {
+      if (!roster.targetCoordinates) return null;
+      const timeLeftToSail = calculateTimeLeftInSec(roster.setSailAt, roster.durationLeft);
+      if (!timeLeftToSail) {
+        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
+        if (!gameRoster) return;
+        const shipDestinationPosition = getLocalCoordinate(
+          roster.targetCoordinates.fields.x,
+          roster.targetCoordinates.fields.y
+        );
+        gameRoster.setPosition(shipDestinationPosition.x, shipDestinationPosition.y);
+      } else {
+        const gameRoster = (gameRef?.scene as MainGame).getShip(roster!.id_);
+        if (gameRoster)
+          gameRoster.curve.updateSailingObject(gameRoster, Number(roster!.durationLeft), timeLeftToSail, true);
+      }
+    });
+  }, [gameRef?.scene, rostersInfo]);
+
+  // Call only Once for listening the redis call
+  useEffect(() => {
     // Initiate the first call to connect to SSE API
     const eventSource = connectToStream();
 
@@ -300,7 +291,15 @@ export default function GameWindow() {
     };
   }, []);
 
-  // Watcher to update `currentPlayerInfo` reference when it changes
+  // Call only Once for getting initial islands info and rosters info
+  useEffect(() => {
+    (async () => {
+      setIslandInfo(await suixAllIslandsInfo());
+      setRostersInfo((await getAllKeysAndValues()) as IRoster[]);
+    })();
+  }, []);
+
+  // Watcher to update currentPlayerInfo reference when it changes
   useEffect(() => {
     if (!currentPlayerInfo) return;
     currentPlayerInfoRef.current = currentPlayerInfo;
@@ -311,19 +310,12 @@ export default function GameWindow() {
     setSeedsLeft(seed);
   }, [currentPlayerInfo]);
 
-  // Wathcer to call updateRosterData when `playerRosters` changes
-  useEffect(() => {
-    playerRosters.forEach((playerRoster) => updateRosterData(playerRoster));
-    // Don't include rosterInfo as dependency else it will cause circular dependency issue
-  }, [playerRosters]);
-
   // Menus toggler
   useEffect(() => {
     if (!islandMenuFlag && !shipsMenuFlag) setActionQueueFlag(true);
     else setActionQueueFlag(false);
   }, [islandMenuFlag, shipsMenuFlag]);
 
-  // Event toggler for `CallToConfirmSailing`
   useEffect(() => {
     EventBus.removeListener(GameEventType.CallToConfirmSailing);
     EventBus.on(GameEventType.CallToConfirmSailing, (destination: { x: number; y: number }, distance: number) => {
@@ -340,7 +332,6 @@ export default function GameWindow() {
     };
   }, [setSailDestinationCoordinate]);
 
-  // Event toggler for `CallToCombat`
   useEffect(() => {
     EventBus.removeListener(GameEventType.CallToCombat);
     EventBus.on(GameEventType.CallToCombat, (initiatorRosterId: string, responderRosterId: string) => {
@@ -369,10 +360,9 @@ export default function GameWindow() {
     };
   }, [currentRosterIds, isDamaged, setCollidedRosters]);
 
-  // Event toggler for `ClickMapTexture`
+  // Click map texture to close island / island topbar / ships menus
   // useEffect(() => {
   //   EventBus.removeListener(GameEventType.ClickMapTexture);
-  // Click map texture to close island / island topbar / ships menus
   //   EventBus.on(GameEventType.ClickMapTexture, () => {
   //     setIslandMenuFlag(false);
   //     setIslandTopbarFlag(false);
@@ -384,7 +374,6 @@ export default function GameWindow() {
   //   };
   // }, []);
 
-  // Event toggler for `InvokeBattleIfPossible`
   useEffect(() => {
     EventBus.removeListener(GameEventType.InvokeBattleIfPossible);
     EventBus.on(GameEventType.InvokeBattleIfPossible, (enemyRosterId: string) => {
@@ -412,8 +401,16 @@ export default function GameWindow() {
     };
   }, [currentRosterIds, gameRef?.scene, getRosterPosition]);
 
+  useEffect(() => {
+    playerRosters.forEach((playerRoster) => updateRosterData(playerRoster));
+    //Don;t include rosterInfo as dependency else it will cause circular dependency issue
+  }, [playerRosters]);
+
   // Check if the player is connected and has a player objectId
-  if (connectionStatus !== "connected" || !currentPlayerId) router.replace("/");
+  if (connectionStatus !== "connected" || !currentPlayerId) {
+    router.replace("/");
+    return null;
+  }
 
   return (
     <>

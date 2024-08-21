@@ -27,18 +27,17 @@ export default function EnergyOnboardingForm() {
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const initTimeLeft = useCallback(async () => {
-    if (!currentAccount?.address) return;
+  async function initTimeLeft(address: string) {
     setPending(true);
 
-    const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: currentAccount.address });
+    const { grantedAt } = await suixLastTimeOfEnergyClaiming({ owner: address });
     const timeInSec = calculateTimeLeftInSec(grantedAt, (60 * 60 * 24).toString());
 
     setStartedAt(grantedAt);
     setTimeLeftInSec(timeInSec);
 
     setPending(false);
-  }, [currentAccount]);
+  }
 
   async function faucetAction() {
     if (!currentAccount) return toast.error("Please connect your wallet first!");
@@ -65,7 +64,7 @@ export default function EnergyOnboardingForm() {
       const { status, error } = await waitForReceipt({ digest });
 
       if (status === "success") {
-        await initTimeLeft();
+        await initTimeLeft(currentAccount.address);
         toast.custom(<TxToast title="50 ENERGY token claimed!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);
@@ -83,8 +82,9 @@ export default function EnergyOnboardingForm() {
   }
 
   useEffect(() => {
-    initTimeLeft();
-  }, [currentAccount, initTimeLeft]);
+    if (!currentAccount) return;
+    initTimeLeft(currentAccount.address);
+  }, [currentAccount]);
 
   useEffect(() => {
     const timer = setInterval(() => {

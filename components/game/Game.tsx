@@ -71,7 +71,6 @@ export default function Game({
     const timeLeftToSail = calculateTimeLeftInSec(setSailAt, durationLeft);
 
     if (timeLeftToSail) {
-      if (id_ === "0x390dd5b8377589b65c7733b8e8bc0f7fc0720e23118c1dec05d39f93233dddc8") console.log("not ok");
       EventBus.emit(
         GameEventType.SailShip,
         id_,
@@ -89,7 +88,6 @@ export default function Game({
         }
       );
     } else {
-      if (id_ === "0x390dd5b8377589b65c7733b8e8bc0f7fc0720e23118c1dec05d39f93233dddc8") console.log("ok");
       EventBus.emit(
         GameEventType.SailShip,
         id_,
@@ -130,7 +128,6 @@ export default function Game({
     prevIslandRef.current = currentIsland;
 
     changedIsland.map(({ occupiedBy, coordinates }) => {
-      console.log("count");
       const { x, y } = getLocalCoordinate(coordinates.x, coordinates.y);
       (gameRef.scene as MainGame).createIsland(x, y, ISLAND_WIDTH, ISLAND_HEIGHT, !occupiedBy, () =>
         getIslandClicked(coordinates.x, coordinates.y)

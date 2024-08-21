@@ -11,7 +11,7 @@ import AppLoading from "@/components/ui/AppLoading";
 
 import { getCombatShipBasedLoots, suiCombatInfo } from "@/actions/combat.action";
 import { suiRosterInfo, suiShipInfo } from "@/actions/ship.action";
-import { deleteCache, getCache, publishData } from "@/actions/redis.action";
+import { getCache, publishData } from "@/actions/redis.action";
 import { waitForReceipt } from "@/actions/system.action";
 
 import { client } from "@/utils/sui.client";
@@ -85,7 +85,8 @@ export default function CombatResultForm({
         if (choice === 1) {
           const cacheInitiatorRoster = await getCache(initiatorRosterId);
           if (cacheInitiatorRoster) await publishData({ ...cacheInitiatorRoster, status: ROSTER_STATUS.STOP });
-          await deleteCache(responderRosterId);
+          const loserRosterUpdatedDataNewPosition = await suiRosterInfo({ rosterId: responderRosterId });
+          if (loserRosterUpdatedDataNewPosition) await publishData(loserRosterUpdatedDataNewPosition);
 
           toast.custom(
             <TxToast
@@ -98,7 +99,8 @@ export default function CombatResultForm({
         else if (choice === 0) {
           const cacheRoster = await getCache(responderRosterId);
           if (cacheRoster) await publishData({ ...cacheRoster, status: ROSTER_STATUS.STOP });
-          await deleteCache(initiatorRosterId);
+          const loserRosterUpdatedDataNewPosition = await suiRosterInfo({ rosterId: initiatorRosterId });
+          if (loserRosterUpdatedDataNewPosition) await publishData(loserRosterUpdatedDataNewPosition);
 
           toast.custom(<TxToast title="You left the loot on the battlefield!" digest={digest} />);
         }
@@ -183,7 +185,7 @@ export default function CombatResultForm({
       // If the current player won as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0) {
         PLAY_WINNER_SOUND();
-        
+
         setWinnerPlayerId(responder.owner);
         setLoserPlayerId(initiator.owner);
         setYourShips(responderShips);

@@ -10,12 +10,12 @@ const queryClient = new QueryClient();
 
 // Config options for the networks you want to connect to
 // @ts-ignore
-const { networkConfig } = createNetworkConfig({ mvmtSui: { url: MVMT_DEVNET_JSON_RPC } });
+const { networkConfig } = createNetworkConfig({ suiMvmt: { url: MVMT_DEVNET_JSON_RPC } });
 
 export default function SuiKit({ children }: { children: React.ReactNode }) {
   return (
     <QueryClientProvider client={queryClient}>
-      <SuiClientProvider networks={networkConfig} defaultNetwork="mvmtSui">
+      <SuiClientProvider networks={networkConfig} defaultNetwork="suiMvmt">
         <WalletProvider>{children}</WalletProvider>
       </SuiClientProvider>
     </QueryClientProvider>

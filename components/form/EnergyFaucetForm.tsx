@@ -68,7 +68,7 @@ export default function EnergyFaucetForm() {
       if (status === "success") {
         await initTimeLeft(currentAccount.address);
         await refetchEnergy();
-        
+
         PLAY_CLAIM_ENERGY_SOUND();
         toast.custom(<TxToast title="50 ENERGY token claimed!" digest={digest} />);
       } else if (error) {

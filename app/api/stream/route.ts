@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 import { NextRequest } from "next/server";
 // Use ioredis to subscribe
 import Redis from "ioredis";
+
 import { UPSTASH_REDIS_URL } from "@/constant";
 
 // Define the key to listen and publish messages to
@@ -23,12 +24,7 @@ export async function GET(req: NextRequest) {
 
   // Subscribe to Redis updates for the key: "rosters"
   // In case of any error, just log it
-  redisSubscriber.subscribe(setKey, (err) => {
-    if (!err) return;
-    console.error("Failed to subscribe to Redis channel:", err);
-    writer.close();
-  });
-
+  redisSubscriber.subscribe(setKey);
   // Listen for new posts from Redis
   redisSubscriber.on("message", (channel, message) => {
     // Send data with the response in the SSE format
@@ -42,8 +38,8 @@ export async function GET(req: NextRequest) {
 
   req.signal.onabort = async () => {
     console.log("Aborted: closing writer.");
-    await writer.ready;
     await writer.close();
+    await redisSubscriber.unsubscribe();
   };
 
   // Return the stream and try to keep the connection alive
