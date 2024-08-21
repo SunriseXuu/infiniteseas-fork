@@ -126,7 +126,8 @@ export default function Game({
 
     //update change in cached roster
     prevIslandRef.current = currentIsland;
-
+    console.log({islandsInfo, changedIsland});
+    
     changedIsland.map(({ occupiedBy, coordinates }) => {
       const { x, y } = getLocalCoordinate(coordinates.x, coordinates.y);
       (gameRef.scene as MainGame).createIsland(x, y, ISLAND_WIDTH, ISLAND_HEIGHT, !occupiedBy, () =>
