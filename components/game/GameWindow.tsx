@@ -215,7 +215,7 @@ export default function GameWindow() {
       const rosterUpdatedData = JSON.parse(event.data);
       updateRosterData(rosterUpdatedData);
 
-      //additionally fetch player again if he is  connected from more than one device then need to sync offgame data too
+      // Additionally fetch player again if he is connected from more than one device then need to sync offgame data too
       await refetchPlayer();
       await refetchEnergy();
     };
