@@ -297,7 +297,7 @@ export default function GameWindow() {
       setIslandInfo(await suixAllIslandsInfo());
       setRostersInfo((await getAllKeysAndValues()) as IRoster[]);
     })();
-}, []);
+  }, []);
 
   // Watcher to update currentPlayerInfo reference when it changes
   useEffect(() => {
