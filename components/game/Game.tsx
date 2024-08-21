@@ -32,8 +32,8 @@ export const SHIPS = {
 } as const;
 
 export default function Game({
-  islandsInfo,
-  rosters,
+  islandsInfo = [],
+  rosters = [],
   getIslandClicked,
   updateSailing,
 }: {

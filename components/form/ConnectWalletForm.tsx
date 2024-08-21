@@ -13,18 +13,18 @@ export default function ConnectWalletForm({
   handleNewPlayer,
   handlePending,
 }: {
-  handleNoWallet: () => void;
+  handleNoWallet: (code: string) => void;
   handleNewPlayer: () => void;
   handlePending: (flag: boolean) => void;
 }) {
-  const { refetchPlayer, refetchEnergy } = useGlobalContext();
-
-  const router = useRouter();
-
   const [loginFlag, setLoginFlag] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
 
+  const router = useRouter();
+
   const currentAccount = useCurrentAccount();
+
+  const { refetchPlayer, refetchEnergy } = useGlobalContext();
 
   useEffect(() => {
     if (!currentAccount || !loginFlag) return;
@@ -40,19 +40,21 @@ export default function ConnectWalletForm({
       }
 
       // Make sure clear the local storage before login
-      // To avoid the old storage data for switching account
+      // Avoid the old storage data for switching account
       localStorage.removeItem("skill-process-ids");
       localStorage.removeItem("roster-ids");
 
       try {
         toast.loading("Try to connect your wallet...");
 
-        // If on a wrong network we show an error
-        // Here is the sui testnet network
-        if (!currentAccount.chains.includes("sui:testnet")) {
+        // If on a wrong network, show an error message
+        // Currently it only returns sui:unknown or sui:testnet
+        // Sui Wallet with Baku => sui:unknown
+        // Razor Wallet with Baku => sui:testnet
+        if (!currentAccount.chains.some((chain) => ["sui:unknown", "sui:testnet"].includes(chain))) {
           handlePending(false);
           return toast.error(
-            "Your wallet is connected to a different network. Please switch to `Sui Testnet` manually in your wallet plugin."
+            "Your wallet is connected to a different network. Please switch to `Movement Sui` manually in your wallet plugin."
           );
         }
 
@@ -78,7 +80,8 @@ export default function ConnectWalletForm({
         }
       } catch (error: any) {
         if (error.message === "Rejected from user") toast.error("Rejected from user!");
-        else if (error.message === "Cannot read properties of undefined (reading 'features')") handleNoWallet();
+        else if (error.message === "Cannot read properties of undefined (reading 'features')")
+          handleNoWallet("NO_WALLET");
         else toast.error("Failed to connect your wallet!");
       }
     })();
