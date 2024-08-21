@@ -1,7 +1,7 @@
 // Network Configuration
 export const MVMT_DEVNET_JSON_RPC = "https://devnet.baku.movementlabs.xyz/";
 export const INDEXER_BASE_URL = "http://ec2-18-236-242-218.us-west-2.compute.amazonaws.com:8091/api";
-export const QUEST_BASE_URL = "http://34.83.252.6:3001";
+export const QUEST_BASE_URL = "http://35.233.148.100:3001";
 
 // Contract Configuration
 export const MAIN_PACKAGE_ID = "0x893977e7e20a1dc2f2cf195744d97840909a099178b744b74cd6cdf35d7f48e0";

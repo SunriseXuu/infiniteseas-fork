@@ -13,7 +13,7 @@ export default function ConnectWalletForm({
   handleNewPlayer,
   handlePending,
 }: {
-  handleNoWallet: (code: string) => void;
+  handleNoWallet: () => void;
   handleNewPlayer: () => void;
   handlePending: (flag: boolean) => void;
 }) {
@@ -80,8 +80,7 @@ export default function ConnectWalletForm({
         }
       } catch (error: any) {
         if (error.message === "Rejected from user") toast.error("Rejected from user!");
-        else if (error.message === "Cannot read properties of undefined (reading 'features')")
-          handleNoWallet("NO_WALLET");
+        else if (error.message === "Cannot read properties of undefined (reading 'features')") handleNoWallet();
         else toast.error("Failed to connect your wallet!");
       }
     })();
