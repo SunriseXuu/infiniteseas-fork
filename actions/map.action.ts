@@ -23,6 +23,7 @@ export async function suixAllIslandsInfo() {
     const info = locationInfo.data?.content.fields.value.fields;
 
     const islandInfo = {
+      id_: locationObjects[i].objectId,
       occupiedBy: info.occupied_by,
       coordinates: { x: info.coordinates.fields.x, y: info.coordinates.fields.y },
       resources: info.resources,

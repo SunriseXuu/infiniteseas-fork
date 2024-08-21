@@ -16,11 +16,11 @@ export async function publishBattleResultToRedis(
   const cachedResponderRoster = await getCache(responderRosterId);
 
   if (winner === 1) {
-    cachedInitiatorRoster && (await publishData({ ...cachedInitiatorRoster, status: ROSTER_STATUS.BATTLING }));
-    cachedResponderRoster && (await publishData({ ...cachedResponderRoster, status: ROSTER_STATUS.DESTROYED }));
+    cachedInitiatorRoster && (await publishData('roster', { ...cachedInitiatorRoster, status: ROSTER_STATUS.BATTLING }));
+    cachedResponderRoster && (await publishData('roster', { ...cachedResponderRoster, status: ROSTER_STATUS.DESTROYED }));
   } else {
-    cachedInitiatorRoster && (await publishData({ ...cachedInitiatorRoster, status: ROSTER_STATUS.DESTROYED }));
-    cachedResponderRoster && (await publishData({ ...cachedResponderRoster, status: ROSTER_STATUS.BATTLING }));
+    cachedInitiatorRoster && (await publishData('roster', { ...cachedInitiatorRoster, status: ROSTER_STATUS.DESTROYED }));
+    cachedResponderRoster && (await publishData('roster', { ...cachedResponderRoster, status: ROSTER_STATUS.BATTLING }));
   }
 }
 

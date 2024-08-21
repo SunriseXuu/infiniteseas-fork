@@ -1,4 +1,5 @@
 export interface IIsland {
+  id_: string;
   occupiedBy: string;
   coordinates: { x: number; y: number };
   resources: any[];

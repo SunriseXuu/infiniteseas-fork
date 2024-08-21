@@ -83,13 +83,13 @@ export default function TransferShipForm({
         const cachedRosterFrom = await getCache(fromRosterId);
         const cachedRosterTo = await getCache(toRosterId);
         if (cachedRosterFrom)
-          publishData({
+          publishData('roster', {
             ...cachedRosterFrom,
             shipsCount: cachedRosterFrom.shipsCount - 1,
             shipIds: cachedRosterFrom.shipIds.filter((id) => id !== shipId),
           });
         if (cachedRosterTo)
-          publishData({
+          publishData('roster', {
             ...cachedRosterTo,
             shipsCount: cachedRosterTo.shipsCount + 1,
             shipIds: [...cachedRosterTo.shipIds, shipId],

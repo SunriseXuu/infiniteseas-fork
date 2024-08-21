@@ -84,9 +84,9 @@ export default function CombatResultForm({
 
         if (choice === 1) {
           const cacheInitiatorRoster = await getCache(initiatorRosterId);
-          if (cacheInitiatorRoster) await publishData({ ...cacheInitiatorRoster, status: ROSTER_STATUS.STOP });
+          if (cacheInitiatorRoster) await publishData('roster', { ...cacheInitiatorRoster, status: ROSTER_STATUS.STOP });
           const loserRosterUpdatedDataNewPosition = await suiRosterInfo({ rosterId: responderRosterId });
-          if (loserRosterUpdatedDataNewPosition) await publishData(loserRosterUpdatedDataNewPosition);
+          if (loserRosterUpdatedDataNewPosition) await publishData('roster', loserRosterUpdatedDataNewPosition);
 
           toast.custom(
             <TxToast
@@ -98,9 +98,9 @@ export default function CombatResultForm({
         // Todo: to publish after I claim lost clean up
         else if (choice === 0) {
           const cacheRoster = await getCache(responderRosterId);
-          if (cacheRoster) await publishData({ ...cacheRoster, status: ROSTER_STATUS.STOP });
+          if (cacheRoster) await publishData('roster', { ...cacheRoster, status: ROSTER_STATUS.STOP });
           const loserRosterUpdatedDataNewPosition = await suiRosterInfo({ rosterId: initiatorRosterId });
-          if (loserRosterUpdatedDataNewPosition) await publishData(loserRosterUpdatedDataNewPosition);
+          if (loserRosterUpdatedDataNewPosition) await publishData('roster', loserRosterUpdatedDataNewPosition);
 
           toast.custom(<TxToast title="You left the loot on the battlefield!" digest={digest} />);
         }

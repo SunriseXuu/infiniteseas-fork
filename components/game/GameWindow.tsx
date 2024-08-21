@@ -51,8 +51,8 @@ export default function GameWindow() {
   const [islandOwnerExp, setIslandOwnerExp] = useState<number>(0);
   const [islandOwnerLevel, setIslandOwnerLevel] = useState<number>(0);
   const [islandShipsCount, setIslandShipsCount] = useState<number>(0);
-  const [islandCoordinateX, setIslandCoordinateX] = useState<number>(0);
-  const [islandCoordinateY, setIslandCoordinateY] = useState<number>(0);
+  const [island, setIsland] = useState<IIsland | null>(null);
+  // const [islandCoordinateY, setIslandCoordinateY] = useState<number>(0);
 
   // Selected island's resources
   const [oreLeft, setOreLeft] = useState<number>(0);
@@ -139,8 +139,8 @@ export default function GameWindow() {
 
       const islands = islandsInfo.filter((info) => info.coordinates.x === x && info.coordinates.y === y);
 
-      setIslandCoordinateX(islands[0].coordinates.x);
-      setIslandCoordinateY(islands[0].coordinates.y);
+      // setIslandCoordinateX(islands[0].coordinates.x);
+      setIsland(islands[0]);
 
       // Render based on it was occupied or not
       if (islands[0].occupiedBy) {
@@ -286,13 +286,15 @@ export default function GameWindow() {
 
   // Call only Once for getting initial islands info and rosters info
   useEffect(() => {
-    const setIslands = async () => setIslandInfo(await suixAllIslandsInfo());
-    const setRosters = async () => setRostersInfo((await getAllKeysAndValues()) as IRoster[]);
-    toast.promise(setIslands(), {
-      loading: "Getting islands info...",
-      success: "Islands Rendered",
-      error: "Failed to render island. Please try again later or refresh the page manually.",
-    });
+    const setRosters = async () => {
+      console.time("initial");
+      const {rosters, islands} = await getAllKeysAndValues()
+      console.log({rosters, islands});
+      
+      setRostersInfo(rosters);
+      setIslandInfo(islands);
+      console.timeEnd("initial");
+    }
     toast.promise(setRosters(), {
       loading: "Loading game rosters...",
       success: "Rosters loaded",
@@ -427,10 +429,9 @@ export default function GameWindow() {
         getShipsCardClicked={handleShipsClicked}
       />
 
-      {islandFreeFlag && (
+      {islandFreeFlag && island && (
         <ClaimIslandForm
-          coordinateX={islandCoordinateX}
-          coordinateY={islandCoordinateY}
+          island={island}
           handleClaimSucceeded={handleClaimSucceeded}
           handleCloseModal={() => setIslandFreeFlag(false)}
         />

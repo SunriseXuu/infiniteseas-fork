@@ -10,7 +10,7 @@ import Redis from "ioredis";
 import { NextRequest } from "next/server";
 
 // Define the key to listen and publish messages to
-const setKey = "rosters";
+const setKey = "roster";
 
 // Create a redis subscriber
 const redisSubscriber = new Redis(UPSTASH_REDIS_URL);

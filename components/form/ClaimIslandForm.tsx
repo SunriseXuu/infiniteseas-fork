@@ -21,15 +21,15 @@ import { PLAY_BUTTON_CLICK_SOUND, PLAY_CLAIM_ISLAND_HARVEST_SOUND } from "@/util
 
 import { useGlobalContext } from "@/context/GlobalContext";
 import { MAIN_PACKAGE_ID, MAP, MAP_FRIEND_CONFIG, ROSTER_TABLE, SKILL_PROCESS_TABLE } from "@/constant";
+import { getCache, publishData } from "@/actions/redis.action";
+import { IIsland } from "@/interface";
 
 export default function ClaimIslandForm({
-  coordinateX,
-  coordinateY,
+  island,
   handleClaimSucceeded,
   handleCloseModal,
 }: {
-  coordinateX: number;
-  coordinateY: number;
+  island: IIsland;
   handleClaimSucceeded: (coordinateX: number, coordinateY: number) => void;
   handleCloseModal: () => void;
 }) {
@@ -41,7 +41,7 @@ export default function ClaimIslandForm({
   const { mutateAsync: dryRunTransactionAsync } = useSuiClientMutation("dryRunTransactionBlock");
   const { mutateAsync: signAndExecuteTransactionAsync } = useSignAndExecuteTransaction();
 
-  const { x, y } = getLocalCoordinate(coordinateX, coordinateY);
+  const { x, y } = getLocalCoordinate(island.coordinates.x, island.coordinates.y);
 
   async function claimIslandAction() {
     if (!currentAccount || !currentPlayerId) return toast.error("Please login first!");
@@ -68,8 +68,8 @@ export default function ClaimIslandForm({
             tx.object(currentPlayerId),
             tx.object(nft.id),
             tx.object(MAP),
-            tx.pure.u32(coordinateX),
-            tx.pure.u32(coordinateY),
+            tx.pure.u32(island.coordinates.x),
+            tx.pure.u32(island.coordinates.y),
             tx.object("0x6"),
             tx.object(ROSTER_TABLE),
             tx.object(SKILL_PROCESS_TABLE),
@@ -84,8 +84,8 @@ export default function ClaimIslandForm({
             tx.object(MAP_FRIEND_CONFIG),
             tx.object(currentPlayerId),
             tx.object(MAP),
-            tx.pure.u32(coordinateX),
-            tx.pure.u32(coordinateY),
+            tx.pure.u32(island.coordinates.x),
+            tx.pure.u32(island.coordinates.y),
             tx.object("0x6"),
             tx.object(ROSTER_TABLE),
             tx.object(SKILL_PROCESS_TABLE),
@@ -102,6 +102,10 @@ export default function ClaimIslandForm({
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
+        const cacheIsland = await getCache(island.id_);
+        if (cacheIsland) await publishData('island', { ...cacheIsland, occupiedBy: currentPlayerId });
+
+
         PLAY_CLAIM_ISLAND_HARVEST_SOUND();
         const createdIds = created.map((item) => item.reference.objectId);
         const { skillProcessIds, rosterIds } = await getNewPlayerProcessAndRosterIds({ createdIds });
@@ -111,7 +115,7 @@ export default function ClaimIslandForm({
         await refetchPlayer();
 
         // Temporary way to update island topbar UI
-        handleClaimSucceeded(coordinateX, coordinateY);
+        handleClaimSucceeded(island.coordinates.x, island.coordinates.y);
         toast.custom(<TxToast title="Island claimed successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);

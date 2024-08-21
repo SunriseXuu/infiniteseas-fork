@@ -103,7 +103,7 @@ export default function Game({
 
   const shouldRender = (roster: IRoster) =>
     // roster.status !== ROSTER_STATUS.BATTLING &&
-    roster.status !== ROSTER_STATUS.DESTROYED && roster.shipsCount > 0 && roster.sequenceNumber !== 0;
+    roster?.status !== ROSTER_STATUS.DESTROYED && roster?.shipsCount > 0 && roster?.sequenceNumber !== 0;
 
   // useEffect(() => {
   //   if(!gameRef?.scene) return;
@@ -119,6 +119,7 @@ export default function Game({
   useEffect(() => {
     if (!gameRef?.scene) return;
     //Render the islands
+    console.time("island");
     const currentIsland = new Set([...islandsInfo.map((item: any) => JSON.stringify(item))]);
     const changedIsland = [...currentIsland]
       .filter((item) => !prevIslandRef.current.has(item))
@@ -134,6 +135,7 @@ export default function Game({
         getIslandClicked(coordinates.x, coordinates.y)
       );
     });
+    console.timeEnd("island");
     setHasMapLoaded(true);
   }, [islandsInfo, gameRef?.scene, getIslandClicked]);
 
@@ -141,6 +143,7 @@ export default function Game({
     if (hasMapLoaded) {
       //Render the ships
       //find the change in roster
+      console.time("roster");
       const currentRosters = new Set([...rosters.map((item: any) => JSON.stringify(item))]);
       const changedRoster = [...currentRosters]
         .filter((item) => !prevRosterRef.current.has(item))
@@ -171,7 +174,6 @@ export default function Game({
         if (targetCoordinates) {
           makeShipSail(id_, environmentOwned, durationLeft, targetCoordinates.fields, setSailAt, shipOriginPosition);
         } else {
-          if (id_ === "0x390dd5b8377589b65c7733b8e8bc0f7fc0720e23118c1dec05d39f93233dddc8") console.log("not ok");
           EventBus.emit(
             GameEventType.SailShip,
             id_,
@@ -191,6 +193,8 @@ export default function Game({
           (gameRef?.scene as MainGame).explosionMapping.delete(id_);
         }
       });
+      console.timeEnd("roster");
+
     }
   }, [hasMapLoaded, rosters, gameRef?.scene]);
 
@@ -202,7 +206,7 @@ export default function Game({
       // const SuiClient = new SuiClientService();
       // setInterval(
       //   () =>
-      //     SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
+      //     SuiClient.fetchEvents(`${CONFIGURATION?.MAIN_PACKAGE_ID}::roster::RosterSetSail`, async (sailEvent: PaginatedEvents) => {
       //       if (sailEvent.data.length === 0) return;
       //       const sailData: { id: string } = sailEvent.data[0].parsedJson as any;
 
@@ -215,7 +219,7 @@ export default function Game({
       // );
       // setInterval(
       //   () =>
-      //     SuiClient.fetchEvents(`${MAIN_PACKAGE_ID}::roster::RosterShipTransferred`, async (rosterEvent: PaginatedEvents) => {
+      //     SuiClient.fetchEvents(`${CONFIGURATION?.MAIN_PACKAGE_ID}::roster::RosterShipTransferred`, async (rosterEvent: PaginatedEvents) => {
       //       if (rosterEvent.data.length === 0) return;
       //       const rosterData: { id: string } = rosterEvent.data[0].parsedJson as any;
 
