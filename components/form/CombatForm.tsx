@@ -23,7 +23,7 @@ import { useGameContext } from "@/context/GameContext";
 
 import { client } from "@/utils/sui.client";
 import { transferErrIntoReadableMsg, truncateString } from "@/utils/tools";
-import { PLAY_BATTLE_1_SOUND } from "@/utils/audio";
+import { PLAY_BATTLE_SOUND } from "@/utils/audio";
 
 import { IShip } from "@/interface";
 import { MAIN_PACKAGE_ID } from "@/constant";
@@ -92,7 +92,7 @@ export default function CombatForm({
       const { created, status, error } = await waitForReceipt({ digest });
 
       if (status === "success" && created) {
-        PLAY_BATTLE_1_SOUND();
+        PLAY_BATTLE_SOUND();
 
         // Publish data to redis
         publishBattleResultToRedis(

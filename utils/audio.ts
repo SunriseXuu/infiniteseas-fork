@@ -1,9 +1,6 @@
 export const SOUNDS = {
   ADD_ROSTER_SOUND: new Audio('assets/audio/add-to-roster.mp3'),
-  BATTLE_1_SOUND: new Audio('assets/audio/battle-1.mp3'),
-  BATTLE_2_SOUND: new Audio('assets/audio/battle-2.mp3'),
-  BATTLE_3_SOUND: new Audio('assets/audio/battle-3.mp3'),
-  BATTLE_4_SOUND: new Audio('assets/audio/battle-4.mp3'),
+  BATTLE_SOUND: new Audio('assets/audio/battle.mp3'),
   BUTTON_CLICK_SOUND: new Audio('assets/audio/button-click.mp3'),
   CLAIM_ENERGY_SOUND: new Audio('assets/audio/claim-energy-token.mp3'),
   CLAIM_ISLAND_HARVEST_SOUND: new Audio('assets/audio/claim-island-harvest.mp3'),
@@ -20,10 +17,7 @@ export const SOUNDS = {
 };
 
 const PLAY_ADD_ROSTER_SOUND= () => SOUNDS.ADD_ROSTER_SOUND.play();
-const PLAY_BATTLE_1_SOUND= () => SOUNDS.BATTLE_1_SOUND.play();
-const PLAY_BATTLE_2_SOUND= () => SOUNDS.BATTLE_2_SOUND.play();
-const PLAY_BATTLE_3_SOUND= () => SOUNDS.BATTLE_3_SOUND.play();
-const PLAY_BATTLE_4_SOUND= () => SOUNDS.BATTLE_4_SOUND.play();
+const PLAY_BATTLE_SOUND= () => SOUNDS.BATTLE_SOUND.play();
 const PLAY_BUTTON_CLICK_SOUND= () => SOUNDS.BUTTON_CLICK_SOUND.play();
 const PLAY_CLAIM_ENERGY_SOUND= () => SOUNDS.CLAIM_ENERGY_SOUND.play();
 const PLAY_CLAIM_ISLAND_HARVEST_SOUND= () => SOUNDS.CLAIM_ISLAND_HARVEST_SOUND.play();
@@ -40,10 +34,7 @@ const PLAY_WOOD_MINING_SOUND= () => SOUNDS.WOOD_MINING_SOUND.play();
 
 export {
   PLAY_ADD_ROSTER_SOUND,
-  PLAY_BATTLE_1_SOUND,
-  PLAY_BATTLE_2_SOUND,
-  PLAY_BATTLE_3_SOUND,
-  PLAY_BATTLE_4_SOUND,
+  PLAY_BATTLE_SOUND,
   PLAY_BUTTON_CLICK_SOUND,
   PLAY_CLAIM_ENERGY_SOUND,
   PLAY_CLAIM_ISLAND_HARVEST_SOUND,

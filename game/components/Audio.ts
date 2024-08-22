@@ -10,7 +10,7 @@ export class AudioManager {
     this.currentTrack = world.sound.add("background-music-1", {
       volume: 0.5,
     });
-    this.currentTrack.on("end", this.playNextMusic);
+    this.currentTrack.on("complete", () => this.playNextMusic());
     this.currentTrack.play();
 
     let lastToggleTime = 0;
@@ -52,13 +52,14 @@ export class AudioManager {
       }
     });
   }
-  playNextMusic = () => {
+  
+  playNextMusic() {
     // Check if there are more audio files
-    const nextMusicKey = `background-music-${(Number(this.currentTrack.key.slice(-1)) + 1) % 8}`;
+    const nextMusicKey = `background-music-${(Number(this.currentTrack.key.slice(-1)) + 1) % 8}`; //total 8 aufio files
     this.currentTrack = this.world.sound.add(nextMusicKey, {
       volume: 0.5,
     });
-    this.currentTrack.on("end", this.playNextMusic);
+    this.currentTrack.on("complete", () => this.playNextMusic());
     this.currentTrack.play();
   };
 }
