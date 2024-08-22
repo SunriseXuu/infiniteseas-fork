@@ -103,8 +103,7 @@ export default function ClaimIslandForm({
 
       if (status === "success" && created) {
         const cacheIsland = await getCache(island.id_);
-        if (cacheIsland) await publishData('island', { ...cacheIsland, occupiedBy: currentPlayerId });
-
+        if (cacheIsland) await publishData("island", { ...cacheIsland, occupiedBy: currentPlayerId });
 
         PLAY_CLAIM_ISLAND_HARVEST_SOUND();
         const createdIds = created.map((item) => item.reference.objectId);

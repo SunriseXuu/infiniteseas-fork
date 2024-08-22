@@ -143,7 +143,6 @@ export default function GameWindow() {
       if (!islands) return;
       setIsland(islands);
 
-
       // Render based on it was occupied or not
       if (islands.occupiedBy) {
         const player = await suiPlayerInfo({ playerId: islands.occupiedBy });
@@ -289,14 +288,11 @@ export default function GameWindow() {
   // Call only Once for getting initial islands info and rosters info
   useEffect(() => {
     const setRosters = async () => {
-      console.time("initial");
-      const {rosters, islands} = await getAllKeysAndValues()
-      console.log({rosters, islands});
-      
+      const { rosters, islands } = await getAllKeysAndValues();
+
       setRostersInfo(rosters);
       setIslandInfo(islands);
-      console.timeEnd("initial");
-    }
+    };
     toast.promise(setRosters(), {
       loading: "Loading game rosters & islands...",
       success: "Game Assets loaded",

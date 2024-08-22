@@ -11,7 +11,7 @@ const redis = new Redis({
 });
 
 // And publishing messages to the Upstash Redis database with the current timestamp
-export async function publishData(type: 'roster' | 'island', data: IRoster | IIsland) {
+export async function publishData(type: "roster" | "island", data: IRoster | IIsland) {
   await redis.publish(type, JSON.stringify(data));
   await setCache(data.id_, data);
 }
@@ -39,11 +39,11 @@ export async function getCountOfKeys(): Promise<number> {
 export async function getAllKeysAndValues() {
   const results = [];
   let cursor = 0;
-  console.time('getAllValues');
+  console.time("getAllValues");
   do {
-    console.time('getAllKeysAndValues');
+    console.time("getAllKeysAndValues");
     const scanResult = await redis.scan(cursor, {
-      count: await redis.dbsize()
+      count: await redis.dbsize(),
     });
     cursor = parseInt(scanResult[0], 10);
     const keys = scanResult[1];
@@ -51,16 +51,16 @@ export async function getAllKeysAndValues() {
       const values = await redis.mget(keys);
       results.push(values);
     }
-    console.timeEnd('getAllKeysAndValues');
+    console.timeEnd("getAllKeysAndValues");
   } while (cursor !== 0);
-  console.timeEnd('getAllValues');
+  console.timeEnd("getAllValues");
 
   const data = results.flat().map((values) => values);
   console.log(data.length);
-  
-  const islands = data.filter((item: any) => item.hasOwnProperty('occupiedBy')) as IIsland[];
-  const rosters = data.filter((item: any) => item.hasOwnProperty('shipsId')) as IRoster[];
+
+  const islands = data.filter((item: any) => item.hasOwnProperty("occupiedBy")) as IIsland[];
+  const rosters = data.filter((item: any) => item.hasOwnProperty("shipsId")) as IRoster[];
   console.log(rosters.length, islands.length);
 
-  return {rosters, islands}
+  return { rosters, islands };
 }

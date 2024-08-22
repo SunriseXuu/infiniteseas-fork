@@ -98,8 +98,9 @@ export default function SailingForm({
 
       if (status === "success") {
         PLAY_SAILING_SOUND();
+        
         //publish to roster
-        await publishData('roster', {
+        await publishData("roster", {
           ...roster,
           setSailAt: timestamp || Date.now().toString(),
           durationLeft: sailCostAndDuration.durationLeft.toString(),
