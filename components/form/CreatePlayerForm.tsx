@@ -60,8 +60,8 @@ export default function CreatePlayerForm({ handleCloseModal }: { handleCloseModa
         await refetchPlayer(undefined, created[0].reference.objectId);
         await refetchEnergy();
 
-        toast.custom(<TxToast title="New player registered successfully!" digest={digest} />);
         handleCloseModal(true);
+        toast.custom(<TxToast title="New player registered successfully!" digest={digest} />);
         router.replace("/game");
       } else if (error) {
         handleCloseModal(false);

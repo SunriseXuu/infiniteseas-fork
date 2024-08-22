@@ -76,8 +76,8 @@ export default function ConnectWalletForm({
           await refetchPlayer(currentAccount.address);
           await refetchEnergy(currentAccount.address);
 
-          toast("Seems like you are a new player, please create your profile.");
           handleNewPlayer();
+          toast("Seems like you are a new player, please create your profile.");
         }
       } catch (error: any) {
         if (error.message === "Rejected from user") toast.error("Rejected from user!");

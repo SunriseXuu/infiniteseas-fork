@@ -431,7 +431,7 @@ export default function GameWindow() {
           island={island}
           handleClaimSucceeded={handleClaimSucceeded}
           handleCloseModal={() => {
-            setIslandFreeFlag(false)
+            setIslandFreeFlag(false);
             EventBus.emit(GameEventType.ToggleInteraction, true);
           }}
         />

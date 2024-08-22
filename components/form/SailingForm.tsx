@@ -98,8 +98,8 @@ export default function SailingForm({
 
       if (status === "success") {
         PLAY_SAILING_SOUND();
-        
-        //publish to roster
+
+        // Publish to roster
         await publishData("roster", {
           ...roster,
           setSailAt: timestamp || Date.now().toString(),
@@ -112,13 +112,12 @@ export default function SailingForm({
             type: roster.targetCoordinates?.type!,
           },
         });
+
         await refetchPlayer();
         await refetchEnergy();
 
-        // Start Game Sailing animation
-        // EventBus.emit(GameEventType.ConfirmedSailing);
-        toast.custom(<TxToast title="Sailing started successfully!" digest={digest} />);
         endSail(true);
+        toast.custom(<TxToast title="Sailing started successfully!" digest={digest} />);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to start sailing: ${readableErrMsg}!`);
