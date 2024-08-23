@@ -450,6 +450,7 @@ export default function GameWindow() {
           handleCloseTopbar={() => {
             setIslandMenuFlag(false);
             setIslandTopbarFlag(false);
+            EventBus.emit(GameEventType.ToggleInteraction, true);
           }}
         />
       )}
@@ -472,11 +473,15 @@ export default function GameWindow() {
           handleCloseModal={() => {
             updateSailing();
             setCombatFormFlag(false);
+            EventBus.emit(GameEventType.ToggleInteraction, true);
           }}
         />
       )}
       {combatResultFlag && (
-        <CombatResultForm combatId={currentCombatId} handleCloseModal={() => setCombatResultFlag(false)} />
+        <CombatResultForm combatId={currentCombatId} handleCloseModal={() => {
+          setCombatResultFlag(false);
+          EventBus.emit(GameEventType.ToggleInteraction, true);
+        }} />
       )}
       {combatHistoryFlag && (
         <CombatHistoryMenu
@@ -484,12 +489,21 @@ export default function GameWindow() {
             setCurrentCombatId(combatId);
             setCombatResultFlag(true);
           }}
-          handleCloseMenu={() => setCombatHistoryFlag(false)}
+          handleCloseMenu={() => {
+            setCombatHistoryFlag(false);
+            EventBus.emit(GameEventType.ToggleInteraction, true);
+          }}
         />
       )}
 
-      {dailyQuestsMenuFlag && <DailyQuestsMenu handleCloseMenu={() => setDailyQuestsMenuFlag(false)} />}
-      {newbieQuestsMenuFlag && <NewbieQuestsMenu handleCloseMenu={() => setNewbieQuestsMenuFlag(false)} />}
+      {dailyQuestsMenuFlag && <DailyQuestsMenu handleCloseMenu={() => {
+        setDailyQuestsMenuFlag(false);
+        EventBus.emit(GameEventType.ToggleInteraction, true);
+      }} />}
+      {newbieQuestsMenuFlag && <NewbieQuestsMenu handleCloseMenu={() => {
+        setNewbieQuestsMenuFlag(false);
+        EventBus.emit(GameEventType.ToggleInteraction, true);
+      }} />}
 
       <Game
         rosters={rostersInfo}
