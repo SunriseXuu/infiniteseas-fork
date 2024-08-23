@@ -13,7 +13,7 @@ export async function GET() {
     const freshRosterData = await getAllRosterInfos();
     const freshIslandData = await suixAllIslandsInfo();
     if(freshRosterData.length === 0 || freshIslandData.length === 0) throw new Error("No data fetched from the indexer/chain");
-    await flushCache();
+    // await flushCache();
 
     freshRosterData.forEach(async (roster: IRoster) => await publishData('roster', roster));
     freshIslandData.forEach(async (island: IIsland) => await publishData('island', island));
