@@ -10,18 +10,17 @@ export async function GET() {
   console.log("Data refresh started at:", new Date().toLocaleString());
 
   try {
-    await flushCache();
     const freshRosterData = await getAllRosterInfos();
     const freshIslandData = await suixAllIslandsInfo();
-    console.log(freshIslandData);
-    
+    if(freshRosterData.length === 0 || freshIslandData.length === 0) throw new Error("No data fetched from the indexer/chain");
+    await flushCache();
+
     freshRosterData.forEach(async (roster: IRoster) => await publishData('roster', roster));
     freshIslandData.forEach(async (island: IIsland) => await publishData('island', island));
     console.log(`Data ${freshRosterData.length} refresh completed successfully at:`, new Date().toLocaleString());
 
     return NextResponse.json({ data: "Success", status: 200 });
-  } catch (error) {
-    console.error("Error during data refresh:", error);
-    return NextResponse.json({ error: error }, { status: 500 });
+  } catch (error: any) {
+    return NextResponse.json({ error: error.message || error }, { status: 500 });
   }
 }
