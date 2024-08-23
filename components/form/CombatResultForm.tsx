@@ -86,8 +86,12 @@ export default function CombatResultForm({
           const cacheInitiatorRoster = await getCache(initiatorRosterId);
           if (cacheInitiatorRoster)
             await publishData("roster", { ...cacheInitiatorRoster, status: ROSTER_STATUS.STOP });
-          const loserRosterUpdatedDataNewPosition = await suiRosterInfo({ rosterId: responderRosterId });
-          if (loserRosterUpdatedDataNewPosition) await publishData("roster", loserRosterUpdatedDataNewPosition);
+          //P.S: We cannot preassume if the loser's roster is fully destroyed or partially destroyed 
+          // and after cleanup, we don't know if we have to show roster in map or not so for now we are dependent on cron job to update it after some time 
+          // since the instant fetch from chain might give old data(this is tested and it gives old data).
+
+          // const loserRosterUpdatedDataNewPosition = await suiRosterInfo({ rosterId: responderRosterId });
+          // if (loserRosterUpdatedDataNewPosition) await publishData("roster", loserRosterUpdatedDataNewPosition);
 
           toast.custom(
             <TxToast
@@ -96,12 +100,11 @@ export default function CombatResultForm({
             />
           );
         }
-        // Todo: to publish after I claim lost clean up
         else if (choice === 0) {
           const cacheRoster = await getCache(responderRosterId);
           if (cacheRoster) await publishData("roster", { ...cacheRoster, status: ROSTER_STATUS.STOP });
-          const loserRosterUpdatedDataNewPosition = await suiRosterInfo({ rosterId: initiatorRosterId });
-          if (loserRosterUpdatedDataNewPosition) await publishData("roster", loserRosterUpdatedDataNewPosition);
+          // const loserRosterUpdatedDataNewPosition = await suiRosterInfo({ rosterId: initiatorRosterId });
+          // if (loserRosterUpdatedDataNewPosition) await publishData("roster", loserRosterUpdatedDataNewPosition);
 
           toast.custom(<TxToast title="You left the loot on the battlefield!" digest={digest} />);
         }
