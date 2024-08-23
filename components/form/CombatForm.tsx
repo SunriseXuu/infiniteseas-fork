@@ -106,9 +106,10 @@ export default function CombatForm({
         EventBus.emit(GameEventType.ConfirmCombat);
         EventBus.emit(GameEventType.ResumeShipSailing, collidedRosters);
 
-        setCollidedRosters(null);
         handleAfterCombat(created[0].reference.objectId);
         toast.custom(<TxToast title="Combat executed successfully!" digest={digest} />);
+        //setting collidedRosters will trigger the return operation , so must be operated at last of programming flow
+        setCollidedRosters(null);
       } else if (error) {
         const readableErrMsg = transferErrIntoReadableMsg(error);
         toast.error(`Failed to execute combat: ${readableErrMsg}!`);

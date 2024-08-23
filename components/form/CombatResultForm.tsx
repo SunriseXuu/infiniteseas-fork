@@ -19,7 +19,7 @@ import { transferErrIntoReadableMsg, formatInventory } from "@/utils/tools";
 import { PLAY_LOSER_SOUND, PLAY_WINNER_SOUND } from "@/utils/audio";
 
 import { useGlobalContext } from "@/context/GlobalContext";
-import { ICollidedShip } from "@/interface";
+import { ICollidedShip, IRoster } from "@/interface";
 import { EXPERIENCE_TABLE, ITEM_CODE_LIST, MAIN_PACKAGE_ID, ROSTER_STATUS } from "@/constant";
 
 export default function CombatResultForm({
@@ -31,8 +31,8 @@ export default function CombatResultForm({
 }) {
   const { txLock, playerRosters, toggleTxLock, refetchPlayer } = useGlobalContext();
 
-  const [winnerPlayerId, setWinnerPlayerId] = useState<string>("");
-  const [loserPlayerId, setLoserPlayerId] = useState<string>("");
+  const [winnerRoster, setWinnerRoster] = useState<IRoster | null>(null);
+  const [loserRoster, setLoserRoster] = useState<IRoster | null>(null);
   const [initiatorRosterId, setInitiatorRosterId] = useState<string>("");
   const [responderRosterId, setResponderRosterId] = useState<string>("");
   const [yourShips, setYourShips] = useState<any[]>([]);
@@ -63,8 +63,8 @@ export default function CombatResultForm({
         target: `${MAIN_PACKAGE_ID}::ship_battle_aggregate::take_loot`,
         arguments: [
           tx.object(combatId),
-          tx.object(winnerPlayerId),
-          tx.object(loserPlayerId),
+          tx.object(winnerRoster!.owner),
+          tx.object(loserRoster!.owner),
           tx.object(initiatorRosterId),
           tx.object(responderRosterId),
           tx.object(EXPERIENCE_TABLE),
@@ -82,17 +82,11 @@ export default function CombatResultForm({
       if (status === "success") {
         await refetchPlayer();
 
+        const cacheWinnerRoster = await getCache(winnerRoster!.id_);
+        const cacheLoserRoster = await getCache(loserRoster!.id_);
+        if (cacheWinnerRoster) await publishData("roster", { ...cacheWinnerRoster, status: ROSTER_STATUS.STOP });
+        if (cacheLoserRoster) await publishData("roster", { ...cacheLoserRoster, status: ROSTER_STATUS.DESTROYED });
         if (choice === 1) {
-          const cacheInitiatorRoster = await getCache(initiatorRosterId);
-          if (cacheInitiatorRoster)
-            await publishData("roster", { ...cacheInitiatorRoster, status: ROSTER_STATUS.STOP });
-          //P.S: We cannot preassume if the loser's roster is fully destroyed or partially destroyed 
-          // and after cleanup, we don't know if we have to show roster in map or not so for now we are dependent on cron job to update it after some time 
-          // since the instant fetch from chain might give old data(this is tested and it gives old data).
-
-          // const loserRosterUpdatedDataNewPosition = await suiRosterInfo({ rosterId: responderRosterId });
-          // if (loserRosterUpdatedDataNewPosition) await publishData("roster", loserRosterUpdatedDataNewPosition);
-
           toast.custom(
             <TxToast
               title="Loot taken successfully! You can find them in the last surviving ship of your roster."
@@ -101,11 +95,6 @@ export default function CombatResultForm({
           );
         }
         else if (choice === 0) {
-          const cacheRoster = await getCache(responderRosterId);
-          if (cacheRoster) await publishData("roster", { ...cacheRoster, status: ROSTER_STATUS.STOP });
-          // const loserRosterUpdatedDataNewPosition = await suiRosterInfo({ rosterId: initiatorRosterId });
-          // if (loserRosterUpdatedDataNewPosition) await publishData("roster", loserRosterUpdatedDataNewPosition);
-
           toast.custom(<TxToast title="You left the loot on the battlefield!" digest={digest} />);
         }
       } else if (error) {
@@ -166,8 +155,8 @@ export default function CombatResultForm({
       // If the current player won as an initiator
       if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 1) {
         PLAY_WINNER_SOUND();
-        setWinnerPlayerId(initiator.owner);
-        setLoserPlayerId(responder.owner);
+        setWinnerRoster(initiator);
+        setLoserRoster(responder);
         setYourShips(initiatorShips);
         setEnemyShips(responderShips);
 
@@ -188,8 +177,8 @@ export default function CombatResultForm({
       // If the current player won as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 0) {
         PLAY_WINNER_SOUND();
-        setWinnerPlayerId(responder.owner);
-        setLoserPlayerId(initiator.owner);
+        setWinnerRoster(responder);
+        setLoserRoster(initiator);
         setYourShips(responderShips);
         setEnemyShips(initiatorShips);
 
@@ -210,16 +199,16 @@ export default function CombatResultForm({
       // If the current player was defeated as an initiator
       else if (playerRosters.some((roster) => roster.id_ === initiator.id_) && winner === 0) {
         PLAY_LOSER_SOUND();
-        setWinnerPlayerId(responder.owner);
-        setLoserPlayerId(initiator.owner);
+        setWinnerRoster(responder);
+        setLoserRoster(initiator);
         setYourShips(initiatorShips);
         setEnemyShips(responderShips);
       }
       // If the current player was defeated as a responder
       else if (playerRosters.some((roster) => roster.id_ === responder.id_) && winner === 1) {
         PLAY_LOSER_SOUND();
-        setWinnerPlayerId(initiator.owner);
-        setLoserPlayerId(responder.owner);
+        setWinnerRoster(initiator);
+        setLoserRoster(responder);
         setYourShips(responderShips);
         setEnemyShips(initiatorShips);
       }
