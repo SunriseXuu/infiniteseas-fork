@@ -173,7 +173,6 @@ export default class Sail {
 
         if (!destination) return;
         console.log("position", origin, destination);
-        ship.curve?.destroy();
         ship.createPathToSail({ x: destination.x, y: destination.y });
         ship.startSailing(destination.totalDuration, destination.durationLeft);
       }
