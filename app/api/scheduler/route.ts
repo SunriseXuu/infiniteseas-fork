@@ -17,7 +17,7 @@ export async function GET() {
 
     freshRosterData.forEach(async (roster: IRoster) => await publishData('roster', roster));
     freshIslandData.forEach(async (island: IIsland) => await publishData('island', island));
-    console.log(`Data ${freshRosterData.length} refresh completed successfully at:`, new Date().toLocaleString());
+    console.log(`Roster: ${freshRosterData.length}, Island: ${freshIslandData.length} refresh completed successfully at:`, new Date().toLocaleString());
 
     return NextResponse.json({ data: "Success", status: 200 });
   } catch (error: any) {
