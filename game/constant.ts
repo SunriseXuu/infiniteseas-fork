@@ -1,7 +1,7 @@
 export const WORLD_SIZE = 150000;
 export const SCALING_FACTOR = 10;
 export const PATHFINDING_GRID_SIZE = 10;
-export const MIN_ZOOM = 0.5;
+export const MIN_ZOOM = 0.2;
 export const MAX_ZOOM = 5;
 export const DRAG_SENSITIVITY = 0.05;
 export const ZOOM_SPEED = 0.001;

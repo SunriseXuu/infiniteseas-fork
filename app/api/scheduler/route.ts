@@ -13,11 +13,11 @@ export async function GET() {
     const freshRosterData = await getAllRosterInfos();
     const freshIslandData = await suixAllIslandsInfo();
     if(freshRosterData.length === 0 || freshIslandData.length === 0) throw new Error("No data fetched from the indexer/chain");
-    await flushCache();
+    // await flushCache();
 
     freshRosterData.forEach(async (roster: IRoster) => await publishData('roster', roster));
     freshIslandData.forEach(async (island: IIsland) => await publishData('island', island));
-    console.log(`Data ${freshRosterData.length} refresh completed successfully at:`, new Date().toLocaleString());
+    console.log(`Roster: ${freshRosterData.length}, Island: ${freshIslandData.length} refresh completed successfully at:`, new Date().toLocaleString());
 
     return NextResponse.json({ data: "Success", status: 200 });
   } catch (error: any) {
