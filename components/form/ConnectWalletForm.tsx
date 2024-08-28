@@ -17,10 +17,10 @@ export default function ConnectWalletForm({
   handleNewPlayer: () => void;
   handlePending: (flag: boolean) => void;
 }) {
+  const router = useRouter();
+
   const [loginFlag, setLoginFlag] = useState<boolean>(false);
   const [open, setOpen] = useState<boolean>(false);
-
-  const router = useRouter();
 
   const currentAccount = useCurrentAccount();
 
@@ -36,7 +36,14 @@ export default function ConnectWalletForm({
       const whiteListFlag = await checkPlayerInWhitelist({ owner: currentAccount.address });
       if (!nft && !whiteListFlag) {
         handlePending(false);
-        return toast.error("You are not a Batch 0 NFT holder or in the whitelist! Join our Discord to access Batch 1.");
+
+        setTimeout(() => {
+          window.open("https://claim.infiniteseas.io/", "_blank");
+        }, 2000);
+
+        return toast.error(
+          "You are not a Batch 0 NFT holder or in the whitelist! Claim NFT first or join our Discord to access Batch 1."
+        );
       }
 
       // Make sure clear the local storage before login

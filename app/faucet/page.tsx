@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ConnectModal, useCurrentAccount, useDisconnectWallet } from "@mysten/dapp-kit";
+import { getFaucetHost, requestSuiFromFaucetV0 } from "@mysten/sui/faucet";
+import toast from "react-hot-toast";
 
 import ContactButtons from "@/components/shared/ContactButtons";
 import AppLoading from "@/components/ui/AppLoading";
@@ -59,6 +61,23 @@ export default function Page() {
     setRankList(rankings);
   }
 
+  // When you are on sui testnet, uncomment this
+  async function claimSui() {
+    if (!currentAccount) return toast.error("Please connect your wallet first!");
+    toast.loading("Claiming SUI coin...");
+
+    try {
+      await requestSuiFromFaucetV0({
+        host: getFaucetHost("testnet"),
+        recipient: currentAccount.address,
+      });
+
+      toast.success("1 SUI coin claimed!");
+    } catch (error: any) {
+      toast.error("Failed to claim SUI coin! Please come back later.");
+    }
+  }
+
   return (
     <div className="lg:h-screen relative flex justify-center items-center bg-[#060615] max-lg:px-16 max-lg:py-24">
       <div className="lg:fixed lg:w-[992px] flex max-lg:flex-col text-white lg:gap-4 max-lg:gap-12">
@@ -95,12 +114,23 @@ export default function Page() {
             </div>
 
             <div className="flex flex-col items-center font-bold gap-3">
-              <Link
+              {/* When you are on sui testnet, uncomment this */}
+              <button
+                className="w-64 h-16 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
+                type="button"
+                onClick={claimSui}
+              >
+                <Image src="/frontend/onboarding/sui.png" alt="sui-logo" width={32} height={32} priority />
+                <span className="text-xl leading-none mt-1">CLAIM SUI</span>
+              </button>
+
+              {/* When you are on mvmt devnet, uncomment this */}
+              {/* <Link
                 href="https://faucet.movementlabs.xyz/?network=sui"
                 target="_blank"
                 className="w-64 h-16 bg-frame-login bg-center bg-no-repeat bg-[length:100%_100%] flex justify-center items-center gap-3"
               >
-                <Image
+                 <Image
                   className="rounded-full"
                   src="/frontend/onboarding/mvmt.svg"
                   alt="mvmt-logo"
@@ -108,8 +138,8 @@ export default function Page() {
                   height={36}
                   priority
                 />
-                <span className="text-xl leading-none mt-1">CLAIM MOVE</span>
-              </Link>
+                <span className="text-xl leading-none mt-1">CLAIM MOVE</span> 
+              </Link>*/}
 
               <EnergyOnboardingForm />
             </div>
