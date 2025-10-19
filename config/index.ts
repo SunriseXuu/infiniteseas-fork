@@ -1,27 +1,4 @@
 // If you are on SUI_TEST environment, uncomment the following import
-import {
-  JSON_RPC,
-  INDEXER_BASE_URL,
-  QUEST_BASE_URL,
-  MAIN_PACKAGE_ID,
-  COIN_PACKAGE_ID,
-  FAUCET_PACKAGE_ID,
-  MAP,
-  MAP_FRIEND_CONFIG,
-  ENERGY_FAUCET,
-  EXPERIENCE_TABLE,
-  SKILL_PROCESS_TABLE,
-  ROSTER_TABLE,
-  ITEM_CREATION_MINING,
-  ITEM_CREATION_WOODING,
-  ITEM_PRODUCTION_FARMING,
-  ITEM_PRODUCTION_CRAFTING,
-  UPSTASH_REDIS_URL,
-  UPSTASH_REDIS_REST_URL,
-  UPSTASH_REDIS_REST_TOKEN,
-} from "@/config/sui-test-config";
-
-// If you are on SUI_PROD environment, uncomment the following import
 // import {
 //   JSON_RPC,
 //   INDEXER_BASE_URL,
@@ -42,7 +19,30 @@ import {
 //   UPSTASH_REDIS_URL,
 //   UPSTASH_REDIS_REST_URL,
 //   UPSTASH_REDIS_REST_TOKEN,
-// } from "@/config/sui-prod-config";
+// } from "@/config/sui-test-config";
+
+// If you are on SUI_PROD environment, uncomment the following import
+import {
+  JSON_RPC,
+  INDEXER_BASE_URL,
+  QUEST_BASE_URL,
+  MAIN_PACKAGE_ID,
+  COIN_PACKAGE_ID,
+  FAUCET_PACKAGE_ID,
+  MAP,
+  MAP_FRIEND_CONFIG,
+  ENERGY_FAUCET,
+  EXPERIENCE_TABLE,
+  SKILL_PROCESS_TABLE,
+  ROSTER_TABLE,
+  ITEM_CREATION_MINING,
+  ITEM_CREATION_WOODING,
+  ITEM_PRODUCTION_FARMING,
+  ITEM_PRODUCTION_CRAFTING,
+  UPSTASH_REDIS_URL,
+  UPSTASH_REDIS_REST_URL,
+  UPSTASH_REDIS_REST_TOKEN,
+} from "@/config/sui-prod-config";
 
 // If you are on MVMT_TEST environment, uncomment the following import
 // import {
